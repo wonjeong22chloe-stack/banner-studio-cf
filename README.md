@@ -7,6 +7,7 @@
 - `public/index.html` — 배너 편집기
 - `public/gallery.html` — 소재 갤러리
 - `functions/api/[[path]].js` — 팀 서버 (라이브러리 · 팀 작업함 · 팀 현황 · 갤러리)
+- `functions/_middleware.js` — 사이트 비밀번호 (모든 페이지·API 앞에서 로그인 확인, `/logout` 로그아웃)
 
 ## Cloudflare에서 연결할 것
 
@@ -14,6 +15,7 @@
 |---|---|---|
 | D1 데이터베이스 | `DB` | 목록, 작업 내용, 팀 현황 기록 |
 | KV 네임스페이스 | `FILES` | 이미지 파일 |
+| 환경 변수(Secret) | `SITE_PASSWORD` | 사이트 접속 비밀번호 (**필수** · 없으면 사이트가 열리지 않아요) |
 | 환경 변수(Secret) | `TEAM_PASSWORD` | 라이브러리·팀 작업함 비밀번호 (선택) |
 
 빌드 설정: Framework preset `None`, Build command 비움, Build output directory `public`.
