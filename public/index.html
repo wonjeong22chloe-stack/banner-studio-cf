@@ -187,6 +187,13 @@ header.top p{margin:2px 0 0;color:var(--muted);font-size:12px}
 .tpl{border:1.5px solid var(--line);border-radius:8px;background:var(--stage);padding:4px;cursor:pointer;text-align:left}
 .tpl canvas{width:100%;display:block;border-radius:4px;aspect-ratio:1/1;object-fit:contain;background:var(--check)}
 .tpl span{display:block;font-size:11.5px;padding:4px 2px 1px;font-weight:500}
+.dpick{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px;max-height:52vh;overflow:auto;padding:2px}
+.dp{position:relative;display:block;cursor:pointer}
+.dp input{position:absolute;top:8px;left:8px;width:18px;height:18px;accent-color:var(--accent)}
+.dpimg{display:flex;align-items:center;justify-content:center;height:130px;border:2px solid var(--line);border-radius:10px;background:repeating-conic-gradient(#E6EAF0 0% 25%,#fff 0% 50%) 0 0/16px 16px;padding:8px}
+.dpimg img{max-width:100%;max-height:100%}
+.dp input:checked+.dpimg{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+.dgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:6px}
 .tpl[aria-pressed="true"]{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent-soft)}
 .chips{display:flex;flex-wrap:wrap;gap:6px}
 .chip{border:1px solid var(--line);background:transparent;border-radius:999px;padding:5px 10px;cursor:pointer;font-size:12px}
@@ -286,6 +293,7 @@ input[type=range]{width:100%;accent-color:var(--accent)}
   <div class="sn-right"><div class="liveme" id="liveBar" hidden>
     <button type="button" class="livechip" id="liveInfo" title="팀 현황 공유 안내"><span class="dot"></span>팀 현황에 공유 중</button>
     <label for="myName">내 이름</label><input type="text" id="myName" placeholder="이름을 적어주세요" autocomplete="off">
+    <button class="sn-btn" id="teamBtn" type="button" hidden title="지금 작업 중인 사람과 최근 저장 기록">👥 팀 현황</button>
   </div><a class="sn-btn" href="/logout" title="로그아웃">로그아웃</a></div>
 </nav>
 
@@ -294,6 +302,7 @@ input[type=range]{width:100%;accent-color:var(--accent)}
   <aside class="panel" aria-label="템플릿과 옵션">
     <section class="sec">
       <h2>1 · 템플릿</h2>
+      <p class="hint" id="tplNote" hidden style="margin:0 0 8px;padding:8px 10px;border-radius:8px;background:var(--accent-soft);color:var(--fg)">불러온 소재는 <b>템플릿 없이</b> 열려요. 템플릿을 누르면 <b>꾸밈 요소만 골라 넣거나</b> 템플릿 전체로 바꿀 수 있어요.</p>
       <div class="tpls" id="tpls"></div>
     </section>
     <section class="sec">
@@ -412,8 +421,6 @@ input[type=range]{width:100%;accent-color:var(--accent)}
           <button class="btn small" id="redoBtn" type="button" disabled title="Ctrl+Shift+Z"><span class="bi">↷</span>다시 실행</button>
           <button class="btn small" id="resetLayout" type="button" title="위치·크기·스타일만 템플릿 기본으로"><span class="bi">⟲</span>레이아웃 초기화</button>
           <button class="btn small" id="newBtn" type="button" title="이미지·문구·색까지 모두 지우고 처음 상태로"><span class="bi">＋</span>새로 만들기</button></div></div>
-        <div class="tg tg-team" role="group" aria-label="팀"><span class="tg-cap">팀</span><div class="tg-row">
-          <button class="btn small" id="teamBtn" type="button" hidden title="지금 작업 중인 사람과 최근 저장 기록"><span class="bi">👥</span>팀 현황</button></div></div>
         <div class="tg tg-save" role="group" aria-label="저장·내보내기"><span class="tg-cap">저장 · 내보내기</span><div class="tg-row">
           <button class="btn small" id="figmaBtn" type="button" title="레이어가 나뉜 SVG로 내보내기"><span class="bi">◈</span>피그마로</button>
           <button class="btn small" id="saveJpg" type="button"><span class="bi">⤓</span>JPG 저장</button>
@@ -977,7 +984,9 @@ function objBox(o){ const r=o.s*(o.kind==='cloud'?.85:1.05); return {x:o.x-r,y:o
 let bgImg=null, bgAvg=null;
 const useBgImg = () => S.bgMode==='image' && bgImg;
 function effBg(){ if(!useBgImg()) return S.bg; let c=bgAvg||S.bg; if(S.bgDim) c=mix(c,'#000000',S.bgDim); if(S.bgLight) c=mix(c,'#FFFFFF',S.bgLight); return c; }
+let decorOnly=false; // true: draw only the template's decorations on a transparent canvas (꾸밈만 가져오기)
 function drawBg(c,tid,els,w,h){
+  if(!decorOnly){
   if(S.bgStyle==='gradient'){
     const g=c.createLinearGradient(0,0,w*.3,h);
     g.addColorStop(0,mix(S.bg,'#FFFFFF',.35)); g.addColorStop(1,mix(S.bg,'#000000',.12));
@@ -990,7 +999,8 @@ function drawBg(c,tid,els,w,h){
     if(S.bgDim){ c.fillStyle=`rgba(0,0,0,${S.bgDim})`; c.fillRect(0,0,w,h); }
     if(S.bgLight){ c.fillStyle=`rgba(255,255,255,${S.bgLight})`; c.fillRect(0,0,w,h); }
   }
-  if(S.decorOn===false) return;
+  }
+  if(S.decorOn===false && !decorOnly) return;
   const Sm=Math.min(w,h), p=els.product, r=w/h;
   c.save();
   drawNewDecor(c,tid,els,w,h);
@@ -1699,7 +1709,7 @@ function addProducts(files){
 function buildLeft(){
   let g0=''; $('tpls').innerHTML=TPL.map(t=>{ const head = t.g!==g0 ? `<div class="tplgroup">${t.g}</div>` : ''; g0=t.g;
     return head+`<button type="button" class="tpl" data-id="${t.id}" aria-pressed="false"><canvas></canvas><span>${t.n}</span></button>`; }).join('');
-  $('tpls').onclick=e=>{ const b=e.target.closest('.tpl'); if(!b||b.dataset.id===S.tid) return; checkpoint(); S.tid=b.dataset.id; rebuild(false,true); };
+  $('tpls').onclick=e=>{ const b=e.target.closest('.tpl'); if(!b) return; if(freeMode()){ showDecorPicker(b.dataset.id,true); return; } if(b.dataset.id===S.tid) return; checkpoint(); S.tid=b.dataset.id; rebuild(false,true); };
   $('sizes').innerHTML=Object.entries(SIZES).map(([k,v])=>`<button type="button" class="chip" data-v="${k}" aria-pressed="false">${v.n}<small>${v.d}</small></button>`).join('');
   $('sizes').onclick=e=>{ const b=e.target.closest('.chip'); if(!b||b.dataset.v===S.size) return; checkpoint(); setSize(b.dataset.v); rebuild(); };
   $('bgSw').innerHTML=BG_SW.map(c=>`<button type="button" class="sw" data-c="${c}" style="background:${c}" aria-label="배경 ${c}"></button>`).join('');
@@ -1801,7 +1811,7 @@ function buildLeft(){
   $('resetLayout').onclick=()=>{ checkpoint(); S.els=null; S.cardOpts=[]; S.logoPos=S.logoPos==='custom'?'tl':S.logoPos; S.decorColor=null; rebuild(); histCommit(); toast('템플릿 기본 배치로 되돌렸어요 · 되돌리기로 취소할 수 있어요'); };
 }
 function syncLeft(){
-  document.querySelectorAll('.tpl').forEach(b=>b.setAttribute('aria-pressed',b.dataset.id===S.tid));
+  { const free=freeMode(); document.querySelectorAll('.tpl').forEach(b=>b.setAttribute('aria-pressed',!free&&b.dataset.id===S.tid)); const tn=$('tplNote'); if(tn) tn.hidden=!free; }
   document.querySelectorAll('#sizes .chip').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===S.size));
   document.querySelectorAll('#bgSw .sw').forEach(b=>b.setAttribute('aria-pressed',b.dataset.c.toLowerCase()===S.bg.toLowerCase()));
   document.querySelectorAll('#acSw .sw').forEach(b=>b.setAttribute('aria-pressed',b.dataset.c.toLowerCase()===S.accent.toLowerCase()));
@@ -2232,11 +2242,12 @@ function addToolsHTML(){
       <button type="button" class="btn small" data-add="text">＋ 문구</button>
       <button type="button" class="btn small" data-add="cover">＋ 가림 상자</button>
       <button type="button" class="btn small" data-add="pill">＋ 둥근 라벨</button>
+      <button type="button" class="btn small" data-add="decor" title="다른 템플릿의 시계·띠·원 같은 꾸밈 요소만 골라 넣어요">＋ 템플릿 꾸밈</button>
     </div>
     <div class="row" style="margin-top:8px"><button type="button" class="btn small" data-add="file">피그마 SVG·이미지 열기</button></div>
     <p class="hint" style="margin:4px 0 0">피그마에서 <b>‘텍스트 윤곽선’을 끄고</b> SVG로 내보내면 레이어가 나뉘고 글자도 바로 고칠 수 있어요.</p></section>`;
 }
-function bindAddTools(){ document.querySelectorAll('[data-add]').forEach(b=>b.onclick=()=>{ if(b.dataset.add==='file'){ const i=document.createElement('input'); i.type='file'; i.accept='.svg,image/svg+xml,image/png,image/jpeg,image/webp'; i.onchange=()=>openLocalFile(i.files[0]); i.click(); return; } addShape(b.dataset.add); }); }
+function bindAddTools(){ document.querySelectorAll('[data-add]').forEach(b=>b.onclick=()=>{ if(b.dataset.add==='file'){ const i=document.createElement('input'); i.type='file'; i.accept='.svg,image/svg+xml,image/png,image/jpeg,image/webp'; i.onchange=()=>openLocalFile(i.files[0]); i.click(); return; } if(b.dataset.add==='decor'){ showTplChooser(); return; } addShape(b.dataset.add); }); }
 function addShape(kind){
   checkpoint(); const w=W(), h=H(), m=SM(), id=kind+'-'+Date.now().toString(36);
   let sh;
@@ -2248,6 +2259,76 @@ function addShape(kind){
   if(kind==='pill'){ S.shapes.push({type:'text',id:id+'-t',label:'라벨 문구',text:'라벨 문구',x:w/2,y:h*.46+m*.045,size:Math.round(m*.045),font:'Noto Sans KR',weight:700,color:'#FFFFFF',layer:'top'}); }
   sel={type:'shape',i:kind==='pill'?S.shapes.length-1:i}; changed(true); renderInspector();
   toast(kind==='cover'?'가림 상자를 놓았어요 · 바꿀 부분 위로 끌어서 크기를 맞추세요':kind==='pill'?'라벨을 놓았어요 · 문구를 고쳐 쓰세요':'문구를 놓았어요 · 오른쪽에서 문구를 고쳐 쓰세요');
+}
+/* ---------- 템플릿 꾸밈만 가져오기: 템플릿의 장식만 투명 캔버스에 그려 덩어리별로 잘라 이미지 레이어로 넣어요 ---------- */
+const freeMode = () => !!S.els && (S.flat || !ORDER.some(k=>S.els[k]&&S.els[k].on));
+function decorPieces(tid){
+  // 장식을 그리는 명령을 기록한 뒤, 한 덩어리(save~restore 블록 · 경로 하나)씩 따로 다시 그려서 요소별로 나눠요
+  const w=W(), h=H(), keep={tid:S.tid,els:S.els,decorOn:S.decorOn,decorMain:S.decorMain,decorSoft:S.decorSoft,bgMode:S.bgMode}, kb=bgImg;
+  const rc=document.createElement('canvas'); rc.width=w; rc.height=h; const real=rc.getContext('2d'), ops=[];
+  const px=new Proxy(real,{ get(t,k){ const v=t[k]; return typeof v==='function' ? (...a)=>{ ops.push({m:k,a}); return v.apply(t,a); } : v; }, set(t,k,v){ ops.push({p:k,v}); t[k]=v; return true; } });
+  try{ S.decorMain=DM(); S.decorSoft=DS(); S.tid=tid; S.els=buildLayout(tid,w,h); S.decorOn=true; S.bgMode='color'; bgImg=null; decorOnly=true;
+    drawBg(px,tid,S.els,w,h); }
+  finally{ decorOnly=false; Object.assign(S,keep); bgImg=kb; }
+  const DRAW=new Set(['fill','stroke','fillRect','strokeRect','fillText','strokeText','drawImage','putImageData']);
+  // 바깥을 감싼 save() 안쪽에서 시작하는 경우가 있어서, 그리는 명령이 처음 나오는 깊이를 기준으로 나눠요
+  let dd=0; ops.forEach(o=>{ if(o.m==='restore') dd=Math.max(0,dd-1); o.d=dd; if(o.m==='save') dd++; });
+  const dls=ops.filter(o=>DRAW.has(o.m)).map(o=>o.d), base=dls.length?Math.min(...dls):0;
+  let seg=-1, nseg=0;
+  ops.forEach(o=>{ if(o.m==='save'&&o.d===base) seg=nseg++;
+    else if(o.d===base && o.m==='beginPath') seg=nseg++;
+    else if(o.d===base && DRAW.has(o.m) && (o.m==='fillRect'||o.m==='strokeRect'||o.m==='fillText'||o.m==='strokeText'||o.m==='drawImage'||seg<0)) seg=nseg++;
+    o.seg=seg; });
+  const segs=[];
+  for(let s2=0;s2<nseg;s2++){
+    if(!ops.some(o=>o.seg===s2&&DRAW.has(o.m))) continue;
+    const c=document.createElement('canvas'); c.width=w; c.height=h; const g=c.getContext('2d',{willReadFrequently:true});
+    ops.forEach(o=>{ if(o.p){ try{ g[o.p]=o.v; }catch(e){} return; } if(DRAW.has(o.m)&&o.seg!==s2) return; try{ g[o.m](...o.a); }catch(e){} });
+    const d=g.getImageData(0,0,w,h).data; let x0=w,y0=h,x1=-1,y1=-1,px2=0;
+    for(let y=0;y<h;y+=2) for(let x=0;x<w;x+=2) if(d[(y*w+x)*4+3]>10){ px2++; if(x<x0)x0=x; if(y<y0)y0=y; if(x>x1)x1=x; if(y>y1)y1=y; }
+    if(x1<0) continue;
+    segs.push({c,x0:Math.max(0,x0-2),y0:Math.max(0,y0-2),x1:Math.min(w-1,x1+2),y1:Math.min(h-1,y1+2),area:px2*4});
+  }
+  // 같은 요소의 테두리처럼 거의 같은 자리에 겹친 조각, 아주 작은 조각은 합쳐요
+  const ba=r=>(r.x1-r.x0+1)*(r.y1-r.y0+1), inter=(a,b)=>Math.max(0,Math.min(a.x1,b.x1)-Math.max(a.x0,b.x0))*Math.max(0,Math.min(a.y1,b.y1)-Math.max(a.y0,b.y0));
+  segs.sort((a,b)=>ba(b)-ba(a));
+  for(let i=segs.length-1;i>=0;i--){ const B=segs[i]; if(B.dead) continue;
+    for(let j=0;j<segs.length;j++){ const A=segs[j]; if(j===i||A.dead||ba(A)<ba(B)) continue; const I=inter(A,B);
+      const same=I/(ba(A)+ba(B)-I)>.72, tiny=B.area<w*h*.0008&&I>0;
+      if(same||tiny){ A.c.getContext('2d').drawImage(B.c,0,0); A.x0=Math.min(A.x0,B.x0); A.y0=Math.min(A.y0,B.y0); A.x1=Math.max(A.x1,B.x1); A.y1=Math.max(A.y1,B.y1); A.area+=B.area; B.dead=true; break; } } }
+  return segs.filter(r=>!r.dead&&r.area>=w*h*.0008).map(r=>{ const pw=r.x1-r.x0+1, ph=r.y1-r.y0+1, o=document.createElement('canvas'); o.width=pw; o.height=ph; o.getContext('2d').drawImage(r.c,-r.x0,-r.y0); return {canvas:o,x:r.x0,y:r.y0,w:pw,h:ph,area:r.area}; })
+    .sort((a,b)=>a.y-b.y||a.x-b.x).slice(0,16);
+}
+function showTplChooser(){
+  const m=openModal(`<div class="head"><h3>어느 템플릿의 꾸밈을 가져올까요?</h3><button class="btn small" data-close type="button">닫기</button></div>
+    <p class="hint" style="margin:0">지금 소재는 그대로 두고, 고른 템플릿의 장식(시계·띠·원·카드 등)만 골라 넣어요.</p>
+    <div class="dgrid">${TPL.map(t=>`<button type="button" class="btn" data-t="${t.id}" style="justify-content:flex-start">${esc(t.n)}</button>`).join('')}</div>`);
+  m.addEventListener('click',e=>{ const b=e.target.closest('[data-t]'); if(b) showDecorPicker(b.dataset.t,false); });
+}
+function showDecorPicker(tid, offerSwitch){
+  const t=TPL.find(x=>x.id===tid)||{n:tid}, pieces=decorPieces(tid);
+  const thumb=p=>{ const k=Math.min(1,150/Math.max(p.w,p.h)), c=document.createElement('canvas'); c.width=Math.max(1,Math.round(p.w*k)); c.height=Math.max(1,Math.round(p.h*k)); c.getContext('2d').drawImage(p.canvas,0,0,c.width,c.height); return c.toDataURL('image/png'); };
+  const m=openModal(`<div class="head"><h3>‘${esc(t.n)}’ 템플릿</h3><button class="btn small" data-close type="button">닫기</button></div>
+    ${pieces.length?`<p style="margin:0"><b>꾸밈 요소만 골라 넣기</b> <span class="hint">— 지금 문구·이미지는 그대로 두고, 고른 요소만 위에 올라가요. 넣은 뒤 끌어서 위치·크기를 맞추세요.</span></p>
+    <div class="dpick">${pieces.map((p,i)=>`<label class="dp"><input type="checkbox" data-i="${i}"><span class="dpimg"><img alt="꾸밈 ${i+1}" src="${thumb(p)}"></span></label>`).join('')}</div>`
+    :'<p class="hint" style="margin:0">이 템플릿에는 따로 떼어 쓸 꾸밈 요소가 없어요.</p>'}
+    <div class="row" style="justify-content:flex-end;gap:8px">${offerSwitch?'<button class="btn" type="button" id="dpSwitch" title="불러온 레이어 위에 이 템플릿의 문구·배치가 모두 올라가요">템플릿 전체로 바꾸기</button><span style="flex:1"></span>':''}
+      <button class="btn" data-close type="button">취소</button>${pieces.length?'<button class="btn primary" type="button" id="dpAdd" disabled>고른 꾸밈 넣기</button>':''}</div>`);
+  const sync=()=>{ const n=m.querySelectorAll('.dp input:checked').length, b=m.querySelector('#dpAdd'); if(b){ b.disabled=!n; b.textContent=n?`고른 꾸밈 ${n}개 넣기`:'고른 꾸밈 넣기'; } };
+  m.addEventListener('change',sync);
+  const sw=m.querySelector('#dpSwitch'); if(sw) sw.onclick=()=>{ closeModal(); checkpoint(); S.tid=tid; S.flat=false; rebuild(false,true); };
+  const add=m.querySelector('#dpAdd'); if(add) add.onclick=async()=>{
+    add.disabled=true; add.textContent='넣는 중…';
+    const chosen=[...m.querySelectorAll('.dp input:checked')].map(x=>pieces[+x.dataset.i]);
+    checkpoint();
+    for(const [i,p] of chosen.entries()){
+      const blob=await new Promise(r=>p.canvas.toBlob(r,'image/png')); let src=null;
+      if(LIVE.on){ try{ const hsh=await sha256(blob); const r=await fetch('/api/limg/'+hsh,{method:'PUT',headers:{'content-type':'image/png'},body:blob}); if(r.ok) src='/api/limg/'+hsh; }catch(e){} }
+      if(!src) src=p.canvas.toDataURL('image/png');
+      S.shapes.push({type:'image',id:'decor-'+Date.now().toString(36)+i,label:`${t.n} 꾸밈 ${i+1}`,src,x:p.x,y:p.y,w:p.w,h:p.h,layer:'over'});
+    }
+    closeModal(); sel={type:'shape',i:S.shapes.length-1}; changed(true); renderInspector(); toast(`꾸밈 ${chosen.length}개를 넣었어요 · 끌어서 위치를 맞추세요`);
+  };
 }
 /* the average colour just around a shape, drawn without that shape — for covering old text on a finished image */
 function surroundColor(sh){
@@ -2881,11 +2962,12 @@ async function importSvg(text, title){
     const LR=live.getBoundingClientRect(), kx=sw/(LR.width||sw), ky=sh/(LR.height||sh);
     const SKIP=new Set(['defs','style','title','desc','metadata','clipPath','mask','pattern','linearGradient','radialGradient','filter','symbol','script']);
     const kids=el=>[...el.children].filter(c=>!SKIP.has(c.localName));
-    const plainGroup=g=>g.localName==='g' && !g.getAttribute('filter') && !g.getAttribute('mask') && !(+g.getAttribute('opacity')<1) && !/filter|mask|opacity/.test(g.getAttribute('style')||'');
+    // 그림자·마스크·투명도가 걸린 그룹도 안쪽 레이어로 나눠요 (각 레이어를 그릴 때 부모 그룹의 효과를 그대로 함께 적용해요)
+    const plainGroup=g=>g.localName==='g'||g.localName==='a'||g.localName==='switch';
     let base=live; while(kids(base).length===1 && kids(base)[0].localName==='g' && kids(base)[0].querySelector('*')) base=kids(base)[0];
     let layers=kids(base);
-    for(let pass=0;pass<6;pass++){ let grew=false; const next=[];
-      layers.forEach((l,i)=>{ const k=kids(l); if(plainGroup(l)&&k.length&&next.length+k.length+(layers.length-i-1)<=60){ next.push(...k); grew=true; } else next.push(l); });
+    for(let pass=0;pass<8;pass++){ let grew=false; const next=[];
+      layers.forEach((l,i)=>{ const k=kids(l); if(plainGroup(l)&&k.length&&next.length+k.length+(layers.length-i-1)<=90){ next.push(...k); grew=true; } else next.push(l); });
       layers=next; if(!grew) break; }
     // fit the SVG into the closest banner size
     checkpoint();

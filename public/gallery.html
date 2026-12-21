@@ -83,6 +83,7 @@ h1{font-size:19px;font-weight:700;margin:0;letter-spacing:-.01em}
 .title.none{color:var(--muted);font-weight:500}
 .meta{color:var(--muted);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .memo{font-size:12px;background:var(--heart-soft);border-radius:6px;padding:4px 7px;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tag.lay{color:#7C3AED;border-color:#C4B5FD}
 .tag{display:inline-block;font-size:11px;border:1px solid var(--line);border-radius:999px;padding:0 7px;margin-left:4px;color:var(--muted);font-weight:500}
 .empty{text-align:center;color:var(--muted);padding:60px 16px;background:var(--panel);border:1px dashed var(--line);border-radius:12px}
 .status{color:var(--muted);font-size:12px}
@@ -300,7 +301,7 @@ function render(){
       <div class="info">
         <div class="title${g.title?'':' none'}">${esc(g.title||l.headline||'이름 없는 소재')}</div>
         <div class="meta">${esc(g.authors.join(', ')||'이름 없음')} · ${l.type==='upload'?'직접 올린 소재':esc(tplName(l))} · ${esc((l.size||'').replace('x','×'))}</div>
-        <div class="meta">${day(g.time)}${g.versions.length>1?`<span class="tag">저장 ${g.versions.length}번</span>`:''}</div>
+        <div class="meta">${day(g.time)}${g.versions.length>1?`<span class="tag">저장 ${g.versions.length}번</span>`:''}${l.type==='upload'?(g.events.some(e=>e.svg)?'<span class="tag lay" title="피그마 레이어로 열려요">🧩 레이어</span>':'<span class="tag" title="완성 이미지라 배경으로 열려요">이미지만</span>'):''}</div>
         ${m.memo?`<div class="memo" title="${esc(m.memo)}">📈 ${esc(m.memo)}</div>`:''}
         ${perfLine(g.perf)}
       </div></article>`; }).join('')}</div>`;
@@ -341,6 +342,7 @@ function openDetail(key){
           ${cur.headline?`<dt>헤드라인</dt><dd>${esc(cur.headline)}</dd>`:''}
         </dl>
         ${g.versions.length>1?`<div><label>저장한 버전 ${g.versions.length}개</label><div class="vers">${g.versions.map(v=>`<button type="button" data-v="${esc(v.id)}" aria-pressed="${v===cur}" title="${fmt(v.time)}"><img alt="" loading="lazy" src="/api/live/${encodeURIComponent(v.id)}?thumb=1"></button>`).join('')}</div></div>`:''}
+        ${cur.type==='upload'&&!g.events.some(e=>e.svg)?`<div class="pbox"><label>레이어로 편집하려면</label><span class="status">이 소재는 완성 이미지만 있어서 편집기에서 한 장짜리 배경으로 열려요. 피그마에서 내보낸 <b>SVG 파일</b>을 붙이면 상품·문구가 레이어별로 열려요.</span><div class="row"><button class="btn small" type="button" data-svg>🧩 피그마 SVG 붙이기</button><span class="status" id="svgSt"></span></div></div>`:''}
         <div class="row">
           <button class="btn primary" type="button" data-edit title="${cur.type==='upload'?'완성 이미지를 배경으로 열고 그 위에 덧붙여 수정해요':'문구·상품·위치까지 그대로 열려요'}">이 소재로 편집하기 ↗</button>
           <button class="btn" type="button" data-dl>이미지 받기</button>
@@ -359,6 +361,12 @@ function openDetail(key){
     if(t.hasAttribute('data-memo')){ const memo=modal.querySelector('#memo').value.trim(); if(await mark(g.key,{memo})){ toast('성과 메모를 저장했어요'); draw(); } return; }
     if(t.hasAttribute('data-edit')){ window.open('/?open='+encodeURIComponent(cur.id),'_blank','noopener'); return; }
     if(t.hasAttribute('data-dl')){ download(g,cur); return; }
+    if(t.hasAttribute('data-svg')){ const i=document.createElement('input'); i.type='file'; i.accept='.svg,image/svg+xml';
+      i.onchange=async()=>{ const f=i.files[0]; if(!f) return; const st2=modal&&modal.querySelector('#svgSt'); if(st2) st2.textContent='붙이는 중…';
+        const r=await putSvg(cur.id,f).catch(()=>'fail');
+        if(r==='ok'){ cur.svg=true; g.events.forEach(e=>{ if(e.id===cur.id) e.svg=true; }); toast('SVG를 붙였어요 · 이제 레이어로 열려요'); draw(); render(); }
+        else if(st2) st2.textContent=r==='too_large'?'SVG가 너무 커요(20MB). 피그마에서 이미지 크기를 줄여 다시 내보내 주세요':'붙이지 못했어요. 잠시 뒤 다시 해주세요'; };
+      i.click(); return; }
     if(t.hasAttribute('data-del')){
       if(!confirm(`‘${g.title||g.latest.headline||'이름 없는 소재'}’를 삭제할까요?\n저장한 버전 ${g.versions.length}개와 하트·메모가 모두 지워지고 되돌릴 수 없어요.`)) return;
       let pw=''; try{ pw=localStorage.getItem('banner-studio-teampw')||''; }catch(e){}
@@ -417,6 +425,27 @@ async function readSvg(f){
   const img=await imgFrom(url); return {img,meta:null,plainSvg:true};
 }
 const readSvgText=f=>f.text();
+/* 피그마 SVG 안의 큰 사진을 줄여서 서버 한도(20MB) 안에 맞춰요 — 레이어 구조와 글자는 그대로예요 */
+const SVG_MAX=20*1024*1024;
+async function shrinkSvg(file){
+  if(file.size<=6*1024*1024) return file;
+  const doc=new DOMParser().parseFromString(await file.text(),'image/svg+xml');
+  const imgs=[...doc.getElementsByTagName('image')];
+  for(const el of imgs){
+    const href=el.getAttribute('href')||el.getAttributeNS('http://www.w3.org/1999/xlink','href')||'';
+    if(!href.startsWith('data:image/')||href.length<200*1024) continue;
+    try{ const im=await imgFrom(href); const k=Math.min(1,2000/Math.max(im.naturalWidth,im.naturalHeight));
+      const c=document.createElement('canvas'); c.width=Math.max(1,Math.round(im.naturalWidth*k)); c.height=Math.max(1,Math.round(im.naturalHeight*k)); c.getContext('2d').drawImage(im,0,0,c.width,c.height);
+      const alpha=!/^data:image\/jpe?g/.test(href), out=c.toDataURL(alpha?'image/webp':'image/jpeg',alpha?.9:.86);
+      if(out.length<href.length){ if(el.hasAttribute('href')) el.setAttribute('href',out); if(el.hasAttributeNS('http://www.w3.org/1999/xlink','href')) el.setAttributeNS('http://www.w3.org/1999/xlink','xlink:href',out); }
+    }catch(e){}
+  }
+  return new Blob([new XMLSerializer().serializeToString(doc)],{type:'image/svg+xml'});
+}
+async function putSvg(eid,file){
+  const blob=await shrinkSvg(file); if(blob.size>SVG_MAX) return 'too_large';
+  const r=await fetch('/api/live/'+encodeURIComponent(eid)+'/svg',{method:'PUT',headers:{'content-type':'image/svg+xml'},body:blob}); return r.ok?'ok':'fail';
+}
 const loadImg=async f=>isSvg(f)?readSvg(f):{img:await imgFrom(URL.createObjectURL(f))};
 function render2(img,max){ const k=Math.min(1,max/Math.max(img.naturalWidth,img.naturalHeight)), c=document.createElement('canvas'); c.width=Math.round(img.naturalWidth*k); c.height=Math.round(img.naturalHeight*k);
   const g=c.getContext('2d'); g.fillStyle='#fff'; g.fillRect(0,0,c.width,c.height); g.drawImage(img,0,0,c.width,c.height); return c; }
@@ -479,9 +508,9 @@ async function doUpload(){
         ...(meta&&meta.state?{state:meta.state,imgs:meta.imgs||null,tid:meta.tid||'',tname:meta.tname||'직접 올린 소재'}:{})})});
       if(!r.ok) throw new Error(r.status); const j=await r.json();
       const r2=await fetch('/api/live/'+encodeURIComponent(j.id)+'/full',{method:'PUT',headers:{'content-type':'image/jpeg'},body:full}); if(!r2.ok) throw new Error(r2.status);
-      if(isSvg(it.file)&&!(meta&&meta.state)&&it.file.size<=20*1024*1024) await fetch('/api/live/'+encodeURIComponent(j.id)+'/svg',{method:'PUT',headers:{'content-type':'image/svg+xml'},body:it.file}).catch(()=>{});
+      if(isSvg(it.file)&&!(meta&&meta.state)){ const res=await putSvg(j.id,it.file).catch(()=>'fail'); if(res!=='ok') it.noLayer=true; }
       if(it.fav) await fetch('/api/live?fav=1',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({key:cid,fav:true,name:who})});
-      it.done=true; ok++; st.className='st ok'; st.textContent='완료';
+      it.done=true; ok++; st.className='st ok'; st.textContent=it.noLayer?'완료 (레이어 없이)':'완료'; if(it.noLayer) st.title='SVG가 너무 커서 이미지로만 올렸어요. 사진 크기를 줄여 다시 내보내 주세요';
     }catch(e){ fail++; st.className='st err'; st.textContent='실패'; }
     upModal.querySelector('#upSt').textContent=`${ok+fail} / ${todo.length}`;
   }
