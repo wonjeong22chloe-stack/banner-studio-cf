@@ -7,7 +7,7 @@
 <title>성과 대시보드 · 배너 스튜디오</title>
 <style>
   :root {
-    --bg: #f5f6f8; --panel: #fff; --line: #e4e6ea; --fg: #1b1d21; --muted: #6a707a; --accent: #0b57d0; --accent-weak: #e8f0fe;
+    --bg: #f2f5f9; --panel: #fff; --line: #e4e6ea; --fg: #1b1d21; --muted: #6a707a; --accent: #0b57d0; --accent-weak: #e8f0fe;
     --good: #137333; --good-weak: #e6f4ea; --bad: #a50e0e; --top: #e8336d; --radius: 10px; --shadow: 0 1px 2px rgba(16,24,40,.04);
     font-family: -apple-system, BlinkMacSystemFont, "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", "Segoe UI", sans-serif;
   }
@@ -19,8 +19,47 @@
   button, select, input { font: inherit; color: inherit; }
   a { color: var(--accent); }
 
-  .topbar { position: sticky; top: 0; z-index: 30; background: var(--panel); border-bottom: 1px solid var(--line); }
-  .topbar-in { max-width: 1680px; margin: 0 auto; padding: 10px 20px; display: flex; align-items: center; gap: 14px; }
+  .topbar { position: sticky; top: 0; z-index: 30; background: var(--bg); }
+  .topbar-in { max-width: 1680px; margin: 0 auto; padding: 12px 20px 0; }
+  .topbar-in .sn { margin-bottom: 0; }
+
+  /* ── 공통 상단 메뉴 (배너 만들기 · 소재 갤러리 · 성과 대시보드) ── */
+  .sn{display:flex;align-items:center;gap:14px;flex-wrap:wrap;background:linear-gradient(115deg,#0E2A47 0%,#123E5E 55%,#0F5C6E 100%);color:#fff;border-radius:14px;padding:8px 10px 8px 14px;margin-bottom:14px;box-shadow:0 6px 18px rgba(14,42,71,.18);font-family:"IBM Plex Sans KR","Noto Sans KR","Malgun Gothic",system-ui,sans-serif}
+  .sn a{text-decoration:none;color:inherit}
+  .sn-brand{display:flex;align-items:center;gap:9px;padding-right:6px}
+  .sn-logo{width:30px;height:30px;border-radius:9px;background:linear-gradient(135deg,#2DD4BF,#3B82F6);display:grid;place-items:center;font-weight:800;font-size:15px;color:#fff;box-shadow:inset 0 0 0 1px rgba(255,255,255,.25)}
+  .sn-brand b{display:block;font-size:14px;line-height:1.2;letter-spacing:-.01em}
+  .sn-brand small{display:block;font-size:10.5px;opacity:.65;letter-spacing:.04em}
+  .sn-tabs{display:flex;gap:4px;flex-wrap:wrap;background:rgba(255,255,255,.07);padding:4px;border-radius:12px}
+  .sn-tab{display:flex;align-items:center;gap:9px;padding:6px 14px 6px 6px;border-radius:9px;color:rgba(255,255,255,.86)!important;transition:background .12s}
+  .sn-tab:hover{background:rgba(255,255,255,.1)}
+  .sn-ic{width:32px;height:32px;border-radius:8px;display:grid;place-items:center;color:#fff;flex:none}
+  .sn-tab.t-make .sn-ic{background:#0EA5A4} .sn-tab.t-gal .sn-ic{background:#8B5CF6} .sn-tab.t-dash .sn-ic{background:#3B82F6}
+  .sn-tab b{display:block;font-size:13.5px;line-height:1.25;font-weight:700}
+  .sn-tab small{display:block;font-size:11px;opacity:.7;line-height:1.3;white-space:nowrap}
+  .sn-tab[aria-current="page"]{background:#fff;color:#0E2A47!important;box-shadow:0 2px 8px rgba(0,0,0,.18)}
+  .sn-tab[aria-current="page"] small{opacity:.65}
+  .sn-right{margin-left:auto;display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:12px}
+  .sn-right .sn-btn{border:1px solid rgba(255,255,255,.28);background:rgba(255,255,255,.08);color:#fff;border-radius:8px;padding:6px 11px;font-size:12px;font-weight:600;cursor:pointer;white-space:nowrap;display:inline-flex;align-items:center;gap:6px}
+  .sn-right .sn-btn:hover{background:rgba(255,255,255,.18)}
+  .sn-right .sn-btn.hot{background:#fff;color:#0E2A47;border-color:#fff}
+  .sn-right .sn-btn[disabled]{opacity:.5;cursor:default}
+  .sn-right .sn-meta{color:rgba(255,255,255,.72);font-size:11.5px;text-align:right}
+  .sn a:focus-visible,.sn button:focus-visible{outline:2px solid #5EEAD4;outline-offset:2px}
+  @media (max-width:980px){.sn-tab small{display:none}.sn-brand small{display:none}}
+  @media (max-width:640px){.sn-brand b{display:none}.sn-tab{padding-right:10px}.sn-tab b{font-size:12.5px}}
+  
+  .pagehead { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+  .pagehead h1 { font-size: 19px; margin: 0; display: flex; align-items: center; gap: 8px; letter-spacing: -.01em; }
+  .pagehead h1::before { content: ""; width: 10px; height: 22px; border-radius: 3px; background: #3B82F6; }
+  .pagehead p { margin: 3px 0 0; color: var(--muted); font-size: 12px; }
+  .editbtn { border: 0; background: #2563EB; color: #fff; border-radius: 8px; padding: 9px 14px; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; text-decoration: none; }
+  .editbtn:hover { background: #1D4ED8; }
+  .editrow { display: flex; flex-direction: column; gap: 6px; background: #EFF5FF; border: 1px solid #C9DBFB; border-radius: 10px; padding: 10px 12px; }
+  .editrow .sub { margin: 0; }
+  .tedit { margin-top: 2px; border: 1px solid #C9DBFB; background: #F2F7FF; color: #1D4ED8; border-radius: 6px; padding: 4px 0; font-size: 11.5px; font-weight: 700; cursor: pointer; width: 100%; }
+  .tedit:hover { background: #2563EB; color: #fff; border-color: #2563EB; }
+  @media (prefers-color-scheme: dark) { .editrow { background: rgba(59,130,246,.12); border-color: rgba(59,130,246,.4); } .tedit { background: rgba(59,130,246,.12); border-color: rgba(59,130,246,.4); color: #93C5FD; } }
   .logo { width: 28px; height: 28px; border-radius: 7px; background: var(--accent); display: grid; place-items: center; color: #fff; font-weight: 700; flex: none; }
   .topbar h1 { font-size: 16px; margin: 0; font-weight: 600; white-space: nowrap; }
   .topbar .meta { color: var(--muted); font-size: 12px; margin-left: auto; text-align: right; }
@@ -145,14 +184,9 @@
   @media (max-width: 720px) {
     .dlg { grid-template-columns: 1fr; }
     .topbar-in, main { padding-left: 12px; padding-right: 12px; }
-    .topbar .meta { display: none; }
     .gallery { grid-template-columns: repeat(2, 1fr); }
     .avg { margin-left: 0; }
   }
-  .nav { display: flex; gap: 2px; background: var(--bg); padding: 3px; border-radius: 9px; }
-  .nav a { padding: 5px 11px; border-radius: 7px; text-decoration: none; color: var(--muted); font-weight: 600; font-size: 13px; white-space: nowrap; }
-  .nav a:hover { color: var(--fg); }
-  .nav a[aria-current="page"] { background: var(--panel); color: var(--fg); box-shadow: 0 1px 2px rgba(0,0,0,.08); }
   .sb { display: inline-block; font-size: 10px; font-weight: 700; color: var(--accent); background: var(--accent-weak); border-radius: 4px; padding: 0 5px; margin-right: 4px; vertical-align: 1px; }
   .studio { border: 1px solid var(--accent); background: var(--accent-weak); border-radius: 8px; padding: 10px 12px; display: flex; flex-direction: column; gap: 8px; font-size: 13px; }
   .studio .row { display: flex; gap: 8px; flex-wrap: wrap; }
@@ -169,17 +203,19 @@
 <body>
 <header class="topbar">
   <div class="topbar-in">
-    <div class="logo">M</div>
-    <h1>성과 대시보드</h1>
-    <nav class="nav" aria-label="메뉴"><a href="/">배너 스튜디오</a><a href="/gallery.html">소재 갤러리</a><a href="/dashboard.html" aria-current="page">성과 대시보드</a></nav>
-    <div class="meta" id="meta">불러오는 중…</div>
-    <button class="btn" id="planExport" title="Claude 기획 스킬에 넣을 성과·소재 데이터 파일(.json)을 받아요" disabled>기획용 데이터 받기</button>
-    <button class="btn" id="refresh" title="Meta에서 최신 데이터를 다시 받아옵니다">새로고침</button>
-    <a class="btn" href="/logout">로그아웃</a>
+<nav class="sn" aria-label="사이트 메뉴">
+  <a class="sn-brand" href="/"><span class="sn-logo">B</span><span><b>배너 스튜디오</b><small>NEOPHARM AD TEAM</small></span></a>
+  <div class="sn-tabs"><a class="sn-tab t-make" href="/"><span class="sn-ic"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></span><span><b>배너 만들기</b><small>템플릿으로 소재 제작</small></span></a><a class="sn-tab t-gal" href="/gallery.html"><span class="sn-ic"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg></span><span><b>소재 갤러리</b><small>만든 소재 · 실제 성과</small></span></a><a class="sn-tab t-dash" href="/dashboard.html" aria-current="page"><span class="sn-ic"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 6-7"/></svg></span><span><b>성과 대시보드</b><small>Meta 소재별 성과 순위</small></span></a></div>
+  <div class="sn-right"><span class="sn-meta" id="meta">불러오는 중…</span>
+    <button class="sn-btn hot" id="planExport" title="Claude 기획 스킬에 넣을 성과·소재 데이터 파일(.json)을 받아요" disabled>📋 기획용 데이터 받기</button>
+    <button class="sn-btn" id="refresh" title="Meta에서 최신 데이터를 다시 받아옵니다">새로고침</button>
+    <a class="sn-btn" href="/logout">로그아웃</a></div>
+</nav>
   </div>
 </header>
 
 <main>
+  <div class="pagehead"><div><h1>성과 대시보드</h1><p>Meta 광고 계정 10개의 성과를 소재 단위로 모아 봐요. 고효율 소재를 고른 뒤 <b>이 소재로 편집하기</b>로 바로 이어서 만들 수 있어요.</p></div></div>
   <section class="panel filters" aria-label="필터">
     <div class="f dates">
       <label>기간</label>
@@ -337,6 +373,9 @@
     ST.cache.set(name, hit);
     return hit;
   }
+  const editUrl = (a) => a.studio ? '/?open=' + encodeURIComponent(a.studio.latest.id) : '/?meta=' + encodeURIComponent(a.rep) + '&name=' + encodeURIComponent(a.name || '');
+  const openEdit = (a) => window.open(editUrl(a), '_blank', 'noopener');
+  function editTileBtn(a) { const b = el('button', 'tedit', '✎ 이 소재로 편집'); b.type = 'button'; b.title = a.studio ? '스튜디오 원본을 문구·배치 그대로 열어요' : '광고 이미지를 배경으로 열고 그 위에 고쳐요'; b.addEventListener('click', (e) => { e.stopPropagation(); openEdit(a); }); b.addEventListener('keydown', (e) => e.stopPropagation()); return b; }
   function studioOfAgg(a) {
     const rep = studioOf(a.name); if (rep) return rep;
     for (const id of a.ads.keys()) { const s = studioOf((S.data.ads[id] || {}).name); if (s) return s; }
@@ -525,7 +564,7 @@
       const others = [['CTR', 'ctr', fmtPct, cmp(a.ctr, S.avg.ctr)], ['CVR', 'cvr', fmtPct, cmp(a.cvr, S.avg.cvr)], ['ROAS', 'roas', fmtRoas, cmp(a.roas, S.avg.roas)], ['매출', 'revenue', (v) => fmtWonShort(v).replace('₩', '')], ['노출', 'impressions', fmtShort], ['전환', 'conversions', fmtInt]]
         .filter(([, f]) => f !== S.sort).slice(0, 3);
       others.forEach(([k, f, fmt, c]) => mini.append(mi(k, fmt(a[f]), c)));
-      b.append(nm, sub, main, mini);
+      b.append(nm, sub, main, mini, editTileBtn(a));
       t.append(th, b);
       t.addEventListener('click', () => openDetail(a));
       t.addEventListener('keydown', (e) => { if (e.key === 'Enter') openDetail(a); });
@@ -550,7 +589,7 @@
       const m = el('div', 'metrics');
       [['노출', fmtInt(a.impressions)], ['클릭', fmtInt(a.clicks)], ['CTR', fmtPct(a.ctr), cmp(a.ctr, S.avg.ctr)], ['전환수', fmtInt(a.conversions)], ['전환율', fmtPct(a.cvr), cmp(a.cvr, S.avg.cvr)], ['전환매출', fmtWonShort(a.revenue)], ['광고비', fmtWonShort(a.spend)], ['ROAS', fmtRoas(a.roas), cmp(a.roas, S.avg.roas)]]
         .forEach(([k, v, c]) => { const d = el('div'); d.append(el('div', 'k', k), el('div', 'v ' + (c || ''), v)); m.append(d); });
-      b.append(tags, m);
+      b.append(tags, m, editTileBtn(a));
       card.append(th, b);
       card.addEventListener('click', () => openDetail(a));
       wrap.append(card);
@@ -617,16 +656,13 @@
     [['노출', fmtInt(a.impressions)], ['클릭', fmtInt(a.clicks)], ['클릭률', fmtPct(a.ctr)], ['전환수', fmtInt(a.conversions)], ['전환율', fmtPct(a.cvr)], ['전환매출', fmtWonShort(a.revenue)], ['광고비', fmtWonShort(a.spend)], ['ROAS', fmtRoas(a.roas)]]
       .forEach(([k, v]) => { const d = el('div'); d.append(el('div', 'k', k), el('div', 'v', v)); dk.append(d); });
     info.append(dk);
-    if (a.studio) {
-      const sbx = el('div', 'studio');
-      sbx.append(el('div', null, '배너 스튜디오 소재: ' + a.studio.title));
-      const row = el('div', 'row');
-      const ed = el('a', 'btn primary', '스튜디오에서 이어서 수정 ↗'); ed.href = '/?open=' + encodeURIComponent(a.studio.latest.id); ed.target = '_blank'; ed.rel = 'noopener';
-      const gl = el('a', 'btn', '소재 갤러리에서 보기 ↗'); gl.href = '/gallery.html?key=' + encodeURIComponent(a.studio.key); gl.target = '_blank'; gl.rel = 'noopener';
-      row.append(ed, gl); sbx.append(row); info.append(sbx);
-    } else {
-      info.append(el('div', 'hintbox', '배너 스튜디오 소재와 연결되지 않은 광고예요. 광고 이름에 스튜디오 소재명을 넣으면 여기서 바로 이어서 수정할 수 있어요.'));
-    }
+    const er = el('div', 'editrow');
+    const eb = el('a', 'editbtn', '✎ 이 소재로 편집하기 ↗'); eb.href = editUrl(a); eb.target = '_blank'; eb.rel = 'noopener';
+    er.append(eb, el('p', 'sub', a.studio
+      ? `배너 스튜디오에서 만든 소재(‘${a.studio.title}’)라 문구·상품·배치까지 그대로 열려요. 새 소재명으로 저장돼서 원본은 그대로 남아요.`
+      : 'Meta 광고 원본 이미지를 배경으로 열어요. 오른쪽 ‘덧붙여 고치기’의 가림 상자로 바꿀 부분을 덮고 새 문구를 올리면 돼요. (영상 소재는 대표 장면)'));
+    if (a.studio) { const gl = el('a', null, '소재 갤러리에서 보기 ↗'); gl.href = '/gallery.html?key=' + encodeURIComponent(a.studio.key); gl.target = '_blank'; gl.rel = 'noopener'; gl.style.fontSize = '12px'; er.append(gl); }
+    info.append(er);
     const kv = el('div', 'kv');
     [['팀', ad.team], ['계정', a.account], ['브랜드', ad.brand], ['프로모션', a.promo], ['유형', a.format], ['캠페인', ad.campaign], ['광고세트', ad.adset]]
       .forEach(([k, v]) => kv.append(el('div', null, k), el('div', null, v || '—')));

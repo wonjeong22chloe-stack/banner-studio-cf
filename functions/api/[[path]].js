@@ -277,7 +277,7 @@ async function live(req, env, id, sub, password) {
 
 /* ---------- Meta 성과 (대시보드 Worker를 서비스 바인딩 META 로 불러와요) ---------- */
 //   GET /api/meta/data      전체 성과 데이터     POST /api/meta/refresh   Meta에서 다시 받기
-//   GET /api/meta/img/:adId 광고 썸네일
+//   GET /api/meta/img/:adId 광고 썸네일    GET /api/meta/full/:adId 광고 원본 이미지 (편집기에서 배경으로 열 때)
 // 필요한 설정: Bindings → Service binding  META = meta-creative-dashboard,  Secret  META_KEY = 대시보드의 STUDIO_KEY 와 같은 값
 async function meta(req, env, id, sub) {
   if (!env.META || !env.META_KEY) return json({ code: "meta_not_connected", message: "성과 대시보드가 아직 연결되지 않았어요" }, 503);
@@ -285,6 +285,7 @@ async function meta(req, env, id, sub) {
   if (id === "data" && req.method === "GET") path = "/api/data";
   else if (id === "refresh" && req.method === "POST") path = "/api/refresh";
   else if (id === "img" && req.method === "GET" && /^\d{1,30}$/.test(sub || "")) path = "/img/" + sub;
+  else if (id === "full" && req.method === "GET" && /^\d{1,30}$/.test(sub || "")) path = "/full/" + sub;
   else return json({ code: "not_found" }, 404);
   const res = await env.META.fetch(new Request("https://meta-dashboard.internal" + path, { method: req.method, headers: { "x-studio-key": env.META_KEY } }));
   if (res.status === 401) return json({ code: "meta_key_mismatch", message: "성과 대시보드 연결 키가 맞지 않아요" }, 502);

@@ -6,8 +6,8 @@
 <style>
 /* Layout: three-column production desk — controls | live stage | inspector. Stacks on narrow screens. */
 :root{
-  --bg:#EEEDF1; --panel:#FFFFFF; --line:#DDDAE4; --fg:#1C1A22; --muted:#6C6878;
-  --accent:#0D6E8A; --accent-fg:#FFFFFF; --accent-soft:#DCEEF3; --stage:#E3E1E8; --check:#D8D5DF;
+  --bg:#F2F5F9; --panel:#FFFFFF; --line:#DFE4EC; --fg:#1A2230; --muted:#64708A;
+  --accent:#0D6E8A; --accent-fg:#FFFFFF; --accent-soft:#DCEEF3; --stage:#E6EAF0; --check:#D9DEE6;
   --ui:"IBM Plex Sans KR","Noto Sans KR",system-ui,sans-serif;
   --mono:ui-monospace,"SFMono-Regular",Menlo,monospace;
 }
@@ -22,6 +22,53 @@ html,body{background:var(--bg);color:var(--fg)}
 body{font-family:var(--ui);font-size:13px;line-height:1.45;padding-block:16px;
   padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
 button,input,select,textarea{font:inherit;color:inherit}
+
+/* ── 공통 상단 메뉴 (배너 만들기 · 소재 갤러리 · 성과 대시보드) ── */
+.sn{display:flex;align-items:center;gap:14px;flex-wrap:wrap;background:linear-gradient(115deg,#0E2A47 0%,#123E5E 55%,#0F5C6E 100%);color:#fff;border-radius:14px;padding:8px 10px 8px 14px;margin-bottom:14px;box-shadow:0 6px 18px rgba(14,42,71,.18);font-family:"IBM Plex Sans KR","Noto Sans KR","Malgun Gothic",system-ui,sans-serif}
+.sn a{text-decoration:none;color:inherit}
+.sn-brand{display:flex;align-items:center;gap:9px;padding-right:6px}
+.sn-logo{width:30px;height:30px;border-radius:9px;background:linear-gradient(135deg,#2DD4BF,#3B82F6);display:grid;place-items:center;font-weight:800;font-size:15px;color:#fff;box-shadow:inset 0 0 0 1px rgba(255,255,255,.25)}
+.sn-brand b{display:block;font-size:14px;line-height:1.2;letter-spacing:-.01em}
+.sn-brand small{display:block;font-size:10.5px;opacity:.65;letter-spacing:.04em}
+.sn-tabs{display:flex;gap:4px;flex-wrap:wrap;background:rgba(255,255,255,.07);padding:4px;border-radius:12px}
+.sn-tab{display:flex;align-items:center;gap:9px;padding:6px 14px 6px 6px;border-radius:9px;color:rgba(255,255,255,.86)!important;transition:background .12s}
+.sn-tab:hover{background:rgba(255,255,255,.1)}
+.sn-ic{width:32px;height:32px;border-radius:8px;display:grid;place-items:center;color:#fff;flex:none}
+.sn-tab.t-make .sn-ic{background:#0EA5A4} .sn-tab.t-gal .sn-ic{background:#8B5CF6} .sn-tab.t-dash .sn-ic{background:#3B82F6}
+.sn-tab b{display:block;font-size:13.5px;line-height:1.25;font-weight:700}
+.sn-tab small{display:block;font-size:11px;opacity:.7;line-height:1.3;white-space:nowrap}
+.sn-tab[aria-current="page"]{background:#fff;color:#0E2A47!important;box-shadow:0 2px 8px rgba(0,0,0,.18)}
+.sn-tab[aria-current="page"] small{opacity:.65}
+.sn-right{margin-left:auto;display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:12px}
+.sn-right .sn-btn{border:1px solid rgba(255,255,255,.28);background:rgba(255,255,255,.08);color:#fff;border-radius:8px;padding:6px 11px;font-size:12px;font-weight:600;cursor:pointer;white-space:nowrap;display:inline-flex;align-items:center;gap:6px}
+.sn-right .sn-btn:hover{background:rgba(255,255,255,.18)}
+.sn-right .sn-btn.hot{background:#fff;color:#0E2A47;border-color:#fff}
+.sn-right .sn-btn[disabled]{opacity:.5;cursor:default}
+.sn-right .sn-meta{color:rgba(255,255,255,.72);font-size:11.5px;text-align:right}
+.sn a:focus-visible,.sn button:focus-visible{outline:2px solid #5EEAD4;outline-offset:2px}
+@media (max-width:980px){.sn-tab small{display:none}.sn-brand small{display:none}}
+@media (max-width:640px){.sn-brand b{display:none}.sn-tab{padding-right:10px}.sn-tab b{font-size:12.5px}}
+
+.sn .liveme{color:rgba(255,255,255,.78)} .sn .liveme label{color:rgba(255,255,255,.78)}
+.sn .liveme{flex-wrap:nowrap}
+.sn .liveme input{background:#fff;color:#1A2230;border-color:transparent;width:150px}
+.sn .livechip{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.28);color:#fff}
+/* 편집기 도구 묶음: 불러오기 · 편집 · 팀 · 저장 */
+.tgroups{display:flex;gap:8px;flex-wrap:wrap;align-items:stretch;width:100%}
+.tg{display:flex;flex-direction:column;gap:5px;padding:6px 8px 8px;border-radius:11px;border:1px solid var(--line);background:var(--panel)}
+.tg-cap{font-size:10.5px;font-weight:700;letter-spacing:.02em;display:flex;align-items:center;gap:5px;padding-left:2px}
+.tg-cap::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
+.tg-row{display:flex;gap:5px;flex-wrap:wrap}
+.tg .btn{display:inline-flex;align-items:center;gap:5px;color:var(--fg)}
+.tg .btn .bi{font-size:13px;line-height:1;opacity:.9}
+.tg .btn[disabled]{opacity:.45;cursor:default}
+.tg-load{border-color:#DCD2FA;background:#F7F4FF}.tg-load .tg-cap{color:#7C3AED}.tg-load .btn:hover{border-color:#A78BFA}
+.tg-edit .tg-cap{color:#5B6475}
+.tg-team{border-color:#BFE9E4;background:#F0FBF9}.tg-team .tg-cap{color:#0F8B83}.tg-team .btn:hover{border-color:#5EC9BD}
+.tg-save{border-color:#CADCFB;background:#F2F7FF;margin-left:auto}.tg-save .tg-cap{color:#2563EB}.tg-save .btn:hover{border-color:#7FA7F5}
+.tg-save .btn.primary{background:#2563EB;border-color:#2563EB;color:#fff}
+.tg:not(:has(.btn:not([hidden]))){display:none}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .tg-load{background:rgba(139,92,246,.1);border-color:rgba(139,92,246,.35)}:root:not([data-theme="light"]) .tg-team{background:rgba(20,184,166,.1);border-color:rgba(20,184,166,.35)}:root:not([data-theme="light"]) .tg-save{background:rgba(59,130,246,.1);border-color:rgba(59,130,246,.35)}:root:not([data-theme="light"]) .tg-load .tg-cap{color:#C4B5FD}:root:not([data-theme="light"]) .tg-team .tg-cap{color:#5EEAD4}:root:not([data-theme="light"]) .tg-save .tg-cap{color:#93C5FD}}
 header.top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:14px}
 header.top h1{font-size:17px;font-weight:600;margin:0;letter-spacing:-.01em}
 header.top p{margin:2px 0 0;color:var(--muted);font-size:12px}
@@ -233,16 +280,14 @@ input[type=range]{width:100%;accent-color:var(--accent)}
 @media (prefers-reduced-motion:reduce){.toast{transition:none}}
 </style>
 
-<header class="top">
-  <div>
-    <h1>배너 템플릿 스튜디오</h1>
-    <p>템플릿을 고르고 상품 이미지만 올리면 배너가 완성돼요. 캔버스의 요소를 클릭하면 위치·크기·색을 따로 바꿀 수 있어요.</p>
-  </div>
-  <div class="liveme" id="liveBar" hidden>
+<nav class="sn" aria-label="사이트 메뉴">
+  <a class="sn-brand" href="/"><span class="sn-logo">B</span><span><b>배너 스튜디오</b><small>NEOPHARM AD TEAM</small></span></a>
+  <div class="sn-tabs"><a class="sn-tab t-make" href="/" aria-current="page"><span class="sn-ic"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></span><span><b>배너 만들기</b><small>템플릿으로 소재 제작</small></span></a><a class="sn-tab t-gal" href="/gallery.html"><span class="sn-ic"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg></span><span><b>소재 갤러리</b><small>만든 소재 · 실제 성과</small></span></a><a class="sn-tab t-dash" href="/dashboard.html"><span class="sn-ic"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 6-7"/></svg></span><span><b>성과 대시보드</b><small>Meta 소재별 성과 순위</small></span></a></div>
+  <div class="sn-right"><div class="liveme" id="liveBar" hidden>
     <button type="button" class="livechip" id="liveInfo" title="팀 현황 공유 안내"><span class="dot"></span>팀 현황에 공유 중</button>
     <label for="myName">내 이름</label><input type="text" id="myName" placeholder="이름을 적어주세요" autocomplete="off">
-  </div>
-</header>
+  </div><a class="sn-btn" href="/logout" title="로그아웃">로그아웃</a></div>
+</nav>
 
 <div class="layout">
   <!-- LEFT: template & options -->
@@ -357,19 +402,22 @@ input[type=range]{width:100%;accent-color:var(--accent)}
   <main class="stagecol" style="min-width:0">
     <div class="toolbar">
       <div class="tleft"><div class="cname"><label for="cName">소재명</label><input type="text" id="cName" maxlength="40" placeholder="소재명을 적어주세요" autocomplete="off"></div><span id="autoSt" class="hint" role="status" aria-live="polite"></span><span id="sizeInfo"></span></div>
-      <div class="actions">
-        <button class="btn small" id="galleryBtn" type="button" hidden title="지금까지 만든 소재를 불러와 이어서 수정">소재 갤러리</button>
-        <a class="btn small" id="dashBtn" style="text-decoration:none;color:inherit;display:inline-flex;align-items:center" href="/dashboard.html" target="_blank" rel="noopener" hidden title="Meta 광고 성과를 소재별로 봐요">성과 대시보드 ↗</a>
-        <button class="btn small" id="planBtn" type="button" title="Claude가 만든 기획 템플릿(.json)을 열어요">기획 템플릿 열기</button>
-        <button class="btn small" id="teamBtn" type="button" hidden>팀 현황</button>
-        <button class="btn small" id="worksBtn" type="button">작업함</button>
-        <button class="btn small" id="undoBtn" type="button" disabled title="Ctrl+Z">되돌리기</button>
-        <button class="btn small" id="redoBtn" type="button" disabled title="Ctrl+Shift+Z">다시 실행</button>
-        <button class="btn small" id="resetLayout" type="button" title="위치·크기·스타일만 템플릿 기본으로">레이아웃 초기화</button>
-        <button class="btn small" id="newBtn" type="button" title="이미지·문구·색까지 모두 지우고 처음 상태로">새로 만들기</button>
-        <button class="btn small" id="figmaBtn" type="button">피그마로</button>
-        <button class="btn small" id="saveJpg" type="button">JPG 저장</button>
-        <button class="btn small primary" id="savePng" type="button">PNG 저장</button>
+      <div class="actions tgroups" role="toolbar" aria-label="편집기 도구">
+        <div class="tg tg-load" role="group" aria-label="불러오기"><span class="tg-cap">불러오기</span><div class="tg-row">
+          <button class="btn small" id="galleryBtn" type="button" hidden title="지금까지 만든 소재를 불러와 이어서 수정"><span class="bi">🖼️</span>소재 갤러리</button>
+          <button class="btn small" id="planBtn" type="button" title="Claude가 만든 기획 템플릿(.json)을 열어요"><span class="bi">📋</span>기획 템플릿 열기</button>
+          <button class="btn small" id="worksBtn" type="button" title="저장해 둔 작업 열기·저장"><span class="bi">🗂️</span>작업함</button></div></div>
+        <div class="tg tg-edit" role="group" aria-label="편집"><span class="tg-cap">편집</span><div class="tg-row">
+          <button class="btn small" id="undoBtn" type="button" disabled title="Ctrl+Z"><span class="bi">↶</span>되돌리기</button>
+          <button class="btn small" id="redoBtn" type="button" disabled title="Ctrl+Shift+Z"><span class="bi">↷</span>다시 실행</button>
+          <button class="btn small" id="resetLayout" type="button" title="위치·크기·스타일만 템플릿 기본으로"><span class="bi">⟲</span>레이아웃 초기화</button>
+          <button class="btn small" id="newBtn" type="button" title="이미지·문구·색까지 모두 지우고 처음 상태로"><span class="bi">＋</span>새로 만들기</button></div></div>
+        <div class="tg tg-team" role="group" aria-label="팀"><span class="tg-cap">팀</span><div class="tg-row">
+          <button class="btn small" id="teamBtn" type="button" hidden title="지금 작업 중인 사람과 최근 저장 기록"><span class="bi">👥</span>팀 현황</button></div></div>
+        <div class="tg tg-save" role="group" aria-label="저장·내보내기"><span class="tg-cap">저장 · 내보내기</span><div class="tg-row">
+          <button class="btn small" id="figmaBtn" type="button" title="레이어가 나뉜 SVG로 내보내기"><span class="bi">◈</span>피그마로</button>
+          <button class="btn small" id="saveJpg" type="button"><span class="bi">⤓</span>JPG 저장</button>
+          <button class="btn small primary" id="savePng" type="button"><span class="bi">⤓</span>PNG 저장</button></div></div>
       </div>
     </div>
     <div class="stagewrap" id="stageWrap"><canvas id="stage" width="1080" height="1080" tabindex="0" aria-label="배너 미리보기 캔버스"></canvas></div>
@@ -2690,7 +2738,7 @@ async function liveEvent(type){ if(!LIVE.on) return;
   }catch(e){} }
 async function liveInit(){
   try{ const r=await fetch('/api/live',{cache:'no-store'}); if(!r.ok) return; const j=await r.json(); if(!j||!j.ok) return; }catch(e){ return; }
-  LIVE.on=true; if(TW.on===null) twLoad(); $('liveBar').hidden=false; $('teamBtn').hidden=false; $('galleryBtn').hidden=false; $('dashBtn').hidden=false;
+  LIVE.on=true; if(TW.on===null) twLoad(); $('liveBar').hidden=false; $('teamBtn').hidden=false; $('galleryBtn').hidden=false;
   $('galleryBtn').onclick=()=>showGalleryPicker();
   $('planBtn').onclick=()=>{ const i=document.createElement('input'); i.type='file'; i.accept='.json,application/json'; i.onchange=()=>openLocalFile(i.files[0]); i.click(); };
   const f=$('myName'); f.value=myName(); f.classList.toggle('need',!f.value);
@@ -2705,6 +2753,7 @@ async function liveInit(){
   $('teamBtn').onclick=showTeam;
   liveSoon(); livePing();
   const openId=new URLSearchParams(location.search).get('open'); if(openId) openFromGallery(openId);
+  const metaQ=new URLSearchParams(location.search), metaId=metaQ.get('meta'); if(!openId && metaId && /^\d{1,30}$/.test(metaId)) openFromMeta(metaId, metaQ.get('name')||'');
   else if(!S.cname) setTimeout(()=>{ if(!document.querySelector('.modal')&&!S.cname) askName('new'); },900);
 }
 const ago = (t,now) => { const s=Math.max(0,Math.round(((now||Date.now())-t)/1000)); if(s<60) return '방금 전'; if(s<3600) return `${Math.floor(s/60)}분 전`; if(s<86400) return `${Math.floor(s/3600)}시간 전`; return `${Math.floor(s/86400)}일 전`; };
@@ -2787,6 +2836,15 @@ async function openFromGallery(id, title){
     // uploaded (finished) banners have no layers: open the image as the background and edit on top of it
     await startFromImage('/api/live/'+encodeURIComponent(id)+'?full=1', (meta&&meta.title)||title||'');
   }catch(e){ toast('소재를 불러오지 못했어요. 잠시 뒤 다시 해주세요'); }
+}
+/* opened from the 성과 대시보드 with ?meta=<광고 ID>: the ad's original image (or its thumbnail) becomes the background to edit on */
+async function openFromMeta(adId, name){
+  try{ history.replaceState(null,'',location.pathname); }catch(e){}
+  toast('Meta 소재 이미지를 불러오는 중…');
+  const title=String(name||'').slice(0,34);
+  try{ await startFromImage('/api/meta/full/'+encodeURIComponent(adId), title); return; }catch(e){}
+  try{ await startFromImage('/api/meta/img/'+encodeURIComponent(adId), title); toast('원본 대신 미리보기 크기 이미지로 열었어요 · 화질이 낮을 수 있어요'); }
+  catch(e){ toast('Meta 소재 이미지를 불러오지 못했어요. 영상 소재는 대표 장면만 열 수 있어요'); }
 }
 function closestSize(w,h){ const r=w/h; return Object.keys(SIZES).sort((a,b)=>Math.abs(Math.log(SIZES[a].w/SIZES[a].h/r))-Math.abs(Math.log(SIZES[b].w/SIZES[b].h/r)))[0]; }
 async function startFromImage(url, title){
