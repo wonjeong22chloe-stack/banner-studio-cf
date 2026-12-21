@@ -7,6 +7,7 @@
 //   GET    /api/library              라이브러리 목록          GET /api/library/:id   이미지
 //   POST   /api/library?name=&kind=  이미지 올리기 (본문 = 이미지)   DELETE /api/library/:id
 //   POST   /api/library/restore      파일 저장소에 남은 이미지를 목록에 다시 넣기 (복구)
+//   POST   /api/library/import?from=https://….netlify.app&offset=0   예전 Netlify 라이브러리 옮겨오기 (15개씩)
 //   GET    /api/works                팀 작업함 목록           GET /api/works/:id  (?thumb=1 미리보기)
 //   POST   /api/works                새 작업 저장            PUT /api/works/:id 덮어쓰기   DELETE /api/works/:id
 //   GET|PUT /api/wimg/:hash, /api/limg/:hash   작업에 쓰인 이미지 (같은 이미지는 한 번만 저장)
@@ -89,6 +90,35 @@ async function library(req, env, id, password) {
   }
   if (req.method === "GET") return file(env, "lib/" + id);
   if (password && req.headers.get("x-team-password") !== password) return json({ code: "bad_password" }, 401);
+  // 예전 Netlify 사이트의 팀 라이브러리를 그대로 옮겨와요 (한 번에 15개씩 — 화면에서 끝날 때까지 이어서 불러요)
+  if (req.method === "POST" && id === "import") {
+    const url = new URL(req.url), from = (url.searchParams.get("from") || "").replace(/\/+$/, ""), start = Math.max(0, parseInt(url.searchParams.get("offset")) || 0);
+    if (!/^https:\/\/[a-z0-9-]+\.netlify\.app$/.test(from)) return json({ code: "bad_request", message: "netlify.app 주소만 가져올 수 있어요" }, 400);
+    const lr = await fetch(from + "/api/library", { headers: { accept: "application/json" } });
+    if (!lr.ok) return json({ code: "source_unreachable", message: `예전 사이트에 연결하지 못했어요 (${lr.status})` }, 502);
+    let lj; try { lj = await lr.json(); } catch { return json({ code: "source_unreachable", message: "예전 사이트의 응답을 읽지 못했어요" }, 502); }
+    const all = (lj.items || []).filter((i) => i && /^[a-z0-9-]{4,64}$/i.test(i.id || ""));
+    const have = new Set((await listMeta(db, "lib")).map((i) => i.src).filter(Boolean));
+    const batch = all.slice(start, start + 15), failed = [];
+    let copied = 0, skipped = 0;
+    for (const it of batch) {
+      const src = "netlify:" + it.id;
+      if (have.has(src)) { skipped++; continue; }
+      try {
+        const r = await fetch(from + "/api/library/" + encodeURIComponent(it.id));
+        const type = (r.headers.get("content-type") || it.type || "").split(";")[0].trim();
+        if (!r.ok || !/^image\/(png|jpeg|webp)$/.test(type)) { failed.push(it.name || it.id); continue; }
+        const data = await r.arrayBuffer();
+        if (!data.byteLength || data.byteLength > MAX_IMG) { failed.push(it.name || it.id); continue; }
+        const nid = newId(), added = Number(it.added) || Date.now();
+        await env.FILES.put("lib/" + nid, data, { metadata: { type } });
+        await put(db, "lib", nid, added, { name: clip(it.name || "이미지", 60), kind: it.kind === "logo" ? "logo" : "product", mono: !!it.mono, light: !!it.light, added, type, src });
+        copied++;
+      } catch { failed.push(it.name || it.id); }
+    }
+    const next = start + batch.length < all.length ? start + batch.length : null;
+    return json({ ok: true, total: all.length, done: start + batch.length, next, copied, skipped, failed });
+  }
   // 목록(D1)에서 빠졌지만 파일 저장소(KV)에 남아 있는 상품컷·로고를 다시 목록에 넣어요
   if (req.method === "POST" && id === "restore") {
     const have = new Set((await listMeta(db, "lib")).map((i) => i.id));
