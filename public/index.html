@@ -193,6 +193,13 @@ header.top p{margin:2px 0 0;color:var(--muted);font-size:12px}
 .dpimg{display:flex;align-items:center;justify-content:center;height:130px;border:2px solid var(--line);border-radius:10px;background:repeating-conic-gradient(#E6EAF0 0% 25%,#fff 0% 50%) 0 0/16px 16px;padding:8px}
 .dpimg img{max-width:100%;max-height:100%}
 .dp input:checked+.dpimg{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+.ipgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:8px;max-height:56vh;overflow:auto;padding:2px}
+.ipit{border:1px solid var(--line);background:var(--panel);border-radius:10px;padding:6px;cursor:pointer;display:flex;flex-direction:column;gap:3px;text-align:left}
+.ipit:hover{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent-soft)}
+.ipim{display:flex;align-items:center;justify-content:center;height:72px;border-radius:7px;background:repeating-conic-gradient(#E6EAF0 0% 25%,#fff 0% 50%) 0 0/14px 14px}
+.ipim img{max-width:100%;max-height:100%}
+.ipit .nm{font-size:11.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ipit .kd{font-size:10.5px;color:var(--muted)}
 .dgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:6px}
 .tpl[aria-pressed="true"]{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent-soft)}
 .chips{display:flex;flex-wrap:wrap;gap:6px}
@@ -324,7 +331,7 @@ input[type=range]{width:100%;accent-color:var(--accent)}
         </div>
         <div class="field" id="teamPwRow" hidden style="margin-bottom:8px"><label for="teamPw">팀 비밀번호 <span class="hint">올리기·지우기에 필요해요</span></label><input type="password" id="teamPw" autocomplete="off"></div>
         <div class="libgrid" id="libList"></div>
-        <div class="row" id="teamBar" hidden style="margin-top:8px"><button type="button" class="btn small" id="libRefresh">↻ 새로 불러오기</button><button type="button" class="btn small" id="libMigrate" hidden></button><button type="button" class="btn small" id="libRestore" hidden title="목록에서 사라졌지만 서버 저장소에 남아 있는 이미지를 찾아 다시 넣어요">🔎 사라진 이미지 찾기</button><button type="button" class="btn small" id="libImport" hidden title="예전 Netlify 사이트의 팀 라이브러리를 이 사이트로 한 번에 옮겨와요">📥 예전 사이트 라이브러리 가져오기</button></div>
+        <div class="row" id="teamBar" hidden style="margin-top:8px"><button type="button" class="btn small" id="libRefresh">↻ 새로 불러오기</button><button type="button" class="btn small" id="libMigrate" hidden></button></div>
         <p class="hint" id="libHint" style="font-size:11.5px;margin:8px 0 0">자주 쓰는 상품컷을 모아두는 곳이에요. 클릭하면 배너에 들어가요. 위 상품 썸네일의 ☆를 눌러도 저장돼요.</p>
         <input type="file" id="fileLib" accept="image/*" multiple hidden>
       </details>
@@ -1680,7 +1687,7 @@ function renderLib(){
   $('libCount').textContent=(lib.length?`${lib.length}개`:'')+(TEAM.on?' · 팀 공용':'');
   $('teamBar').hidden=!TEAM.on; $('teamPwRow').hidden=!(TEAM.on&&TEAM.needsPw);
   const mig=$('libMigrate'), nLocal=localRows.length+userLogos.length;
-  mig.hidden=!(TEAM.on&&nLocal); $('libRestore').hidden=!(TEAM.on&&!lib.some(l=>l.team)); $('libImport').hidden=!TEAM.on; if(!mig.disabled) mig.textContent=`내 브라우저에만 있는 ${localRows.length?`상품컷 ${localRows.length}개`:''}${localRows.length&&userLogos.length?'·':''}${userLogos.length?`로고 ${userLogos.length}개`:''} 공용으로 옮기기`;
+  mig.hidden=!(TEAM.on&&nLocal); if(!mig.disabled) mig.textContent=`내 브라우저에만 있는 ${localRows.length?`상품컷 ${localRows.length}개`:''}${localRows.length&&userLogos.length?'·':''}${userLogos.length?`로고 ${userLogos.length}개`:''} 공용으로 옮기기`;
   if(TEAM.on) $('libHint').textContent='팀 공용 라이브러리예요. 여기에 올린 상품컷과 로고는 팀원 모두의 화면에 보여요. 클릭하면 배너에 들어가요.';
   box.innerHTML = rows.map(l=>`<button type="button" class="li" data-id="${esc(l.id)}" title="${esc(l.name)} · 클릭해서 배너에 넣기"><img alt="${esc(l.name)}" loading="lazy"><span class="nm">${esc(l.name)}</span>${l.builtin?'':`<span class="x ${libArm===l.id?'arm':''}" role="button" data-del="${esc(l.id)}" aria-label="${esc(l.name)} 라이브러리에서 지우기">${libArm===l.id?'삭제':'✕'}</span>`}</button>`).join('')
     || `<p class="hint" style="grid-column:1/-1;margin:4px 0">${lib.length?'찾는 이름이 없어요.':'아직 저장된 상품컷이 없어요.'}</p>`;
@@ -1783,24 +1790,6 @@ function buildLeft(){
   $('libUp').onclick=()=>$('fileLib').click();
   $('libRefresh').onclick=()=>teamRefresh();
   $('libMigrate').onclick=migrateLocal;
-  $('libImport').onclick=async()=>{
-    const from=prompt('예전 사이트 주소를 확인해 주세요. 이 주소의 팀 라이브러리를 이 사이트로 옮겨와요.\n(이미 옮긴 이미지는 건너뛰어요)','https://cozy-longma-f869fc.netlify.app'); if(!from) return;
-    const b=$('libImport'); b.disabled=true; let off=0, copied=0, skipped=0, failed=[], total=0;
-    try{
-      while(off!=null){ b.textContent=total?`옮기는 중… ${off}/${total}`:'옮기는 중…';
-        const j=await teamSend('POST',`/api/library/import?from=${encodeURIComponent(from.trim())}&offset=${off}`);
-        total=j.total; copied+=j.copied; skipped+=j.skipped; failed=failed.concat(j.failed||[]); off=j.next; }
-      await teamRefresh(true);
-      toast(`예전 라이브러리에서 ${copied}개를 옮겼어요${skipped?` · 이미 있던 ${skipped}개는 건너뛰었어요`:''}`);
-      if(failed.length) alert(`${failed.length}개는 옮기지 못했어요:\n${failed.slice(0,20).join(', ')}${failed.length>20?' …':''}\n\n버튼을 한 번 더 누르면 못 옮긴 것만 다시 시도해요.`);
-    }catch(e){ alert('옮기다가 멈췄어요: '+((e&&e.code)==='bad_password'?'팀 비밀번호가 맞지 않아요':'잠시 뒤 버튼을 다시 눌러주세요 (옮긴 것은 건너뛰고 이어서 해요)')); }
-    b.disabled=false; b.textContent='📥 예전 사이트 라이브러리 가져오기'; };
-  $('libRestore').onclick=async()=>{ const b=$('libRestore'); b.disabled=true; b.textContent='찾는 중…';
-    try{ const j=await teamSend('POST','/api/library/restore');
-      if(j.restored){ toast(`서버에 남아 있던 이미지 ${j.restored}개를 다시 넣었어요 · 이름은 ‘복구한 이미지’로 붙었어요`); await teamRefresh(true); }
-      else alert(j.total ? '서버 저장소의 이미지는 모두 이미 목록에 있어요.' : '이 사이트의 서버 저장소에는 상품컷이 남아 있지 않아요.\n\n예전 Netlify 사이트나 Claude 아티팩트, 또는 다른 컴퓨터·브라우저에서 올렸다면 그쪽에 저장돼 있어요. 그 화면을 열면 이미지가 보이는지 확인해 주세요.');
-    }catch(e){ teamErr(e); }
-    b.disabled=false; b.textContent='🔎 사라진 이미지 찾기'; };
   try{ $('teamPw').value=localStorage.getItem('banner-studio-teampw')||''; }catch(e){}
   $('teamPw').onchange=e=>{ try{ localStorage.setItem('banner-studio-teampw',e.target.value); }catch(err){} };
   let lastFocus=0; window.addEventListener('focus',()=>{ if(TEAM.on && Date.now()-lastFocus>30000){ lastFocus=Date.now(); teamRefresh(true); } });
@@ -2260,12 +2249,13 @@ function addToolsHTML(){
       <button type="button" class="btn small" data-add="text">＋ 문구</button>
       <button type="button" class="btn small" data-add="cover">＋ 가림 상자</button>
       <button type="button" class="btn small" data-add="pill">＋ 둥근 라벨</button>
+      <button type="button" class="btn small" data-add="image" title="로고·이미지를 따로 움직이는 레이어로 넣어요 (왼쪽 로고와 별개)">＋ 이미지·로고</button>
       <button type="button" class="btn small" data-add="decor" title="다른 템플릿의 시계·띠·원 같은 꾸밈 요소만 골라 넣어요">＋ 템플릿 꾸밈</button>
     </div>
     <div class="row" style="margin-top:8px"><button type="button" class="btn small" data-add="file">피그마 SVG·이미지 열기</button></div>
     <p class="hint" style="margin:4px 0 0">피그마에서 <b>‘텍스트 윤곽선’을 끄고</b> SVG로 내보내면 레이어가 나뉘고 글자도 바로 고칠 수 있어요.</p></section>`;
 }
-function bindAddTools(){ document.querySelectorAll('[data-add]').forEach(b=>b.onclick=()=>{ if(b.dataset.add==='file'){ const i=document.createElement('input'); i.type='file'; i.accept='.svg,image/svg+xml,image/png,image/jpeg,image/webp'; i.onchange=()=>openLocalFile(i.files[0]); i.click(); return; } if(b.dataset.add==='decor'){ showTplChooser(); return; } addShape(b.dataset.add); }); }
+function bindAddTools(){ document.querySelectorAll('[data-add]').forEach(b=>b.onclick=()=>{ if(b.dataset.add==='file'){ const i=document.createElement('input'); i.type='file'; i.accept='.svg,image/svg+xml,image/png,image/jpeg,image/webp'; i.onchange=()=>openLocalFile(i.files[0]); i.click(); return; } if(b.dataset.add==='decor'){ showTplChooser(); return; } if(b.dataset.add==='image'){ showImagePicker(); return; } addShape(b.dataset.add); }); }
 function addShape(kind){
   checkpoint(); const w=W(), h=H(), m=SM(), id=kind+'-'+Date.now().toString(36);
   let sh;
@@ -2316,6 +2306,42 @@ function decorPieces(tid){
       if(same||tiny){ A.c.getContext('2d').drawImage(B.c,0,0); A.x0=Math.min(A.x0,B.x0); A.y0=Math.min(A.y0,B.y0); A.x1=Math.max(A.x1,B.x1); A.y1=Math.max(A.y1,B.y1); A.area+=B.area; B.dead=true; break; } } }
   return segs.filter(r=>!r.dead&&r.area>=w*h*.0008).map(r=>{ const pw=r.x1-r.x0+1, ph=r.y1-r.y0+1, o=document.createElement('canvas'); o.width=pw; o.height=ph; o.getContext('2d').drawImage(r.c,-r.x0,-r.y0); return {canvas:o,x:r.x0,y:r.y0,w:pw,h:ph,area:r.area}; })
     .sort((a,b)=>a.y-b.y||a.x-b.x).slice(0,16);
+}
+/* ---------- ＋ 이미지·로고: 라이브러리 로고·상품컷이나 내 컴퓨터 이미지를 따로 움직이는 레이어로 넣어요 ---------- */
+function showImagePicker(){
+  const items=[...allLogos().map(l=>({src:l.src,name:l.n||'로고',kind:'로고'})), ...lib.map(l=>({src:l.url,name:l.name||'이미지',kind:'상품컷'}))].filter(x=>x.src);
+  const m=openModal(`<div class="head"><h3>이미지·로고 넣기</h3><button class="btn small" data-close type="button">닫기</button></div>
+    <p class="hint" style="margin:0">고른 이미지가 <b>따로 움직이는 레이어</b>로 오른쪽 위에 들어가요. 왼쪽 로고는 그대로 두고, 끌어서 자리·크기를 맞추세요.</p>
+    <div class="row" style="gap:8px"><button class="btn" id="ipFile" type="button">내 컴퓨터에서 고르기</button><input type="search" id="ipQ" placeholder="이름으로 찾기 (예: 십일절)" aria-label="이름으로 찾기" style="flex:1;min-width:160px;border:1px solid var(--line);border-radius:8px;padding:7px 10px;background:var(--panel)"></div>
+    <div class="ipgrid" id="ipGrid"></div>`);
+  const grid=m.querySelector('#ipGrid');
+  const draw=q=>{ q=(q||'').trim().toLowerCase(); const list=items.map((x,i)=>[x,i]).filter(([x])=>!q||x.name.toLowerCase().includes(q));
+    grid.innerHTML=list.length?list.map(([x,i])=>`<button type="button" class="ipit" data-i="${i}" title="${esc(x.name)}"><span class="ipim"><img alt="" loading="lazy"></span><span class="nm">${esc(x.name)}</span><span class="kd">${x.kind}</span></button>`).join(''):'<p class="hint" style="grid-column:1/-1">찾는 이름이 없어요. ‘내 컴퓨터에서 고르기’로 올려주세요.</p>';
+    grid.querySelectorAll('.ipit').forEach(b=>{ b.querySelector('img').src=items[+b.dataset.i].src; }); };
+  draw(''); m.querySelector('#ipQ').oninput=e=>draw(e.target.value); setTimeout(()=>m.querySelector('#ipQ').focus(),30);
+  grid.onclick=e=>{ const b=e.target.closest('.ipit'); if(!b) return; const x=items[+b.dataset.i]; closeModal(); addImageLayer(x.src,x.name); };
+  m.querySelector('#ipFile').onclick=()=>{ const i=document.createElement('input'); i.type='file'; i.accept='image/png,image/jpeg,image/webp,image/svg+xml,.svg';
+    i.onchange=()=>{ const f=i.files[0]; if(!f) return; closeModal(); addImageLayer(URL.createObjectURL(f), f.name.replace(/\.[^.]+$/,'')); }; i.click(); };
+}
+async function addImageLayer(src,name){
+  try{
+    const im=await new Promise((res,rej)=>{ const i=new Image(); i.onload=()=>res(i); i.onerror=rej; i.src=src; });
+    let use=src;
+    // 라이브러리 이미지는 주소 그대로, 그 밖(내 컴퓨터·내장 로고)은 PNG로 바꿔 팀 저장소에 한 번만 올려요
+    if(!/^\/api\/(library|limg)\//.test(src)){
+      const k=Math.min(1,1600/Math.max(im.naturalWidth||1,im.naturalHeight||1)), c=document.createElement('canvas');
+      c.width=Math.max(1,Math.round((im.naturalWidth||600)*k)); c.height=Math.max(1,Math.round((im.naturalHeight||300)*k)); c.getContext('2d').drawImage(im,0,0,c.width,c.height);
+      const blob=await new Promise(r=>c.toBlob(r,'image/png')); use=null;
+      if(LIVE.on){ try{ const hsh=await sha256(blob); const r=await fetch('/api/limg/'+hsh,{method:'PUT',headers:{'content-type':'image/png'},body:blob}); if(r.ok) use='/api/limg/'+hsh; }catch(e){} }
+      if(!use) use=c.toDataURL('image/png');
+    }
+    const w0=im.naturalWidth||600, h0=im.naturalHeight||300, ww=W(), hh=H();
+    let w=ww*.26, h=w*h0/w0; if(h>hh*.14){ h=hh*.14; w=h*w0/h0; }
+    checkpoint();
+    S.shapes.push({type:'image',id:'img-'+Date.now().toString(36),label:String(name||'이미지').slice(0,30),src:use,x:ww-w-ww*.045,y:hh*.04,w,h,layer:'top'});
+    sel={type:'shape',i:S.shapes.length-1}; changed(true); renderInspector();
+    toast('오른쪽 위에 넣었어요 · 끌어서 위치를, 모서리로 크기를 맞추세요');
+  }catch(e){ toast('이미지를 넣지 못했어요. PNG·JPG·SVG 파일로 다시 해주세요'); }
 }
 function showTplChooser(){
   const m=openModal(`<div class="head"><h3>어느 템플릿의 꾸밈을 가져올까요?</h3><button class="btn small" data-close type="button">닫기</button></div>
