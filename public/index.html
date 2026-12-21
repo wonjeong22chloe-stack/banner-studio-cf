@@ -324,7 +324,7 @@ input[type=range]{width:100%;accent-color:var(--accent)}
         </div>
         <div class="field" id="teamPwRow" hidden style="margin-bottom:8px"><label for="teamPw">팀 비밀번호 <span class="hint">올리기·지우기에 필요해요</span></label><input type="password" id="teamPw" autocomplete="off"></div>
         <div class="libgrid" id="libList"></div>
-        <div class="row" id="teamBar" hidden style="margin-top:8px"><button type="button" class="btn small" id="libRefresh">↻ 새로 불러오기</button><button type="button" class="btn small" id="libMigrate" hidden></button></div>
+        <div class="row" id="teamBar" hidden style="margin-top:8px"><button type="button" class="btn small" id="libRefresh">↻ 새로 불러오기</button><button type="button" class="btn small" id="libMigrate" hidden></button><button type="button" class="btn small" id="libRestore" hidden title="목록에서 사라졌지만 서버 저장소에 남아 있는 이미지를 찾아 다시 넣어요">🔎 사라진 이미지 찾기</button></div>
         <p class="hint" id="libHint" style="font-size:11.5px;margin:8px 0 0">자주 쓰는 상품컷을 모아두는 곳이에요. 클릭하면 배너에 들어가요. 위 상품 썸네일의 ☆를 눌러도 저장돼요.</p>
         <input type="file" id="fileLib" accept="image/*" multiple hidden>
       </details>
@@ -1680,7 +1680,7 @@ function renderLib(){
   $('libCount').textContent=(lib.length?`${lib.length}개`:'')+(TEAM.on?' · 팀 공용':'');
   $('teamBar').hidden=!TEAM.on; $('teamPwRow').hidden=!(TEAM.on&&TEAM.needsPw);
   const mig=$('libMigrate'), nLocal=localRows.length+userLogos.length;
-  mig.hidden=!(TEAM.on&&nLocal); if(!mig.disabled) mig.textContent=`내 브라우저에만 있는 ${localRows.length?`상품컷 ${localRows.length}개`:''}${localRows.length&&userLogos.length?'·':''}${userLogos.length?`로고 ${userLogos.length}개`:''} 공용으로 옮기기`;
+  mig.hidden=!(TEAM.on&&nLocal); $('libRestore').hidden=!(TEAM.on&&!lib.some(l=>l.team)); if(!mig.disabled) mig.textContent=`내 브라우저에만 있는 ${localRows.length?`상품컷 ${localRows.length}개`:''}${localRows.length&&userLogos.length?'·':''}${userLogos.length?`로고 ${userLogos.length}개`:''} 공용으로 옮기기`;
   if(TEAM.on) $('libHint').textContent='팀 공용 라이브러리예요. 여기에 올린 상품컷과 로고는 팀원 모두의 화면에 보여요. 클릭하면 배너에 들어가요.';
   box.innerHTML = rows.map(l=>`<button type="button" class="li" data-id="${esc(l.id)}" title="${esc(l.name)} · 클릭해서 배너에 넣기"><img alt="${esc(l.name)}" loading="lazy"><span class="nm">${esc(l.name)}</span>${l.builtin?'':`<span class="x ${libArm===l.id?'arm':''}" role="button" data-del="${esc(l.id)}" aria-label="${esc(l.name)} 라이브러리에서 지우기">${libArm===l.id?'삭제':'✕'}</span>`}</button>`).join('')
     || `<p class="hint" style="grid-column:1/-1;margin:4px 0">${lib.length?'찾는 이름이 없어요.':'아직 저장된 상품컷이 없어요.'}</p>`;
@@ -1783,6 +1783,12 @@ function buildLeft(){
   $('libUp').onclick=()=>$('fileLib').click();
   $('libRefresh').onclick=()=>teamRefresh();
   $('libMigrate').onclick=migrateLocal;
+  $('libRestore').onclick=async()=>{ const b=$('libRestore'); b.disabled=true; b.textContent='찾는 중…';
+    try{ const j=await teamSend('POST','/api/library/restore');
+      if(j.restored){ toast(`서버에 남아 있던 이미지 ${j.restored}개를 다시 넣었어요 · 이름은 ‘복구한 이미지’로 붙었어요`); await teamRefresh(true); }
+      else alert(j.total ? '서버 저장소의 이미지는 모두 이미 목록에 있어요.' : '이 사이트의 서버 저장소에는 상품컷이 남아 있지 않아요.\n\n예전 Netlify 사이트나 Claude 아티팩트, 또는 다른 컴퓨터·브라우저에서 올렸다면 그쪽에 저장돼 있어요. 그 화면을 열면 이미지가 보이는지 확인해 주세요.');
+    }catch(e){ teamErr(e); }
+    b.disabled=false; b.textContent='🔎 사라진 이미지 찾기'; };
   try{ $('teamPw').value=localStorage.getItem('banner-studio-teampw')||''; }catch(e){}
   $('teamPw').onchange=e=>{ try{ localStorage.setItem('banner-studio-teampw',e.target.value); }catch(err){} };
   let lastFocus=0; window.addEventListener('focus',()=>{ if(TEAM.on && Date.now()-lastFocus>30000){ lastFocus=Date.now(); teamRefresh(true); } });

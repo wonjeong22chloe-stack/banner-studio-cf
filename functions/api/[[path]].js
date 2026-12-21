@@ -6,6 +6,7 @@
 //
 //   GET    /api/library              라이브러리 목록          GET /api/library/:id   이미지
 //   POST   /api/library?name=&kind=  이미지 올리기 (본문 = 이미지)   DELETE /api/library/:id
+//   POST   /api/library/restore      파일 저장소에 남은 이미지를 목록에 다시 넣기 (복구)
 //   GET    /api/works                팀 작업함 목록           GET /api/works/:id  (?thumb=1 미리보기)
 //   POST   /api/works                새 작업 저장            PUT /api/works/:id 덮어쓰기   DELETE /api/works/:id
 //   GET|PUT /api/wimg/:hash, /api/limg/:hash   작업에 쓰인 이미지 (같은 이미지는 한 번만 저장)
@@ -88,6 +89,23 @@ async function library(req, env, id, password) {
   }
   if (req.method === "GET") return file(env, "lib/" + id);
   if (password && req.headers.get("x-team-password") !== password) return json({ code: "bad_password" }, 401);
+  // 목록(D1)에서 빠졌지만 파일 저장소(KV)에 남아 있는 상품컷·로고를 다시 목록에 넣어요
+  if (req.method === "POST" && id === "restore") {
+    const have = new Set((await listMeta(db, "lib")).map((i) => i.id));
+    let cursor = null, restored = 0, total = 0;
+    do {
+      const r = await env.FILES.list({ prefix: "lib/", cursor: cursor || undefined });
+      for (const k of r.keys) {
+        total++;
+        const kid = k.name.slice(4);
+        if (have.has(kid) || !okId(kid)) continue;
+        const type = (k.metadata && k.metadata.type) || "image/png", t = parseInt(kid.slice(0, 8), 36) || Date.now();
+        await put(db, "lib", kid, t, { name: `복구한 이미지 ${++restored}`, kind: "product", mono: false, light: false, added: t, type, restored: true });
+      }
+      cursor = r.list_complete ? null : r.cursor;
+    } while (cursor);
+    return json({ ok: true, restored, total, listed: have.size });
+  }
   if (req.method === "POST" && !id) {
     const url = new URL(req.url), type = imgType(req);
     if (!type) return json({ code: "bad_type" }, 415);
