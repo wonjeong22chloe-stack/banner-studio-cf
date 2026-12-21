@@ -1,0 +1,699 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>성과 대시보드 · 배너 스튜디오</title>
+<style>
+  :root {
+    --bg: #f5f6f8; --panel: #fff; --line: #e4e6ea; --fg: #1b1d21; --muted: #6a707a; --accent: #0b57d0; --accent-weak: #e8f0fe;
+    --good: #137333; --good-weak: #e6f4ea; --bad: #a50e0e; --top: #e8336d; --radius: 10px; --shadow: 0 1px 2px rgba(16,24,40,.04);
+    font-family: -apple-system, BlinkMacSystemFont, "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", "Segoe UI", sans-serif;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #111317; --panel: #1a1d22; --line: #2b2f36; --fg: #e8eaed; --muted: #9aa0a8; --accent: #8ab4f8; --accent-weak: #1e2a3d; --good: #81c995; --good-weak: #1f3326; --bad: #f28b82; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--fg); font-size: 14px; }
+  button, select, input { font: inherit; color: inherit; }
+  a { color: var(--accent); }
+
+  .topbar { position: sticky; top: 0; z-index: 30; background: var(--panel); border-bottom: 1px solid var(--line); }
+  .topbar-in { max-width: 1680px; margin: 0 auto; padding: 10px 20px; display: flex; align-items: center; gap: 14px; }
+  .logo { width: 28px; height: 28px; border-radius: 7px; background: var(--accent); display: grid; place-items: center; color: #fff; font-weight: 700; flex: none; }
+  .topbar h1 { font-size: 16px; margin: 0; font-weight: 600; white-space: nowrap; }
+  .topbar .meta { color: var(--muted); font-size: 12px; margin-left: auto; text-align: right; }
+  .btn { border: 1px solid var(--line); background: var(--panel); border-radius: 8px; padding: 6px 12px; cursor: pointer; white-space: nowrap; text-decoration: none; color: inherit; display: inline-block; }
+  .btn:hover { border-color: var(--muted); }
+  .btn[disabled] { opacity: .5; cursor: default; }
+
+  main { max-width: 1680px; margin: 0 auto; padding: 16px 20px 60px; display: flex; flex-direction: column; gap: 14px; }
+  .panel { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); }
+
+  .filters { padding: 12px 14px; display: flex; flex-wrap: wrap; gap: 10px; align-items: flex-end; }
+  .f { display: flex; flex-direction: column; gap: 4px; min-width: 120px; flex: 1 1 130px; max-width: 240px; }
+  .f label { font-size: 12px; color: var(--muted); }
+  .f select, .f input, .ctl select { border: 1px solid var(--line); background: var(--panel); border-radius: 8px; padding: 6px 9px; width: 100%; }
+  .f.dates { max-width: 320px; flex: 2 1 270px; }
+  .dates-row { display: flex; gap: 6px; align-items: center; }
+  .presets { display: flex; gap: 4px; flex-wrap: wrap; }
+  .chip { border: 1px solid var(--line); background: var(--panel); border-radius: 999px; padding: 3px 10px; font-size: 12px; cursor: pointer; white-space: nowrap; }
+  .chip.on { background: var(--accent-weak); border-color: var(--accent); color: var(--accent); font-weight: 600; }
+
+  .banner { padding: 10px 14px; font-size: 13px; color: var(--muted); border-left: 3px solid var(--accent); }
+  .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px; }
+  .kpi { padding: 12px 14px; }
+  .kpi .k { color: var(--muted); font-size: 12px; }
+  .kpi .v { font-size: 21px; font-weight: 600; margin-top: 4px; font-variant-numeric: tabular-nums; }
+  .kpi .s { color: var(--muted); font-size: 11px; margin-top: 2px; font-variant-numeric: tabular-nums; }
+
+  .bar { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: 12px 14px; border-bottom: 1px solid var(--line); }
+  .bar h2 { font-size: 15px; margin: 0; font-weight: 600; }
+  .bar .count { color: var(--muted); font-size: 12px; }
+  .bar .right { margin-left: auto; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .rankbar { display: flex; align-items: center; gap: 8px 14px; flex-wrap: wrap; padding: 10px 14px; border-bottom: 1px solid var(--line); background: var(--bg); }
+  .rankbar .lbl { font-size: 12px; color: var(--muted); }
+  .rankbar .grp { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .rankbar .chip { padding: 5px 12px; font-size: 13px; }
+  .ctl { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--muted); }
+  .ctl select { width: auto; padding: 4px 8px; font-size: 12px; color: var(--fg); }
+  .avg { font-size: 12px; color: var(--muted); margin-left: auto; font-variant-numeric: tabular-nums; }
+  .avg b { color: var(--fg); font-weight: 600; }
+  .seg { display: inline-flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+  .seg button { border: 0; background: var(--panel); padding: 6px 12px; cursor: pointer; }
+  .seg button + button { border-left: 1px solid var(--line); }
+  .seg button.on { background: var(--accent-weak); color: var(--accent); font-weight: 600; }
+  .toggle { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; cursor: pointer; user-select: none; }
+  .note { padding: 8px 14px; font-size: 12px; color: var(--muted); border-bottom: 1px solid var(--line); }
+
+  /* 갤러리 */
+  .gallery { padding: 14px; display: grid; grid-template-columns: repeat(auto-fill, minmax(158px, 1fr)); gap: 10px; }
+  .tile { border: 1px solid var(--line); border-radius: 8px; overflow: hidden; background: var(--panel); cursor: pointer; display: flex; flex-direction: column; transition: border-color .12s, box-shadow .12s, transform .12s; }
+  .tile:hover { border-color: var(--accent); box-shadow: 0 6px 18px rgba(11,87,208,.12); transform: translateY(-1px); }
+  .tile.top { border-color: var(--top); box-shadow: 0 0 0 1px var(--top) inset; }
+  .tthumb { position: relative; aspect-ratio: 1 / 1; background: var(--bg); overflow: hidden; }
+  .tthumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .tthumb .copy { position: absolute; inset: 0; padding: 30px 10px 26px; font-size: 11px; line-height: 1.45; white-space: pre-line; overflow: hidden; }
+  .trank { position: absolute; top: 6px; left: 6px; background: rgba(0,0,0,.66); color: #fff; border-radius: 6px; padding: 1px 7px; font-size: 12px; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .ttop { position: absolute; top: 6px; right: 6px; background: var(--top); color: #fff; border-radius: 6px; padding: 1px 6px; font-size: 11px; font-weight: 700; }
+  .tfmt { position: absolute; bottom: 6px; left: 6px; background: rgba(0,0,0,.55); color: #fff; border-radius: 4px; padding: 0 5px; font-size: 10px; }
+  .tcnt { position: absolute; bottom: 6px; right: 6px; background: rgba(0,0,0,.55); color: #fff; border-radius: 4px; padding: 0 5px; font-size: 10px; }
+  .tbody { padding: 7px 8px 8px; display: flex; flex-direction: column; gap: 4px; }
+  .tname { font-size: 12px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .tsub { font-size: 11px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .tmain { display: flex; align-items: baseline; justify-content: space-between; gap: 6px; }
+  .tmain .k { font-size: 11px; color: var(--muted); }
+  .tmain .v { font-size: 17px; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .tmini { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; font-size: 11px; font-variant-numeric: tabular-nums; border-top: 1px dashed var(--line); padding-top: 5px; }
+  .tmini > span { display: flex; flex-direction: column; min-width: 0; white-space: nowrap; }
+  .tmini .k { color: var(--muted); font-size: 10px; }
+  .up { color: var(--good); } .down { color: var(--muted); }
+  .hi { color: var(--good); }
+
+  /* 큰 카드 */
+  .cards { padding: 14px; display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 12px; }
+  .card { border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; display: flex; flex-direction: column; background: var(--panel); cursor: pointer; }
+  .card:hover { border-color: var(--accent); }
+  .card.top { border-color: var(--top); box-shadow: 0 0 0 1px var(--top) inset; }
+  .cthumb { position: relative; aspect-ratio: 1 / 1; background: var(--bg); overflow: hidden; border-bottom: 1px solid var(--line); }
+  .cthumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .cthumb .copy { position: absolute; inset: 0; padding: 34px 14px 30px; font-size: 12px; line-height: 1.5; white-space: pre-line; overflow: hidden; }
+  .cbody { padding: 12px; display: flex; flex-direction: column; gap: 8px; flex: 1; }
+  .cname { font-weight: 600; font-size: 13px; line-height: 1.4; word-break: break-all; }
+  .tags { display: flex; flex-wrap: wrap; gap: 4px; }
+  .tag { font-size: 11px; padding: 1px 7px; border-radius: 4px; background: var(--bg); border: 1px solid var(--line); color: var(--muted); }
+  .metrics { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px 6px; margin-top: auto; padding-top: 6px; border-top: 1px dashed var(--line); }
+  .metrics .k { font-size: 11px; color: var(--muted); }
+  .metrics .v { font-size: 13px; font-variant-numeric: tabular-nums; font-weight: 500; white-space: nowrap; }
+
+  .more { display: flex; justify-content: center; padding: 0 14px 16px; }
+
+  /* 표 */
+  .tablewrap { overflow: auto; max-height: 75vh; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; font-variant-numeric: tabular-nums; }
+  th, td { padding: 8px 10px; border-bottom: 1px solid var(--line); text-align: right; white-space: nowrap; }
+  th { position: sticky; top: 0; background: var(--panel); font-weight: 600; font-size: 12px; color: var(--muted); cursor: pointer; user-select: none; z-index: 1; }
+  th.sorted { color: var(--accent); }
+  th.l, td.l { text-align: left; }
+  td.name { white-space: normal; min-width: 240px; }
+  .tcell { display: flex; align-items: center; gap: 10px; }
+  .tcell img, .tcell .ph { width: 44px; height: 44px; border-radius: 6px; object-fit: cover; flex: none; background: var(--bg); border: 1px solid var(--line); }
+  tbody tr { cursor: pointer; }
+  tbody tr:hover td { background: var(--accent-weak); }
+
+  .empty, .error, .loading { padding: 50px; text-align: center; color: var(--muted); }
+  .error { color: var(--bad); }
+
+  dialog { border: 1px solid var(--line); border-radius: 12px; padding: 0; width: min(960px, 95vw); max-height: 92vh; background: var(--panel); color: var(--fg); }
+  dialog::backdrop { background: rgba(0,0,0,.4); }
+  .dlg { display: grid; grid-template-columns: minmax(0, 360px) 1fr; }
+  .dlg .dimg { background: var(--bg); min-height: 300px; display: flex; align-items: center; justify-content: center; }
+  .dlg .dimg img { width: 100%; height: 100%; object-fit: contain; max-height: 560px; }
+  .dlg .dinfo { padding: 18px 20px; display: flex; flex-direction: column; gap: 12px; min-width: 0; overflow: auto; max-height: 92vh; }
+  .dlg h3 { margin: 0; font-size: 16px; word-break: break-all; }
+  .dlg .dk { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .dlg .dk div { background: var(--bg); border-radius: 8px; padding: 8px 10px; }
+  .dlg .dk .k { font-size: 11px; color: var(--muted); }
+  .dlg .dk .v { font-size: 16px; font-weight: 600; font-variant-numeric: tabular-nums; }
+  .dlg .kv { display: grid; grid-template-columns: 80px 1fr; gap: 3px 10px; font-size: 12px; }
+  .dlg .kv div:nth-child(odd) { color: var(--muted); }
+  .dlg .body { font-size: 12px; white-space: pre-line; background: var(--bg); border-radius: 8px; padding: 10px; max-height: 140px; overflow: auto; }
+  .dlg .sub { font-size: 12px; color: var(--muted); }
+  .dlg table { font-size: 12px; }
+  .dlg td.l { white-space: normal; }
+  @media (max-width: 720px) {
+    .dlg { grid-template-columns: 1fr; }
+    .topbar-in, main { padding-left: 12px; padding-right: 12px; }
+    .topbar .meta { display: none; }
+    .gallery { grid-template-columns: repeat(2, 1fr); }
+    .avg { margin-left: 0; }
+  }
+  .nav { display: flex; gap: 2px; background: var(--bg); padding: 3px; border-radius: 9px; }
+  .nav a { padding: 5px 11px; border-radius: 7px; text-decoration: none; color: var(--muted); font-weight: 600; font-size: 13px; white-space: nowrap; }
+  .nav a:hover { color: var(--fg); }
+  .nav a[aria-current="page"] { background: var(--panel); color: var(--fg); box-shadow: 0 1px 2px rgba(0,0,0,.08); }
+  .sb { display: inline-block; font-size: 10px; font-weight: 700; color: var(--accent); background: var(--accent-weak); border-radius: 4px; padding: 0 5px; margin-right: 4px; vertical-align: 1px; }
+  .studio { border: 1px solid var(--accent); background: var(--accent-weak); border-radius: 8px; padding: 10px 12px; display: flex; flex-direction: column; gap: 8px; font-size: 13px; }
+  .studio .row { display: flex; gap: 8px; flex-wrap: wrap; }
+  .studio .btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .hintbox { font-size: 12px; color: var(--muted); background: var(--bg); border-radius: 8px; padding: 8px 10px; }
+  .setup { padding: 30px; line-height: 1.7; color: var(--fg); }
+  .setup ol { margin: 8px 0 0; padding-left: 20px; }
+  @media (max-width: 900px) { .topbar h1 { display: none; } }
+  .notes { color: var(--muted); font-size: 12px; padding: 0 4px; }
+  .notes summary { cursor: pointer; }
+  .notes li { margin: 4px 0; }
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-in">
+    <div class="logo">M</div>
+    <h1>성과 대시보드</h1>
+    <nav class="nav" aria-label="메뉴"><a href="/">배너 스튜디오</a><a href="/gallery.html">소재 갤러리</a><a href="/dashboard.html" aria-current="page">성과 대시보드</a></nav>
+    <div class="meta" id="meta">불러오는 중…</div>
+    <button class="btn" id="refresh" title="Meta에서 최신 데이터를 다시 받아옵니다">새로고침</button>
+    <a class="btn" href="/logout">로그아웃</a>
+  </div>
+</header>
+
+<main>
+  <section class="panel filters" aria-label="필터">
+    <div class="f dates">
+      <label>기간</label>
+      <div class="dates-row"><input type="date" id="from" aria-label="시작일"><span>~</span><input type="date" id="to" aria-label="종료일"></div>
+      <div class="presets" id="presets">
+        <button class="chip" data-days="1">어제</button>
+        <button class="chip" data-days="7">7일</button>
+        <button class="chip" data-days="14">14일</button>
+        <button class="chip" data-days="30">30일</button>
+        <button class="chip" data-days="90">90일</button>
+        <button class="chip" data-days="all">전체</button>
+      </div>
+    </div>
+    <div class="f"><label for="team">팀</label><select id="team" data-dim="team"></select></div>
+    <div class="f"><label for="account">광고 계정</label><select id="account" data-dim="account"></select></div>
+    <div class="f"><label for="brand">브랜드</label><select id="brand" data-dim="brand"></select></div>
+    <div class="f"><label for="channel">채널</label><select id="channel" data-dim="channel"></select></div>
+    <div class="f"><label for="media">매체</label><select id="media" data-dim="media"></select></div>
+    <div class="f"><label for="promo">프로모션</label><select id="promo" data-dim="promo"></select></div>
+    <div class="f"><label for="format">소재 유형</label><select id="format" data-dim="format"></select></div>
+    <div class="f"><label for="q">소재명 검색</label><input id="q" type="search" placeholder="예: 키티버니포니"></div>
+    <button class="btn" id="reset">초기화</button>
+  </section>
+
+  <div class="panel banner" id="banner" hidden></div>
+
+  <section class="kpis" id="kpis" aria-label="합계">
+    <div class="panel kpi"><div class="k">노출</div><div class="v" id="k-imp">—</div></div>
+    <div class="panel kpi"><div class="k">클릭</div><div class="v" id="k-clk">—</div></div>
+    <div class="panel kpi"><div class="k">클릭률 (CTR)</div><div class="v" id="k-ctr">—</div></div>
+    <div class="panel kpi"><div class="k">전환수</div><div class="v" id="k-conv">—</div></div>
+    <div class="panel kpi"><div class="k">전환율 (CVR)</div><div class="v" id="k-cvr">—</div></div>
+    <div class="panel kpi"><div class="k">전환매출액</div><div class="v" id="k-rev">—</div><div class="s" id="k-rev-full"></div></div>
+    <div class="panel kpi"><div class="k">광고비</div><div class="v" id="k-spend">—</div><div class="s" id="k-spend-full"></div></div>
+    <div class="panel kpi"><div class="k">ROAS</div><div class="v" id="k-roas">—</div><div class="s">전환매출액 ÷ 광고비</div></div>
+  </section>
+
+  <section class="panel" id="creatives">
+    <div class="bar">
+      <h2>소재 갤러리</h2><span class="count" id="count"></span>
+      <div class="right">
+        <label class="toggle" title="광고 이름에 배너 스튜디오 소재명이 들어간 광고만 봐요"><input type="checkbox" id="onlyStudio"> 스튜디오 소재만</label>
+        <label class="toggle"><input type="checkbox" id="group" checked> 같은 소재 묶기</label>
+        <div class="seg" role="tablist" aria-label="보기">
+          <button data-view="gallery" class="on">갤러리</button><button data-view="cards">크게</button><button data-view="table">표</button>
+        </div>
+        <button class="btn" id="csv">CSV</button>
+      </div>
+    </div>
+    <div class="rankbar">
+      <div class="grp" id="sorts" role="group" aria-label="정렬">
+        <span class="lbl">높은 순</span>
+        <button class="chip on" data-sort="ctr">클릭률</button>
+        <button class="chip" data-sort="cvr">전환율</button>
+        <button class="chip" data-sort="roas">ROAS</button>
+        <button class="chip" data-sort="revenue">전환매출</button>
+        <button class="chip" data-sort="conversions">전환수</button>
+        <button class="chip" data-sort="clicks">클릭</button>
+        <button class="chip" data-sort="impressions">노출</button>
+      </div>
+      <div class="grp">
+        <label class="ctl">최소 노출
+          <select id="minImp"><option value="0">제한 없음</option><option value="1000">1,000</option><option value="5000" selected>5,000</option><option value="10000">1만</option><option value="50000">5만</option><option value="100000">10만</option></select>
+        </label>
+        <label class="ctl">최소 클릭
+          <select id="minClk"><option value="0">제한 없음</option><option value="30">30</option><option value="100" selected>100</option><option value="300">300</option><option value="1000">1,000</option></select>
+        </label>
+        <label class="ctl">최소 전환매출
+          <select id="minRev"><option value="0" selected>제한 없음</option><option value="100000">10만</option><option value="500000">50만</option><option value="1000000">100만</option><option value="5000000">500만</option><option value="10000000">1,000만</option></select>
+        </label>
+      </div>
+      <div class="avg" id="avg"></div>
+    </div>
+    <div class="note" id="note" hidden></div>
+    <div id="view"><div class="loading">데이터를 불러오는 중입니다…</div></div>
+    <div class="more" id="more-wrap" hidden><button class="btn" id="more">더 보기</button></div>
+  </section>
+
+  <details class="notes">
+    <summary>지표 정의와 보는 법</summary>
+    <ul>
+      <li>클릭률(CTR) = 클릭 ÷ 노출 (클릭은 Meta 전체 클릭 기준). 전환율(CVR) = 전환수 ÷ 클릭. ROAS = 전환매출액 ÷ 광고비 × 100%.</li>
+      <li>팀은 캠페인명 맨 앞 [ ] 안의 이름입니다 (예: [이커머스팀], [MC팀]). 표시가 없으면 "기타".</li>
+      <li>노출·클릭이 적은 소재는 비율이 우연히 높게 나오기 쉬워서, 최소 노출·최소 클릭에 못 미치는 소재는 순위에서 빼고 개수만 알려드립니다. "제한 없음"으로 바꾸면 모두 보입니다.</li>
+      <li><b style="color:var(--top)">TOP</b> 표시는 지금 정렬 기준으로 순위 안에 든 소재 중 상위 10%입니다. 소재 아래 작은 지표의 초록색은 지금 보이는 소재들의 평균보다 높다는 뜻입니다.</li>
+      <li>같은 소재 묶기: 같은 이미지·영상을 쓴 광고(계정·광고세트가 달라도)를 하나로 합쳐서 봅니다. 끄면 광고 하나하나를 따로 봅니다.</li>
+      <li>전환수·전환매출액: 자사몰 계정은 구매(omni_purchase), 협력광고 계정(11번가·SSG·네이버·무신사)은 공유 항목(catalog segment) 구매 전환입니다. 매체에 배정되지 않은 일부 전환(약 2%)은 빠질 수 있습니다.</li>
+      <li>데이터는 매일 오전 7시(한국 시간) 이후 최근 7일을 다시 받아 최신화합니다. 상단 새로고침을 누르면 바로 다시 받기 시작해요(10분에 1회).</li>
+      <li>과거 데이터(2026년 1월부터)는 10분마다 한 달씩 자동으로 채워집니다.</li>
+      <li><span class="sb">스튜디오</span> 표시: Meta 광고 이름 안에 배너 스튜디오 소재명이 들어 있으면 같은 소재로 연결돼요 (띄어쓰기·_·- 는 무시, 소재명 3글자 이상). 예: 소재명 “키티버니포니” → 광고 이름 “251120_키티버니포니_1x1”.</li>
+    </ul>
+  </details>
+</main>
+
+<dialog id="dlg"></dialog>
+
+<script>
+(() => {
+  const $ = (s) => document.querySelector(s);
+  const $$ = (s) => [...document.querySelectorAll(s)];
+  const fmtInt = (v) => Math.round(v).toLocaleString('ko-KR');
+  const fmtShort = (v) => v >= 1e8 ? (v / 1e8).toFixed(1) + '억' : v >= 1e4 ? (v / 1e4).toFixed(v >= 1e5 ? 0 : 1) + '만' : fmtInt(v);
+  const fmtPct = (v) => (isFinite(v) ? v.toFixed(2) : '0.00') + '%';
+  const fmtWon = (v) => '₩' + Math.round(v).toLocaleString('ko-KR');
+  const fmtWonShort = (v) => v >= 1e8 ? '₩' + (v / 1e8).toFixed(2) + '억' : v >= 1e4 ? '₩' + Math.round(v / 1e4).toLocaleString('ko-KR') + '만' : fmtWon(v);
+  const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+  const safeHttp = (u) => (typeof u === 'string' && /^https?:\/\//.test(u) ? u : null);
+  const DIMS = ['team', 'account', 'brand', 'channel', 'media', 'promo', 'format'];
+  const fmtRoas = (v) => (isFinite(v) ? Math.round(v).toLocaleString('ko-KR') : '0') + '%';
+  const DIM_ALL = { team: '전체 팀', account: '전체 계정', brand: '전체 브랜드', channel: '전체 채널', media: '전체 매체', promo: '전체 프로모션', format: '전체 유형' };
+  const METRIC = {
+    ctr: { label: '클릭률', fmt: fmtPct }, cvr: { label: '전환율', fmt: fmtPct }, roas: { label: 'ROAS', fmt: fmtRoas }, spend: { label: '광고비', fmt: fmtWonShort }, revenue: { label: '전환매출', fmt: fmtWonShort },
+    conversions: { label: '전환수', fmt: fmtInt }, clicks: { label: '클릭', fmt: fmtInt }, impressions: { label: '노출', fmt: fmtShort },
+  };
+  const COLS = [
+    ['rank', '#', ''], ['name', '소재', 'l'], ['account', '계정', 'l'], ['promo', '프로모션', 'l'], ['format', '유형', 'l'],
+    ['impressions', '노출'], ['clicks', '클릭'], ['ctr', 'CTR'], ['conversions', '전환수'], ['cvr', '전환율'], ['revenue', '전환매출액'], ['spend', '광고비'], ['roas', 'ROAS'],
+  ];
+
+  const S = { data: null, rows: [], view: 'gallery', sort: 'ctr', dir: -1, limit: 60, group: true, minImp: 5000, minClk: 100, minRev: 0, f: {}, onlyStudio: false };
+
+  /* ── 배너 스튜디오 소재와 연결 (소재명으로 맞추기) ── */
+  const norm = (s) => String(s || '').normalize('NFC').toLowerCase().replace(/[\s_\-·.,:;!?'"()\[\]{}<>\/\\|+~]/g, '');
+  const ST = { list: [], cache: new Map() };
+  async function loadStudio() {
+    try {
+      const r = await fetch('/api/live?gallery=1', { cache: 'no-store' });
+      if (!r.ok) return;
+      const j = await r.json();
+      const hidden = new Set(Object.entries(j.marks || {}).filter(([, m]) => m && m.hidden).map(([k]) => k));
+      const by = new Map();
+      for (const e of j.events || []) {
+        const key = e.cid || e.id;
+        let g = by.get(key); if (!g) { g = { key, title: '', latest: e }; by.set(key, g); }
+        if (e.time > g.latest.time) g.latest = e;
+        if (!g.title && e.title) g.title = e.title;
+      }
+      // 같은 소재명이 여러 개면 가장 최근에 저장한 소재로 연결해요
+      const byTitle = new Map();
+      for (const g of by.values()) {
+        if (hidden.has(g.key)) continue;
+        const n = norm(g.title); if (n.length < 3) continue;
+        const p = byTitle.get(n); if (!p || g.latest.time > p.latest.time) byTitle.set(n, { ...g, n });
+      }
+      ST.list = [...byTitle.values()].sort((a, b) => b.n.length - a.n.length);
+      ST.cache.clear();
+    } catch (e) {}
+  }
+  function studioOf(name) {
+    if (!name || !ST.list.length) return null;
+    if (ST.cache.has(name)) return ST.cache.get(name);
+    const n = norm(name);
+    const hit = ST.list.find((x) => n.includes(x.n)) || null;
+    ST.cache.set(name, hit);
+    return hit;
+  }
+  function studioOfAgg(a) {
+    const rep = studioOf(a.name); if (rep) return rep;
+    for (const id of a.ads.keys()) { const s = studioOf((S.data.ads[id] || {}).name); if (s) return s; }
+    return null;
+  }
+  function showSetup(mismatch) {
+    $('#meta').textContent = '연결 필요';
+    const box = el('div', 'setup');
+    box.append(el('b', null, mismatch ? '성과 대시보드 연결 키가 맞지 않아요.' : '성과 대시보드가 아직 연결되지 않았어요.'));
+    const ol = el('ol');
+    [mismatch ? '바탕화면 meta-dashboard 폴더에서 “5_스튜디오 연결하기”를 다시 더블클릭해 새 키를 받아요.' : '바탕화면 meta-dashboard 폴더에서 “5_스튜디오 연결하기”를 더블클릭해요. 연결 키가 복사돼요.',
+     'Cloudflare → Workers & Pages → banner-studio-cf → Settings → Variables and secrets에서 META_KEY(Secret)에 그 키를 붙여넣어요.',
+     mismatch ? '' : '같은 Settings → Bindings → + Add → Service binding: 이름 META, 서비스 meta-creative-dashboard.',
+     'Deployments → 맨 위 배포의 ⋯ → Retry deployment 를 누르고 1~2분 뒤 이 화면을 새로고침(F5) 해요.'].filter(Boolean).forEach((t) => ol.append(el('li', null, t)));
+    box.append(ol);
+    $('#view').replaceChildren(box);
+  }
+
+  async function load() {
+    $('#meta').textContent = '불러오는 중…';
+    const r = await fetch('/api/meta/data', { credentials: 'same-origin' });
+    if (r.status === 401) { location.href = '/login?next=' + encodeURIComponent('/dashboard.html' + location.search); return; }
+    const d = await r.json().catch(() => ({}));
+    if (r.status === 503 && d.code === 'meta_not_connected') { showSetup(); return; }
+    if (d.code === 'meta_key_mismatch') { showSetup(true); return; }
+    if (!r.ok) { $('#view').replaceChildren(el('div', 'error', '데이터를 불러오지 못했습니다: ' + (d.error || d.message || r.status))); return; }
+    await studioP;
+    S.data = d;
+    const ix = Object.fromEntries(d.columns.map((c, i) => [c, i]));
+    S.rows = d.rows.map((r) => {
+      const ad = d.ads[r[ix.ad_id]] || {};
+      return { date: r[ix.date], ad_id: r[ix.ad_id], media: r[ix.media], impressions: r[ix.impressions], clicks: r[ix.clicks], conversions: r[ix.conversions], revenue: r[ix.revenue], spend: r[ix.spend] || 0,
+        team: ad.team || '기타', account: ad.account, brand: ad.brand, channel: ad.channel, promo: ad.promo, format: ad.format || '기타', asset: ad.asset || 'a:' + r[ix.ad_id] };
+    });
+    let lo = '9999', hi = '';
+    for (const r of S.rows) { if (r.date < lo) lo = r.date; if (r.date > hi) hi = r.date; }
+    d.since = S.rows.length ? lo : ''; d.until = hi;
+    const t = d.fetchedAt ? new Date(d.fetchedAt) : null;
+    $('#meta').textContent = (S.rows.length ? `데이터 ${d.since} ~ ${d.until}` : '데이터 수집 중') + (t ? ` · 갱신 ${t.toLocaleString('ko-KR', { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' })}` : '') + (d.errors && d.errors.length ? ` · 일부 계정 오류 ${d.errors.length}건` : '');
+    const pg = d.progress || {};
+    const bn = $('#banner');
+    const w = pg.working;
+    if (w && w.kind === 'recent' && !pg.latest) bn.textContent = `처음 데이터를 받는 중이에요 (광고 계정 ${w.done}/${w.total}). 10분마다 자동으로 이어서 받으니, 잠시 후 새로고침(F5) 해주세요.`;
+    else if (!pg.backfillDone && pg.start) bn.textContent = `과거 데이터를 자동으로 채우는 중이에요: ${pg.start}부터 모으는 중이고, 지금은 ${d.since || '-'}부터 볼 수 있어요. 10분마다 조금씩 이어서 받습니다.`;
+    else if (w && w.kind === 'recent') bn.textContent = `최근 데이터를 새로 받는 중이에요 (광고 계정 ${w.done}/${w.total}). 몇 분 뒤 새로고침(F5) 하면 반영됩니다.`;
+    else bn.textContent = '';
+    bn.hidden = !bn.textContent;
+    if (!S.rows.length) { $('#view').replaceChildren(el('div', 'empty', '아직 받은 데이터가 없어요. 몇 분 뒤 새로고침(F5) 해주세요.')); return; }
+    if (d.errors && d.errors.length) $('#meta').title = d.errors.join('\n');
+    $('#from').min = $('#to').min = d.since; $('#from').max = $('#to').max = d.until;
+    if (!S.f.from || S.f.to < d.since || S.f.from > d.until) setDays(30);
+    render();
+  }
+
+  function setDays(n) {
+    const until = S.data.until;
+    let from = S.data.since;
+    if (n !== 'all') {
+      const d = new Date(until + 'T00:00:00Z'); d.setUTCDate(d.getUTCDate() - (n - 1));
+      const f = d.toISOString().slice(0, 10); if (f > from) from = f;
+    }
+    S.f.from = from; S.f.to = until; $('#from').value = from; $('#to').value = until;
+    $$('#presets .chip').forEach((c) => c.classList.toggle('on', String(c.dataset.days) === String(n)));
+  }
+
+  function baseRows(skip) {
+    const { from, to } = S.f;
+    return S.rows.filter((r) => r.date >= from && r.date <= to && DIMS.every((k) => k === skip || !S.f[k] || r[k] === S.f[k]));
+  }
+
+  function fillSelects() {
+    // 각 필터의 선택지는 다른 필터가 걸린 상태에서 남는 값만 보여줍니다.
+    DIMS.forEach((k) => {
+      const sel = $('#' + k);
+      const vals = [...new Set(baseRows(k).map((r) => r[k]).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'ko'));
+      const cur = S.f[k] || '';
+      sel.replaceChildren(new Option(DIM_ALL[k], ''), ...vals.map((v) => new Option(v, v)));
+      if (cur && !vals.includes(cur)) sel.append(new Option(cur, cur));
+      sel.value = cur;
+    });
+  }
+
+  // 소재(또는 같은 이미지·영상 묶음)별 합산
+  function aggregate() {
+    const q = (S.f.q || '').trim().toLowerCase();
+    const by = new Map();
+    for (const r of baseRows(null)) {
+      const ad = S.data.ads[r.ad_id] || {};
+      if (q && !(ad.name || '').toLowerCase().includes(q)) continue;
+      const key = S.group ? r.asset : r.ad_id;
+      let a = by.get(key);
+      if (!a) { a = { key, ads: new Map(), accounts: new Set(), promos: new Set(), channels: new Set(), impressions: 0, clicks: 0, conversions: 0, revenue: 0, spend: 0, format: r.format }; by.set(key, a); }
+      a.impressions += r.impressions; a.clicks += r.clicks; a.conversions += r.conversions; a.revenue += r.revenue; a.spend += r.spend;
+      a.ads.set(r.ad_id, (a.ads.get(r.ad_id) || 0) + r.impressions);
+      a.accounts.add(r.account); a.promos.add(r.promo); a.channels.add(r.channel);
+    }
+    const list = [...by.values()];
+    for (const a of list) {
+      a.rep = [...a.ads.entries()].sort((x, y) => y[1] - x[1])[0][0]; // 노출 가장 많은 광고를 대표로
+      const ad = S.data.ads[a.rep] || {};
+      a.name = ad.name || a.rep;
+      a.nAds = a.ads.size;
+      a.account = [...a.accounts].join(', ');
+      a.promo = [...a.promos].join(', ');
+      a.channel = [...a.channels].join(', ');
+      a.ctr = a.impressions ? (a.clicks / a.impressions) * 100 : 0;
+      a.cvr = a.clicks ? (a.conversions / a.clicks) * 100 : 0;
+      a.roas = a.spend ? (a.revenue / a.spend) * 100 : 0;
+      a.conversions = Math.round(a.conversions);
+      a.studio = studioOfAgg(a);
+    }
+    return S.onlyStudio ? list.filter((a) => a.studio) : list;
+  }
+
+  const pass = (a) => a.impressions >= S.minImp && a.clicks >= S.minClk && a.revenue >= S.minRev;
+
+  function render() {
+    if (!S.data || !S.rows.length) return;
+    fillSelects();
+    const all = aggregate();
+    // 합계 (기준 미달 포함 전체)
+    const T = all.reduce((t, a) => ({ i: t.i + a.impressions, c: t.c + a.clicks, v: t.v + a.conversions, r: t.r + a.revenue, s: t.s + a.spend }), { i: 0, c: 0, v: 0, r: 0, s: 0 });
+    $('#k-imp').textContent = fmtInt(T.i);
+    $('#k-clk').textContent = fmtInt(T.c);
+    $('#k-ctr').textContent = fmtPct(T.i ? (T.c / T.i) * 100 : 0);
+    $('#k-conv').textContent = fmtInt(T.v);
+    $('#k-cvr').textContent = fmtPct(T.c ? (T.v / T.c) * 100 : 0);
+    $('#k-rev').textContent = fmtWonShort(T.r);
+    $('#k-rev-full').textContent = fmtWon(T.r);
+    $('#k-spend').textContent = fmtWonShort(T.s);
+    $('#k-spend-full').textContent = fmtWon(T.s);
+    $('#k-roas').textContent = fmtRoas(T.s ? (T.r / T.s) * 100 : 0);
+
+    const list = all.filter(pass);
+    const hidden = all.length - list.length;
+    const k = S.sort;
+    list.sort((a, b) => ((a[k] - b[k]) * S.dir) || (b.impressions - a.impressions));
+    // 평균: 기준을 통과한 소재들의 가중 평균
+    const L = list.reduce((t, a) => ({ i: t.i + a.impressions, c: t.c + a.clicks, v: t.v + a.conversions, r: t.r + a.revenue, s: t.s + a.spend }), { i: 0, c: 0, v: 0, r: 0, s: 0 });
+    S.avg = { ctr: L.i ? (L.c / L.i) * 100 : 0, cvr: L.c ? (L.v / L.c) * 100 : 0, roas: L.s ? (L.r / L.s) * 100 : 0 };
+    const topN = Math.max(1, Math.ceil(list.length * 0.1));
+    list.forEach((a, i) => { a.rank = i + 1; a.top = S.dir < 0 && i < topN && list.length >= 5; });
+
+    const unit = S.group ? '소재' : '광고';
+    $('#count').textContent = `${unit} ${list.length}개`;
+    $('#avg').replaceChildren('평균 CTR ', el('b', null, fmtPct(S.avg.ctr)), ' · CVR ', el('b', null, fmtPct(S.avg.cvr)), ' · ROAS ', el('b', null, fmtRoas(S.avg.roas)));
+    const note = $('#note');
+    note.hidden = !hidden;
+    const crit = [S.minImp && `노출 ${fmtInt(S.minImp)}`, S.minClk && `클릭 ${fmtInt(S.minClk)}`, S.minRev && `전환매출 ${fmtWonShort(S.minRev)}`].filter(Boolean).join(' · ');
+    note.textContent = hidden ? `기준(${crit}) 미만인 ${unit} ${hidden}개는 순위에서 뺐습니다 (위 합계에는 포함).` : '';
+
+    if (!list.length) { $('#view').replaceChildren(el('div', 'empty', all.length ? '기준을 넘는 소재가 없습니다. 최소 노출·클릭을 낮춰 보세요.' : '선택한 조건에 해당하는 소재가 없습니다.')); $('#more-wrap').hidden = true; return; }
+    if (S.view === 'gallery') renderGallery(list);
+    else if (S.view === 'cards') renderCards(list);
+    else renderTable(list);
+  }
+
+  function thumb(adId, ad, cls, withCopy) {
+    const box = el('div', cls);
+    const img = new Image(); img.loading = 'lazy'; img.decoding = 'async'; img.alt = ad.name || ''; img.src = '/api/meta/img/' + encodeURIComponent(adId);
+    img.onerror = () => { img.remove(); if (withCopy) box.prepend(el('div', 'copy', [ad.title, ad.body].filter(Boolean).join('\n\n') || ad.name || '(이미지 없음)')); };
+    box.append(img);
+    return box;
+  }
+
+  const cmp = (v, avg) => (v > avg ? 'up' : 'down');
+
+  function renderGallery(list) {
+    const g = el('div', 'gallery');
+    const m = METRIC[S.sort];
+    list.slice(0, S.limit).forEach((a) => {
+      const ad = S.data.ads[a.rep] || {};
+      const t = el('article', 'tile' + (a.top ? ' top' : '')); t.tabIndex = 0;
+      const th = thumb(a.rep, ad, 'tthumb', true);
+      th.append(el('span', 'trank', String(a.rank)));
+      if (a.top) th.append(el('span', 'ttop', 'TOP'));
+      th.append(el('span', 'tfmt', a.format || ''));
+      if (a.nAds > 1) th.append(el('span', 'tcnt', `광고 ${a.nAds}개`));
+      const b = el('div', 'tbody');
+      const nm = el('div', 'tname'); if (a.studio) nm.append(el('span', 'sb', '스튜디오')); nm.append(a.name); nm.title = a.name + (a.studio ? '\n배너 스튜디오 소재: ' + a.studio.title : '');
+      const sub = el('div', 'tsub', [a.promo, a.channel].filter(Boolean).join(' · ')); sub.title = sub.textContent;
+      const main = el('div', 'tmain'); main.append(el('span', 'k', m.label), el('span', 'v' + (a.top ? ' hi' : ''), m.fmt(a[S.sort])));
+      const mini = el('div', 'tmini');
+      const mi = (k, v, c) => { const s = el('span'); s.append(el('span', 'k', k), el('span', c || '', v)); return s; };
+      const others = [['CTR', 'ctr', fmtPct, cmp(a.ctr, S.avg.ctr)], ['CVR', 'cvr', fmtPct, cmp(a.cvr, S.avg.cvr)], ['ROAS', 'roas', fmtRoas, cmp(a.roas, S.avg.roas)], ['매출', 'revenue', (v) => fmtWonShort(v).replace('₩', '')], ['노출', 'impressions', fmtShort], ['전환', 'conversions', fmtInt]]
+        .filter(([, f]) => f !== S.sort).slice(0, 3);
+      others.forEach(([k, f, fmt, c]) => mini.append(mi(k, fmt(a[f]), c)));
+      b.append(nm, sub, main, mini);
+      t.append(th, b);
+      t.addEventListener('click', () => openDetail(a));
+      t.addEventListener('keydown', (e) => { if (e.key === 'Enter') openDetail(a); });
+      g.append(t);
+    });
+    $('#view').replaceChildren(g);
+    $('#more-wrap').hidden = list.length <= S.limit;
+  }
+
+  function renderCards(list) {
+    const wrap = el('div', 'cards');
+    list.slice(0, S.limit).forEach((a) => {
+      const ad = S.data.ads[a.rep] || {};
+      const card = el('article', 'card' + (a.top ? ' top' : '')); card.tabIndex = 0;
+      const th = thumb(a.rep, ad, 'cthumb', true);
+      th.append(el('span', 'trank', '#' + a.rank));
+      if (a.top) th.append(el('span', 'ttop', 'TOP'));
+      if (a.nAds > 1) th.append(el('span', 'tcnt', `광고 ${a.nAds}개`));
+      const b = el('div', 'cbody');
+      const cn = el('div', 'cname'); if (a.studio) cn.append(el('span', 'sb', '스튜디오')); cn.append(a.name); b.append(cn);
+      const tags = el('div', 'tags'); [...a.accounts].concat([...a.promos]).filter(Boolean).slice(0, 4).forEach((x) => tags.append(el('span', 'tag', x)));
+      const m = el('div', 'metrics');
+      [['노출', fmtInt(a.impressions)], ['클릭', fmtInt(a.clicks)], ['CTR', fmtPct(a.ctr), cmp(a.ctr, S.avg.ctr)], ['전환수', fmtInt(a.conversions)], ['전환율', fmtPct(a.cvr), cmp(a.cvr, S.avg.cvr)], ['전환매출', fmtWonShort(a.revenue)], ['광고비', fmtWonShort(a.spend)], ['ROAS', fmtRoas(a.roas), cmp(a.roas, S.avg.roas)]]
+        .forEach(([k, v, c]) => { const d = el('div'); d.append(el('div', 'k', k), el('div', 'v ' + (c || ''), v)); m.append(d); });
+      b.append(tags, m);
+      card.append(th, b);
+      card.addEventListener('click', () => openDetail(a));
+      wrap.append(card);
+    });
+    $('#view').replaceChildren(wrap);
+    $('#more-wrap').hidden = list.length <= S.limit;
+  }
+
+  function renderTable(list) {
+    const fm = { impressions: fmtInt, clicks: fmtInt, ctr: fmtPct, conversions: fmtInt, cvr: fmtPct, revenue: fmtWon, spend: fmtWon, roas: fmtRoas };
+    const tbl = el('table'); const thead = el('thead'); const hr = el('tr');
+    COLS.forEach(([c, label, cls]) => {
+      const sorted = c === S.sort;
+      const th = el('th', (cls || '') + (sorted ? ' sorted' : ''), label + (sorted ? (S.dir > 0 ? ' ▲' : ' ▼') : ''));
+      if (METRIC[c]) th.addEventListener('click', () => { S.dir = sorted ? -S.dir : -1; setSort(c, true); });
+      else th.style.cursor = 'default';
+      hr.append(th);
+    });
+    thead.append(hr); tbl.append(thead);
+    const tb = el('tbody');
+    list.forEach((a) => {
+      const ad = S.data.ads[a.rep] || {};
+      const tr = el('tr');
+      COLS.forEach(([c, , cls]) => {
+        const td = el('td', cls || '');
+        if (c === 'name') { td.classList.add('name'); const cell = el('div', 'tcell'); const nmS = el('span'); if (a.studio) nmS.append(el('span', 'sb', '스튜디오')); nmS.append(a.name + (a.nAds > 1 ? ` (광고 ${a.nAds}개)` : '')); cell.append(thumb(a.rep, ad, 'ph', false), nmS); td.append(cell); }
+        else if (c === 'rank') td.textContent = a.rank;
+        else { td.textContent = fm[c] ? fm[c](a[c]) : (a[c] || ''); if (c === 'ctr' || c === 'cvr' || c === 'roas') td.className = cmp(a[c], S.avg[c]); }
+        tr.append(td);
+      });
+      tr.addEventListener('click', () => openDetail(a));
+      tb.append(tr);
+    });
+    tbl.append(tb);
+    const w = el('div', 'tablewrap'); w.append(tbl);
+    $('#view').replaceChildren(w);
+    $('#more-wrap').hidden = true;
+  }
+
+  function openDetail(a) {
+    const ad = S.data.ads[a.rep] || {};
+    const ids = new Set(a.ads.keys());
+    const q = (S.f.q || '').trim().toLowerCase();
+    const rows = baseRows(null).filter((r) => ids.has(r.ad_id));
+    const sum = (rs) => rs.reduce((t, r) => ({ i: t.i + r.impressions, c: t.c + r.clicks, v: t.v + r.conversions, r: t.r + r.revenue, s: t.s + r.spend }), { i: 0, c: 0, v: 0, r: 0, s: 0 });
+    const line = (label, s, cls) => { const tr = el('tr'); tr.style.cursor = 'default'; [label, fmtInt(s.i), fmtInt(s.c), fmtPct(s.i ? s.c / s.i * 100 : 0), fmtInt(s.v), fmtPct(s.c ? s.v / s.c * 100 : 0), fmtWon(s.r), fmtWon(s.s), fmtRoas(s.s ? s.r / s.s * 100 : 0)].forEach((x, i) => tr.append(el('td', i ? '' : 'l', x))); return tr; };
+    const mkTable = (first, groups) => {
+      const t = el('table'); const h = el('tr');
+      [first, '노출', '클릭', 'CTR', '전환수', '전환율', '전환매출액', '광고비', 'ROAS'].forEach((x, i) => h.append(el('th', i ? '' : 'l', x)));
+      const th = el('thead'); th.append(h); t.append(th);
+      const tb = el('tbody'); groups.forEach(([k, rs]) => tb.append(line(k, sum(rs)))); t.append(tb); return t;
+    };
+    const groupBy = (f) => [...d3group(rows, f).entries()].sort((x, y) => sum(y[1]).i - sum(x[1]).i);
+
+    const dlg = $('#dlg');
+    const wrap = el('div', 'dlg');
+    const imgBox = el('div', 'dimg');
+    const img = new Image(); img.src = '/api/meta/img/' + encodeURIComponent(a.rep); img.alt = a.name; img.onerror = () => img.replaceWith(el('div', 'empty', '이미지 없음'));
+    imgBox.append(img);
+    const info = el('div', 'dinfo');
+    info.append(el('h3', null, a.name));
+    if (a.nAds > 1) info.append(el('div', 'sub', `같은 소재를 쓴 광고 ${a.nAds}개를 합친 성과입니다.`));
+    const dk = el('div', 'dk');
+    [['노출', fmtInt(a.impressions)], ['클릭', fmtInt(a.clicks)], ['클릭률', fmtPct(a.ctr)], ['전환수', fmtInt(a.conversions)], ['전환율', fmtPct(a.cvr)], ['전환매출', fmtWonShort(a.revenue)], ['광고비', fmtWonShort(a.spend)], ['ROAS', fmtRoas(a.roas)]]
+      .forEach(([k, v]) => { const d = el('div'); d.append(el('div', 'k', k), el('div', 'v', v)); dk.append(d); });
+    info.append(dk);
+    if (a.studio) {
+      const sbx = el('div', 'studio');
+      sbx.append(el('div', null, '배너 스튜디오 소재: ' + a.studio.title));
+      const row = el('div', 'row');
+      const ed = el('a', 'btn primary', '스튜디오에서 이어서 수정 ↗'); ed.href = '/?open=' + encodeURIComponent(a.studio.latest.id); ed.target = '_blank'; ed.rel = 'noopener';
+      const gl = el('a', 'btn', '소재 갤러리에서 보기 ↗'); gl.href = '/gallery.html?key=' + encodeURIComponent(a.studio.key); gl.target = '_blank'; gl.rel = 'noopener';
+      row.append(ed, gl); sbx.append(row); info.append(sbx);
+    } else {
+      info.append(el('div', 'hintbox', '배너 스튜디오 소재와 연결되지 않은 광고예요. 광고 이름에 스튜디오 소재명을 넣으면 여기서 바로 이어서 수정할 수 있어요.'));
+    }
+    const kv = el('div', 'kv');
+    [['팀', ad.team], ['계정', a.account], ['브랜드', ad.brand], ['프로모션', a.promo], ['유형', a.format], ['캠페인', ad.campaign], ['광고세트', ad.adset]]
+      .forEach(([k, v]) => kv.append(el('div', null, k), el('div', null, v || '—')));
+    info.append(kv);
+    if (ad.title || ad.body) info.append(el('div', 'body', [ad.title, ad.body].filter(Boolean).join('\n\n')));
+    info.append(el('div', 'sub', `매체별 (${S.f.from} ~ ${S.f.to})`), mkTable('매체', groupBy((r) => r.media)));
+    if (a.nAds > 1) info.append(el('div', 'sub', '광고별'), mkTable('광고', groupBy((r) => (S.data.ads[r.ad_id] || {}).name + ' · ' + r.channel)));
+    const links = el('div'); links.style.display = 'flex'; links.style.gap = '8px';
+    const pv = safeHttp(ad.preview);
+    if (pv) { const l = el('a', 'btn', '광고 미리보기 ↗'); l.href = pv; l.target = '_blank'; l.rel = 'noopener noreferrer'; links.append(l); }
+    const close = el('button', 'btn', '닫기'); close.addEventListener('click', () => dlg.close()); links.append(close);
+    info.append(links);
+    wrap.append(imgBox, info);
+    dlg.replaceChildren(wrap);
+    dlg.showModal();
+  }
+  function d3group(rows, f) { const m = new Map(); rows.forEach((r) => { const k = f(r); if (!m.has(k)) m.set(k, []); m.get(k).push(r); }); return m; }
+  $('#dlg').addEventListener('click', (e) => { if (e.target.id === 'dlg') e.target.close(); });
+
+  function csv() {
+    const list = aggregate().filter(pass);
+    const k = S.sort; list.sort((a, b) => (a[k] - b[k]) * S.dir);
+    const head = ['순위', '대표 광고ID', '소재명', '광고 수', '계정', '프로모션', '유형', '노출', '클릭', 'CTR(%)', '전환수', '전환율(%)', '전환매출액', '광고비', 'ROAS(%)', '스튜디오 소재명'];
+    const esc = (v) => { const s = String(v ?? ''); return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
+    const lines = [head, ...list.map((a, i) => [i + 1, a.rep, a.name, a.nAds, a.account, a.promo, a.format, a.impressions, a.clicks, a.ctr.toFixed(2), a.conversions, a.cvr.toFixed(2), Math.round(a.revenue), Math.round(a.spend), Math.round(a.roas), a.studio ? a.studio.title : ''])].map((r) => r.map(esc).join(','));
+    const blob = new Blob(['﻿' + lines.join('\n')], { type: 'text/csv;charset=utf-8' });
+    const l = document.createElement('a'); l.href = URL.createObjectURL(blob); l.download = `meta_소재_${METRIC[k].label}순_${S.f.from}_${S.f.to}.csv`; l.click();
+    setTimeout(() => URL.revokeObjectURL(l.href), 2000);
+  }
+
+  function setSort(k, keepDir) {
+    if (!keepDir) S.dir = -1;
+    S.sort = k; S.limit = 60;
+    $$('#sorts .chip').forEach((c) => c.classList.toggle('on', c.dataset.sort === k));
+    render();
+  }
+
+  // 이벤트
+  DIMS.forEach((k) => $('#' + k).addEventListener('change', (e) => { S.f[k] = e.target.value || null; S.limit = 60; render(); }));
+  $('#q').addEventListener('input', (e) => { S.f.q = e.target.value; S.limit = 60; render(); });
+  $('#from').addEventListener('change', (e) => { S.f.from = e.target.value || S.data.since; $$('#presets .chip').forEach((c) => c.classList.remove('on')); render(); });
+  $('#to').addEventListener('change', (e) => { S.f.to = e.target.value || S.data.until; $$('#presets .chip').forEach((c) => c.classList.remove('on')); render(); });
+  $$('#presets .chip').forEach((c) => c.addEventListener('click', () => { setDays(c.dataset.days === 'all' ? 'all' : +c.dataset.days); render(); }));
+  $('#reset').addEventListener('click', () => { DIMS.forEach((k) => (S.f[k] = null)); S.f.q = ''; $('#q').value = ''; setDays(30); S.limit = 60; render(); });
+  $$('#sorts .chip').forEach((c) => c.addEventListener('click', () => setSort(c.dataset.sort)));
+  $('#minImp').addEventListener('change', (e) => { S.minImp = +e.target.value; render(); });
+  $('#minClk').addEventListener('change', (e) => { S.minClk = +e.target.value; render(); });
+  $('#minRev').addEventListener('change', (e) => { S.minRev = +e.target.value; render(); });
+  $('#onlyStudio').addEventListener('change', (e) => { S.onlyStudio = e.target.checked; S.limit = 60; render(); });
+  $('#group').addEventListener('change', (e) => { S.group = e.target.checked; S.limit = 60; render(); });
+  $$('.seg button').forEach((b) => b.addEventListener('click', () => { S.view = b.dataset.view; $$('.seg button').forEach((x) => x.classList.toggle('on', x === b)); render(); }));
+  $('#more').addEventListener('click', () => { S.limit += 60; render(); });
+  $('#csv').addEventListener('click', csv);
+  $('#refresh').addEventListener('click', async () => {
+    const b = $('#refresh'); b.disabled = true; b.textContent = '갱신 중…';
+    try {
+      const r = await fetch('/api/meta/refresh', { method: 'POST', credentials: 'same-origin' });
+      const d = await r.json().catch(() => ({}));
+      if (r.status === 429) alert(d.message || '잠시 후 다시 시도해 주세요.');
+      else if (!r.ok) alert('갱신 실패: ' + (d.error || d.message || r.status));
+      await load();
+    } finally { b.disabled = false; b.textContent = '새로고침'; }
+  });
+
+  const studioP = loadStudio();
+  const qs = new URLSearchParams(location.search);
+  if (qs.get('q')) { S.f.q = qs.get('q'); $('#q').value = S.f.q; }
+  if (qs.get('studio') === '1') { S.onlyStudio = true; $('#onlyStudio').checked = true; }
+  load().catch((e) => $('#view').replaceChildren(el('div', 'error', '데이터를 불러오지 못했습니다: ' + e.message)));
+})();
+</script>
+</body>
+</html>

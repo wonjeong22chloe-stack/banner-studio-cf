@@ -16,6 +16,7 @@
 //   POST   /api/live                 작업 상태 보내기   ?ping=1 작업 중 신호   ?event=1 소재 저장 기록   ?fav=1 하트·메모·숨기기
 //   PUT    /api/live/:eid/full       저장한 소재의 큰 이미지 올리기     PUT /api/live/:eid/svg  올린 SVG 원본 (?svg=1 로 받기)
 //   (소재 갤러리에서 기존 소재를 올릴 때도 ?event=1 에 type:"upload", made(제작일) 로 기록해요)
+//   GET    /api/meta/data · POST /api/meta/refresh · GET /api/meta/img/:adId   Meta 성과 (아래 meta() 참고)
 
 const KEEP_DAYS = 30;
 const MAX_IMG = 5 * 1024 * 1024;
@@ -274,7 +275,30 @@ async function live(req, env, id, sub, password) {
   return json({ ok: true });
 }
 
+/* ---------- Meta 성과 (대시보드 Worker를 서비스 바인딩 META 로 불러와요) ---------- */
+//   GET /api/meta/data      전체 성과 데이터     POST /api/meta/refresh   Meta에서 다시 받기
+//   GET /api/meta/img/:adId 광고 썸네일
+// 필요한 설정: Bindings → Service binding  META = meta-creative-dashboard,  Secret  META_KEY = 대시보드의 STUDIO_KEY 와 같은 값
+async function meta(req, env, id, sub) {
+  if (!env.META || !env.META_KEY) return json({ code: "meta_not_connected", message: "성과 대시보드가 아직 연결되지 않았어요" }, 503);
+  let path;
+  if (id === "data" && req.method === "GET") path = "/api/data";
+  else if (id === "refresh" && req.method === "POST") path = "/api/refresh";
+  else if (id === "img" && req.method === "GET" && /^\d{1,30}$/.test(sub || "")) path = "/img/" + sub;
+  else return json({ code: "not_found" }, 404);
+  const res = await env.META.fetch(new Request("https://meta-dashboard.internal" + path, { method: req.method, headers: { "x-studio-key": env.META_KEY } }));
+  if (res.status === 401) return json({ code: "meta_key_mismatch", message: "성과 대시보드 연결 키가 맞지 않아요" }, 502);
+  const h = new Headers();
+  ["content-type", "cache-control"].forEach((k) => { const v = res.headers.get(k); if (v) h.set(k, v); });
+  return new Response(res.body, { status: res.status, headers: h });
+}
+
 export async function onRequest({ request, env, params }) {
+  const [area0, id0, sub0] = (params.path || []).map((s) => decodeURIComponent(s));
+  if (area0 === "meta") {
+    try { return await meta(request, env, id0, sub0); }
+    catch (e) { return json({ code: "meta_error", message: String(e && e.message || e) }, 502); }
+  }
   if (!env.DB || !env.FILES) return json({ code: "not_configured", message: "DB(D1)와 FILES(KV) 연결이 필요해요" }, 503);
   await init(env.DB);
   const [area, id, sub] = (params.path || []).map((s) => decodeURIComponent(s));

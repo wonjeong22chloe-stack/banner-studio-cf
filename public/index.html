@@ -359,6 +359,7 @@ input[type=range]{width:100%;accent-color:var(--accent)}
       <div class="tleft"><div class="cname"><label for="cName">소재명</label><input type="text" id="cName" maxlength="40" placeholder="소재명을 적어주세요" autocomplete="off"></div><span id="autoSt" class="hint" role="status" aria-live="polite"></span><span id="sizeInfo"></span></div>
       <div class="actions">
         <button class="btn small" id="galleryBtn" type="button" hidden title="지금까지 만든 소재를 불러와 이어서 수정">소재 갤러리</button>
+        <a class="btn small" id="dashBtn" style="text-decoration:none;color:inherit;display:inline-flex;align-items:center" href="/dashboard.html" target="_blank" rel="noopener" hidden title="Meta 광고 성과를 소재별로 봐요">성과 대시보드 ↗</a>
         <button class="btn small" id="teamBtn" type="button" hidden>팀 현황</button>
         <button class="btn small" id="worksBtn" type="button">작업함</button>
         <button class="btn small" id="undoBtn" type="button" disabled title="Ctrl+Z">되돌리기</button>
@@ -2688,7 +2689,7 @@ async function liveEvent(type){ if(!LIVE.on) return;
   }catch(e){} }
 async function liveInit(){
   try{ const r=await fetch('/api/live',{cache:'no-store'}); if(!r.ok) return; const j=await r.json(); if(!j||!j.ok) return; }catch(e){ return; }
-  LIVE.on=true; if(TW.on===null) twLoad(); $('liveBar').hidden=false; $('teamBtn').hidden=false; $('galleryBtn').hidden=false;
+  LIVE.on=true; if(TW.on===null) twLoad(); $('liveBar').hidden=false; $('teamBtn').hidden=false; $('galleryBtn').hidden=false; $('dashBtn').hidden=false;
   $('galleryBtn').onclick=()=>showGalleryPicker();
   const f=$('myName'); f.value=myName(); f.classList.toggle('need',!f.value);
   f.oninput=()=>{ try{ localStorage.setItem('banner-studio-author',f.value.trim()); }catch(e){} f.classList.toggle('need',!f.value.trim()); };
