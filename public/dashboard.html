@@ -173,6 +173,7 @@
     <h1>성과 대시보드</h1>
     <nav class="nav" aria-label="메뉴"><a href="/">배너 스튜디오</a><a href="/gallery.html">소재 갤러리</a><a href="/dashboard.html" aria-current="page">성과 대시보드</a></nav>
     <div class="meta" id="meta">불러오는 중…</div>
+    <button class="btn" id="planExport" title="Claude 기획 스킬에 넣을 성과·소재 데이터 파일(.json)을 받아요" disabled>기획용 데이터 받기</button>
     <button class="btn" id="refresh" title="Meta에서 최신 데이터를 다시 받아옵니다">새로고침</button>
     <a class="btn" href="/logout">로그아웃</a>
   </div>
@@ -302,7 +303,7 @@
 
   /* ── 배너 스튜디오 소재와 연결 (소재명으로 맞추기) ── */
   const norm = (s) => String(s || '').normalize('NFC').toLowerCase().replace(/[\s_\-·.,:;!?'"()\[\]{}<>\/\\|+~]/g, '');
-  const ST = { list: [], cache: new Map() };
+  const ST = { list: [], all: [], cache: new Map() };
   async function loadStudio() {
     try {
       const r = await fetch('/api/live?gallery=1', { cache: 'no-store' });
@@ -324,6 +325,7 @@
         const p = byTitle.get(n); if (!p || g.latest.time > p.latest.time) byTitle.set(n, { ...g, n });
       }
       ST.list = [...byTitle.values()].sort((a, b) => b.n.length - a.n.length);
+      ST.all = [...by.values()].filter((g) => !hidden.has(g.key)).map((g) => ({ ...g, mark: (j.marks || {})[g.key] || null }));
       ST.cache.clear();
     } catch (e) {}
   }
@@ -386,6 +388,7 @@
     if (d.errors && d.errors.length) $('#meta').title = d.errors.join('\n');
     $('#from').min = $('#to').min = d.since; $('#from').max = $('#to').max = d.until;
     if (!S.f.from || S.f.to < d.since || S.f.from > d.until) setDays(30);
+    $('#planExport').disabled = false;
     render();
   }
 
@@ -677,6 +680,96 @@
   $$('.seg button').forEach((b) => b.addEventListener('click', () => { S.view = b.dataset.view; $$('.seg button').forEach((x) => x.classList.toggle('on', x === b)); render(); }));
   $('#more').addEventListener('click', () => { S.limit += 60; render(); });
   $('#csv').addEventListener('click', csv);
+  /* ── Claude 기획 스킬용 데이터 내보내기 ──
+     계정별 · 소재(같은 이미지·영상)별 성과 + 스튜디오 소재의 템플릿·문구 + 고성과 소재 썸네일 */
+  async function planExport() {
+    const btn = $('#planExport'); const label = btn.textContent; btn.disabled = true;
+    const say = (t) => { btn.textContent = t; };
+    try {
+      const d = S.data, until = d.until;
+      const back = (n) => { const x = new Date(until + 'T00:00:00Z'); x.setUTCDate(x.getUTCDate() - (n - 1)); return x.toISOString().slice(0, 10); };
+      const d30 = back(30), d90 = back(90);
+      const z = () => ({ imp: 0, clk: 0, conv: 0, rev: 0, spend: 0 });
+      const add = (t, r) => { t.imp += r.impressions; t.clk += r.clicks; t.conv += r.conversions; t.rev += r.revenue; t.spend += r.spend; };
+      const fin = (t) => ({ imp: t.imp, clk: t.clk, conv: Math.round(t.conv * 10) / 10, rev: Math.round(t.rev), spend: Math.round(t.spend),
+        ctr: t.imp ? +(t.clk / t.imp * 100).toFixed(2) : 0, cvr: t.clk ? +(t.conv / t.clk * 100).toFixed(2) : 0, roas: t.spend ? Math.round(t.rev / t.spend * 100) : 0 });
+      const by = new Map();
+      for (const r of S.rows) {
+        const key = r.asset + '|' + r.account;
+        let c = by.get(key);
+        if (!c) { c = { asset: r.asset, account: r.account, channel: r.channel, brand: r.brand, team: r.team, format: r.format, ads: new Map(), promos: new Set(), media: new Set(), first: r.date, last: r.date, all: z(), d90: z(), d30: z() }; by.set(key, c); }
+        add(c.all, r); if (r.date >= d90) add(c.d90, r); if (r.date >= d30) add(c.d30, r);
+        c.ads.set(r.ad_id, (c.ads.get(r.ad_id) || 0) + r.impressions); if (r.promo) c.promos.add(r.promo); if (r.media) c.media.add(r.media);
+        if (r.date < c.first) c.first = r.date; if (r.date > c.last) c.last = r.date;
+      }
+      let list = [...by.values()].filter((c) => c.all.imp >= 1000).map((c) => {
+        const ids = [...c.ads.entries()].sort((a, b) => b[1] - a[1]).map((x) => x[0]);
+        const rep = d.ads[ids[0]] || {};
+        const names = ids.map((i) => (d.ads[i] || {}).name).filter(Boolean);
+        const st = studioOf(rep.name) || names.map(studioOf).find(Boolean) || null;
+        return { id: c.asset + '@' + c.account, repAd: ids[0], account: c.account, channel: c.channel, brand: c.brand, team: c.team, format: c.format,
+          promos: [...c.promos], media: [...c.media], adNames: names.slice(0, 6), nAds: ids.length,
+          campaigns: [...new Set(ids.map((i) => (d.ads[i] || {}).campaign).filter(Boolean))].slice(0, 3),
+          adsets: [...new Set(ids.map((i) => (d.ads[i] || {}).adset).filter(Boolean))].slice(0, 3),
+          title: rep.title || '', body: (rep.body || '').slice(0, 300), first: c.first, last: c.last,
+          total: fin(c.all), last90: fin(c.d90), last30: fin(c.d30), studioKey: st ? st.key : null };
+      });
+      // 썸네일: 계정마다 표본 기준(노출 5,000 · 클릭 100)을 넘는 소재 중 ROAS 상위 8 + 클릭률 상위 4, 그리고 스튜디오와 연결된 소재
+      const ok = (c) => c.total.imp >= 5000 && c.total.clk >= 100;
+      const want = new Set();
+      const byAcc = new Map(); list.filter(ok).forEach((c) => { if (!byAcc.has(c.account)) byAcc.set(c.account, []); byAcc.get(c.account).push(c); });
+      for (const arr of byAcc.values()) {
+        [...arr].sort((a, b) => b.total.roas - a.total.roas).slice(0, 8).forEach((c) => want.add(c));
+        [...arr].sort((a, b) => b.total.ctr - a.total.ctr).slice(0, 4).forEach((c) => want.add(c));
+      }
+      list.filter((c) => c.studioKey && ok(c)).forEach((c) => want.add(c));
+      const thumbs = [...want].slice(0, 160);
+      let done = 0;
+      const toData = async (url) => {
+        const r = await fetch(url); if (!r.ok) return null;
+        const bmp = await createImageBitmap(await r.blob());
+        const k = Math.min(1, 320 / Math.max(bmp.width, bmp.height)), cv = document.createElement('canvas');
+        cv.width = Math.round(bmp.width * k); cv.height = Math.round(bmp.height * k);
+        const g = cv.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, cv.width, cv.height); g.drawImage(bmp, 0, 0, cv.width, cv.height);
+        return cv.toDataURL('image/jpeg', 0.72);
+      };
+      const pool = async (items, n, fn) => { let i = 0; await Promise.all(Array.from({ length: n }, async () => { while (i < items.length) { const x = items[i++]; try { await fn(x); } catch (e) {} } })); };
+      await pool(thumbs, 6, async (c) => { c.thumb = await toData('/api/meta/img/' + encodeURIComponent(c.repAd)); say(`썸네일 ${++done}/${thumbs.length}`); });
+      // 스튜디오 소재: 템플릿·사이즈·문구 (Meta와 연결된 것 + ♥ + 최근 것, 최대 80개)
+      const linked = new Set(list.map((c) => c.studioKey).filter(Boolean));
+      const studio = ST.all.map((g) => ({ key: g.key, eid: g.latest.id, title: g.title || '', template: g.latest.tid || '', templateName: g.latest.tname || '', size: g.latest.size || '',
+        headline: g.latest.headline || '', savedAt: new Date(g.latest.time).toISOString().slice(0, 10), type: g.latest.type || '', fav: !!(g.mark && g.mark.fav), memo: (g.mark && g.mark.memo) || '', linkedToMeta: linked.has(g.key) }));
+      const detail = studio.filter((x) => x.type !== 'upload').sort((a, b) => (b.linkedToMeta - a.linkedToMeta) || (b.fav - a.fav) || (b.savedAt < a.savedAt ? -1 : 1)).slice(0, 80);
+      done = 0;
+      await pool(detail, 4, async (x) => {
+        const r = await fetch('/api/live/' + encodeURIComponent(x.eid) + '?ev=1', { cache: 'no-store' }); if (!r.ok) return;
+        const j = await r.json(); const st = JSON.parse(j.state || '{}');
+        x.sizeKey = st.size || ''; x.texts = {}; x.on = [];
+        Object.entries(st.texts || {}).forEach(([k, v]) => { if (k !== 'logo' && typeof v === 'string') x.texts[k] = v; });
+        Object.entries(st.els || {}).forEach(([k, e]) => { if (e && e.on) x.on.push(k); });
+        x.colors = { bg: st.bg, accent: st.accent, bgStyle: st.bgStyle }; x.effect = st.effect || 'none';
+        x.nProducts = ((j.imgs && j.imgs.prods) || []).length;
+        say(`스튜디오 소재 ${++done}/${detail.length}`);
+      });
+      const out = {
+        format: 'banner-studio-planning-data', v: 1, exportedAt: new Date().toISOString(), dataRange: { since: d.since, until },
+        howTo: '배너 스튜디오 기획 스킬에서 쓰는 파일이에요. 이 파일과 브리프(상품·프로모션 내용)를 Claude 채팅에 같이 넣어주세요.',
+        definitions: { ctr: '클릭÷노출×100', cvr: '전환수÷클릭×100', roas: '전환매출÷광고비×100', sample: '노출 5,000 · 클릭 100 미만은 비율을 믿기 어려움',
+          collab: '협력광고 계정(11번가·SSG·네이버·무신사)은 공유 항목 구매 전환 기준', studioLink: 'Meta 광고 이름 안에 스튜디오 소재명이 들어 있으면 studioKey로 연결' },
+        accounts: [...new Set(S.rows.map((r) => r.account))].map((a) => { const r = S.rows.find((x) => x.account === a); return { account: a, channel: r.channel, brand: r.brand }; }),
+        templates: [['tilt','라방 · 기울어진 카드'],['alarm','라방 · 알람시계'],['gift','라방 · 1+1+증정품'],['grid','블럭형'],['side','좌 상품 + 우 할인율'],['calendar','캘린더형'],['big','할인율 소구'],['family','패밀리세일'],['center','센터 포커스'],['left','좌측 카피'],['promo','할인 띠배너'],['frame','매거진 프레임'],['split','대각 스플릿']].map(([id, name]) => ({ id, name })),
+        sizes: [{ id: 'sq', ratio: '1:1', px: '1080x1080' }, { id: 'port', ratio: '4:5', px: '1080x1350' }, { id: 'story', ratio: '9:16', px: '1080x1920' }, { id: 'land', ratio: '1.91:1', px: '1200x628' }],
+        creatives: list.sort((a, b) => b.total.spend - a.total.spend), studio,
+      };
+      const blob = new Blob([JSON.stringify(out)], { type: 'application/json' });
+      const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `기획데이터_${until.replace(/-/g, '')}.json`; a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+      say('받았어요 ✓'); setTimeout(() => say(label), 2500);
+    } catch (e) { alert('기획용 데이터를 만들지 못했어요: ' + (e && e.message || e)); say(label); }
+    finally { btn.disabled = false; }
+  }
+  $('#planExport').addEventListener('click', planExport);
+
   $('#refresh').addEventListener('click', async () => {
     const b = $('#refresh'); b.disabled = true; b.textContent = '갱신 중…';
     try {

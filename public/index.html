@@ -360,6 +360,7 @@ input[type=range]{width:100%;accent-color:var(--accent)}
       <div class="actions">
         <button class="btn small" id="galleryBtn" type="button" hidden title="지금까지 만든 소재를 불러와 이어서 수정">소재 갤러리</button>
         <a class="btn small" id="dashBtn" style="text-decoration:none;color:inherit;display:inline-flex;align-items:center" href="/dashboard.html" target="_blank" rel="noopener" hidden title="Meta 광고 성과를 소재별로 봐요">성과 대시보드 ↗</a>
+        <button class="btn small" id="planBtn" type="button" title="Claude가 만든 기획 템플릿(.json)을 열어요">기획 템플릿 열기</button>
         <button class="btn small" id="teamBtn" type="button" hidden>팀 현황</button>
         <button class="btn small" id="worksBtn" type="button">작업함</button>
         <button class="btn small" id="undoBtn" type="button" disabled title="Ctrl+Z">되돌리기</button>
@@ -553,7 +554,7 @@ const S = {
 const S_START = JSON.parse(JSON.stringify(S)); // the untouched starting state, for '새로 만들기'
 /* products: images live in memory (prodImgs); their placement lives in S.items, relative to the template's product slot */
 let prodImgs = []; // [{img, name, sample}]
-const productIsSample = () => prodImgs.length===1 && prodImgs[0].sample;
+const productIsSample = () => prodImgs.length>0 && prodImgs.every(p=>p.sample);
 
 /* logos */
 const BUILTIN_LOGOS = window.__BANNER_LOGOS || [];
@@ -2691,6 +2692,7 @@ async function liveInit(){
   try{ const r=await fetch('/api/live',{cache:'no-store'}); if(!r.ok) return; const j=await r.json(); if(!j||!j.ok) return; }catch(e){ return; }
   LIVE.on=true; if(TW.on===null) twLoad(); $('liveBar').hidden=false; $('teamBtn').hidden=false; $('galleryBtn').hidden=false; $('dashBtn').hidden=false;
   $('galleryBtn').onclick=()=>showGalleryPicker();
+  $('planBtn').onclick=()=>{ const i=document.createElement('input'); i.type='file'; i.accept='.json,application/json'; i.onchange=()=>openLocalFile(i.files[0]); i.click(); };
   const f=$('myName'); f.value=myName(); f.classList.toggle('need',!f.value);
   f.oninput=()=>{ try{ localStorage.setItem('banner-studio-author',f.value.trim()); }catch(e){} f.classList.toggle('need',!f.value.trim()); };
   f.onchange=()=>{ LIVE.lastSig=''; liveSoon(); };
@@ -2899,10 +2901,70 @@ async function importSvg(text, title){
 async function openLocalFile(f){
   if(!f) return; const base=f.name.replace(/\.[^.]+$/,'');
   try{
-    if(f.type==='image/svg+xml'||/\.svg$/i.test(f.name)) await importSvg(await f.text(), base);
+    if(/\.json$/i.test(f.name)||f.type==='application/json') await importPlan(await f.text());
+    else if(f.type==='image/svg+xml'||/\.svg$/i.test(f.name)) await importSvg(await f.text(), base);
     else if(/^image\//.test(f.type)) await startFromImage(URL.createObjectURL(f), base);
-    else toast('SVG·PNG·JPG 파일을 골라주세요');
+    else toast('SVG·PNG·JPG·기획 템플릿(.json) 파일을 골라주세요');
   }catch(e){ toast('이 파일을 열지 못했어요'); }
+}
+/* ---------- 기획 템플릿: Claude(기획 스킬)가 만든 .json — 근거 소재를 열고 문구·배치를 바꾼 뒤 필요한 이미지 자리를 비워 표시해요 ----------
+   {"format":"banner-studio-plan","v":1,"title":"소재명","summary":"…","variants":[{"name":"A안","why":"…","base":"e-…(갤러리 소재 id)","template":"…","size":"sq|port|story|land",
+     "texts":{…},"elements":{…},"colors":{…},"shapes":{…},"placeholders":[{"label":"[누끼컷 필요] …","where":"product"},{"label":"…","where":"box","x":..,"y":..,"w":..,"h":..}]}]}
+   variant 안의 template·size·colors·texts·elements·effect·shapes·logoPos 는 ‘말로 요청하기’(applyAI)와 같은 형식이에요. */
+function makePlaceholder(label){
+  const c=document.createElement('canvas'); c.width=800; c.height=800; const g=c.getContext('2d');
+  g.fillStyle='rgba(255,255,255,.72)'; g.beginPath(); g.roundRect(24,24,752,752,36); g.fill();
+  g.setLineDash([34,22]); g.lineWidth=10; g.strokeStyle='#E5322D'; g.stroke(); g.setLineDash([]);
+  g.fillStyle='#E5322D'; g.textAlign='center'; g.textBaseline='middle'; g.font='900 64px "Noto Sans KR", sans-serif'; g.fillText('이미지 자리',400,300);
+  g.fillStyle='#1E1E24'; g.font='700 40px "Noto Sans KR", sans-serif';
+  const words=String(label||'').replace(/^\[[^\]]*\]\s*/,'').split(/\s+/), lines=[]; let line='';
+  words.forEach(w=>{ const t=line?line+' '+w:w; if(g.measureText(t).width>660&&line){ lines.push(line); line=w; } else line=t; }); if(line) lines.push(line);
+  lines.slice(0,4).forEach((l,i)=>g.fillText(l,400,400+i*56));
+  g.fillStyle='#6C6878'; g.font='500 32px "Noto Sans KR", sans-serif'; g.fillText('여기에 이미지를 끌어다 놓으세요',400,680);
+  return new Promise(res=>{ const im=new Image(); im.onload=()=>res(im); im.src=c.toDataURL('image/png'); });
+}
+async function importPlan(text){
+  let plan; try{ plan=JSON.parse(text); }catch(e){ toast('기획 템플릿 파일을 읽지 못했어요'); return; }
+  if(!plan||plan.format!=='banner-studio-plan'){ toast('배너 스튜디오 기획 템플릿(.json) 파일이 아니에요'); return; }
+  const vars=(Array.isArray(plan.variants)&&plan.variants.length?plan.variants:[plan]).filter(v=>v&&typeof v==='object');
+  if(vars.length===1) return applyPlanVariant(plan,vars[0]);
+  const m=openModal(`<div class="head"><h3>기획 템플릿 고르기</h3><button class="btn small" data-close type="button">닫기</button></div>
+    <p class="hint" style="margin:0">${esc(plan.title||'')}${plan.summary?' · '+esc(plan.summary):''}</p>
+    <div style="display:flex;flex-direction:column;gap:8px">${vars.map((v,i)=>`<button type="button" class="btn" data-pv="${i}" style="justify-content:flex-start;text-align:left;white-space:normal;display:block;padding:10px 12px"><b>${esc(v.name||('안 '+(i+1)))}</b>${v.why?`<br><span class="hint">${esc(v.why)}</span>`:''}</button>`).join('')}</div>
+    <p class="hint" style="margin:0">하나를 고르면 편집기에 열려요. 다른 안은 이 파일을 다시 열어 고를 수 있어요.</p>`);
+  m.addEventListener('click',e=>{ const b=e.target.closest('[data-pv]'); if(!b) return; closeModal(); applyPlanVariant(plan,vars[+b.dataset.pv]); });
+}
+async function applyPlanVariant(plan,v){
+  toast('기획 템플릿을 여는 중…');
+  const base=v.base||plan.base; let found=false;
+  if(base){
+    try{ const r=await fetch('/api/live/'+encodeURIComponent(base)+'?ev=1',{cache:'no-store'});
+      if(r.ok){ const d=await r.json(); if(d&&d.state){ takeForeign(await foreignParts(d)); found=true; } } }catch(e){}
+  }
+  try{ applyAI(v); }catch(e){ toast('기획 템플릿의 일부를 반영하지 못했어요'); }
+  if(!S.edited) S.edited={}; Object.keys(v.texts||{}).forEach(k=>{ if(k in S.texts) S.edited[k]=true; });
+  const ph=(Array.isArray(v.placeholders)?v.placeholders:Array.isArray(plan.placeholders)?plan.placeholders:[]).filter(p=>p&&p.label);
+  const prodPh=ph.filter(p=>(p.where||'product')==='product');
+  if(prodPh.length){
+    const imgs=await Promise.all(prodPh.map(p=>makePlaceholder(p.label)));
+    const same=prodImgs.length===imgs.length;
+    prodImgs=imgs.map((img,i)=>({img,name:prodPh[i].label,sample:true,placeholder:true}));
+    S.els.product.on=true; S.els.product._userOn=true; if(!same||!Array.isArray(S.items)) arrangeItems();
+  }
+  const w=W(), h=H(), m=SM(), n=x=>typeof x==='number'&&isFinite(x);
+  ph.filter(p=>p.where==='box').forEach((p,i)=>{ const x=n(p.x)?p.x:w*.3, y=n(p.y)?p.y:h*.4, bw=n(p.w)?p.w:w*.4, bh=n(p.h)?p.h:h*.2, id='ph-'+Date.now().toString(36)+i;
+    S.shapes.push({type:'rect',id,label:'[자리] '+String(p.label).slice(0,30),x,y,w:bw,h:bh,radius:m*.02,fill:'rgba(255,255,255,0.72)',stroke:'#E5322D',strokeWidth:Math.max(3,m*.005),layer:'top'});
+    S.shapes.push({type:'text',id:id+'-t',label:'[자리] 설명',text:String(p.label).slice(0,60),x:x+bw/2,y:y+bh/2,size:Math.round(Math.min(m*.035,bh*.3,bw*.92/Math.max(4,String(p.label).slice(0,60).length))),font:'Noto Sans KR',weight:700,color:'#E5322D',align:'center',layer:'top'}); });
+  S.workId=null; S.teamWorkId=null; S.workName=null; S.cid=newCid();
+  const title=String(v.title||plan.title||'').trim(); if(title){ setCname(title); const f=$('cName'); if(f) f.value=S.cname; }
+  sel=null; syncLeft(); updateProdUI(); renderInspector(); render(); drawThumbs(); save(); updateCopy();
+  const notes=[plan.summary, v.why].filter(Boolean), list=ph.map(p=>p.label);
+  openModal(`<div class="head"><h3>${esc(v.name||'기획 템플릿')}을 열었어요</h3><button class="btn small" data-close type="button">닫기</button></div>
+    ${base&&!found?'<p class="hint" style="margin:0;color:#c0392b">근거 소재를 소재 갤러리에서 찾지 못해서, 템플릿 기본 모양 위에 문구만 넣었어요.</p>':''}
+    ${notes.map(t=>`<p style="margin:0">${esc(t)}</p>`).join('')}
+    ${list.length?`<div><b>채워 넣을 이미지</b><ul class="hint" style="margin:4px 0 0;padding-left:18px;line-height:1.7">${list.map(l=>`<li>${esc(l)}</li>`).join('')}</ul></div>
+    <p class="hint" style="margin:0">상품 자리는 왼쪽 ‘상품 이미지 올리기’에 누끼컷을 넣으면 바로 바뀌어요. 다른 자리는 표시된 상자를 지우고 이미지를 올려주세요.</p>`:''}
+    <div class="row" style="justify-content:flex-end"><button class="btn primary" data-close type="button">수정 시작</button></div>`);
 }
 /* 소재 갤러리 picker inside the editor */
 async function showGalleryPicker(){
@@ -2922,7 +2984,7 @@ async function showGalleryPicker(){
       : `<p class="hint" style="padding:24px 0;text-align:center">${groups.length?(tab==='fav'?'♥ 표시한 소재가 없어요.':'찾는 소재가 없어요.'):'아직 갤러리에 소재가 없어요. 소재 갤러리에서 기존 소재를 올리거나, 여기서 저장하면 쌓여요.'}</p>`;
   };
   m.querySelector('#gpTab').onclick=e=>{ const b=e.target.closest('button'); if(!b) return; tab=b.dataset.v; m.querySelectorAll('#gpTab button').forEach(x=>x.setAttribute('aria-pressed',x===b)); draw(); };
-  m.querySelector('#gpLocal').onclick=()=>{ const i=document.createElement('input'); i.type='file'; i.accept='.svg,image/svg+xml,image/png,image/jpeg,image/webp'; i.onchange=()=>{ closeModal(); openLocalFile(i.files[0]); }; i.click(); };
+  m.querySelector('#gpLocal').onclick=()=>{ const i=document.createElement('input'); i.type='file'; i.accept='.svg,image/svg+xml,image/png,image/jpeg,image/webp,.json,application/json'; i.onchange=()=>{ closeModal(); openLocalFile(i.files[0]); }; i.click(); };
   m.querySelector('#gpQ').oninput=e=>{ q=e.target.value.trim().toLowerCase(); draw(); };
   m.querySelector('#gpList').onclick=e=>{ const c=e.target.closest('.gp-card'); if(!c) return; closeModal(); openFromGallery(c.dataset.id, c.dataset.title); };
   try{ const j=await fetch('/api/live?gallery=1',{cache:'no-store'}).then(r=>r.json()); marks=j.marks||{};
