@@ -459,7 +459,7 @@ function openUpload(files){
     upModal=document.createElement('div'); upModal.className='modal';
     upModal.innerHTML=`<div class="up" role="dialog" aria-modal="true" aria-label="기존 소재 올리기">
       <div class="row"><h2>기존 소재 올리기</h2><button class="btn small" type="button" data-upx style="margin-left:auto">닫기</button></div>
-      <p class="status" style="margin:0">소재명과 제작일을 확인하고 올려주세요. 성과가 좋았던 소재는 ♥를 눌러두면 바로 ‘성과 좋은 소재’에 들어가요.</p>
+      <p class="status" style="margin:0">소재명과 제작일을 확인하고 올려주세요. 성과가 좋았던 소재는 ♥를 눌러두면 바로 ‘성과 좋은 소재’에 들어가요. 이미 있는 소재명으로 피그마 SVG를 올리면 새 카드를 만들지 않고 그 카드에 붙어요.</p>
       <div class="row"><label for="upWho" style="font-weight:600">만든 사람</label><input type="text" id="upWho" maxlength="30" placeholder="이름"></div>
       <div class="uplist" id="upList"></div>
       <div class="drophint" id="upMore" tabindex="0" role="button">＋ 이미지 더 추가 (여기에 끌어다 놓아도 돼요)</div>
@@ -501,17 +501,23 @@ async function doUpload(){
     const st=it.row.querySelector('.st'); st.className='st'; st.textContent='올리는 중…';
     try{
       const {img,meta}=await loadImg(it.file);
+      // 같은 소재명 카드가 이미 있으면(직접 올린 완성 이미지) 새 카드를 만들지 않고 그 카드에 피그마 SVG를 붙이거나 바꿔요
+      if(isSvg(it.file)&&!(meta&&meta.state)){ const n=norm(it.title); const same=n.length>=2&&groups.find(g=>norm(g.title)===n&&g.latest.type==='upload');
+        if(same){ const tgt=(same.events.find(e=>e.svg)||same.latest).id, had=same.events.some(e=>e.svg); const res=await putSvg(tgt,it.file).catch(()=>'fail');
+          if(res==='ok'){ if(it.fav) await fetch('/api/live?fav=1',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({key:same.key,fav:true,name:who})});
+            it.done=true; ok++; st.className='st ok'; st.textContent=had?'기존 카드의 SVG를 바꿨어요':'기존 카드에 SVG를 붙였어요'; st.title='같은 이름의 카드가 있어서 새 카드를 만들지 않았어요'; upModal.querySelector('#upSt').textContent=`${ok+fail} / ${todo.length}`; continue; }
+          if(res==='too_large') throw new Error('too_large'); } }
       const thumb=render2(img,420).toDataURL('image/jpeg',.8);
       let full=await toBlob(render2(img,2000),.9); if(full.size>MAX_FULL) full=await toBlob(render2(img,1600),.82); if(full.size>MAX_FULL) full=await toBlob(render2(img,1280),.75);
       const cid=newCid();
-      const r=await fetch('/api/live?event=1',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({sid:browserId()+'-up',name:who||'이름 없음',type:'upload',thumb,tid:'',tname:'직접 올린 소재',size:`${img.naturalWidth}x${img.naturalHeight}`,headline:'',title:(it.title||'').trim().slice(0,40),cid,made:it.made,
+      const r=await fetch('/api/live?event=1',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({sid:browserId()+'-up',cid,name:who||'이름 없음',type:'upload',thumb,tid:'',tname:'직접 올린 소재',size:`${img.naturalWidth}x${img.naturalHeight}`,headline:'',title:(it.title||'').trim().slice(0,40),cid,made:it.made,
         ...(meta&&meta.state?{state:meta.state,imgs:meta.imgs||null,tid:meta.tid||'',tname:meta.tname||'직접 올린 소재'}:{})})});
       if(!r.ok) throw new Error(r.status); const j=await r.json();
       const r2=await fetch('/api/live/'+encodeURIComponent(j.id)+'/full',{method:'PUT',headers:{'content-type':'image/jpeg'},body:full}); if(!r2.ok) throw new Error(r2.status);
       if(isSvg(it.file)&&!(meta&&meta.state)){ const res=await putSvg(j.id,it.file).catch(()=>'fail'); if(res!=='ok') it.noLayer=true; }
       if(it.fav) await fetch('/api/live?fav=1',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({key:cid,fav:true,name:who})});
       it.done=true; ok++; st.className='st ok'; st.textContent=it.noLayer?'완료 (레이어 없이)':'완료'; if(it.noLayer) st.title='SVG가 너무 커서 이미지로만 올렸어요. 사진 크기를 줄여 다시 내보내 주세요';
-    }catch(e){ fail++; st.className='st err'; st.textContent='실패'; }
+    }catch(e){ fail++; st.className='st err'; st.textContent=e&&e.message==='too_large'?'실패 (SVG가 너무 커요)':'실패'; }
     upModal.querySelector('#upSt').textContent=`${ok+fail} / ${todo.length}`;
   }
   uploading=false; syncUp(); await load(true);
