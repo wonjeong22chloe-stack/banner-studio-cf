@@ -793,7 +793,7 @@
         definitions: { ctr: '클릭÷노출×100', cvr: '전환수÷클릭×100', roas: '전환매출÷광고비×100', sample: '노출 5,000 · 클릭 100 미만은 비율을 믿기 어려움',
           collab: '협력광고 계정(11번가·SSG·네이버·무신사)은 공유 항목 구매 전환 기준', studioLink: 'Meta 광고 이름 안에 스튜디오 소재명이 들어 있으면 studioKey로 연결' },
         accounts: [...new Set(S.rows.map((r) => r.account))].map((a) => { const r = S.rows.find((x) => x.account === a); return { account: a, channel: r.channel, brand: r.brand }; }),
-        templates: [['tilt','라방 · 기울어진 카드'],['alarm','라방 · 알람시계'],['gift','라방 · 1+1+증정품'],['grid','블럭형'],['side','좌 상품 + 우 할인율'],['calendar','캘린더형'],['big','할인율 소구'],['family','패밀리세일'],['center','센터 포커스'],['left','좌측 카피'],['promo','할인 띠배너'],['frame','매거진 프레임'],['split','대각 스플릿']].map(([id, name]) => ({ id, name })),
+        templates: [['tilt','라방 · 기울어진 카드'],['alarm','라방 · 알람시계'],['gift','라방 · 1+1+증정품'],['grid','블럭형'],['grid6','6구 상품 그리드'],['impact','대형 숫자 임팩트'],['side','좌 상품 + 우 할인율'],['calendar','캘린더형'],['big','할인율 소구'],['family','패밀리세일'],['center','센터 포커스'],['left','좌측 카피'],['promo','할인 띠배너'],['frame','매거진 프레임'],['split','대각 스플릿']].map(([id, name]) => ({ id, name })),
         sizes: [{ id: 'sq', ratio: '1:1', px: '1080x1080' }, { id: 'port', ratio: '4:5', px: '1080x1350' }, { id: 'story', ratio: '9:16', px: '1080x1920' }, { id: 'land', ratio: '1.91:1', px: '1200x628' }],
         creatives: list.sort((a, b) => b.total.spend - a.total.spend), studio,
       };

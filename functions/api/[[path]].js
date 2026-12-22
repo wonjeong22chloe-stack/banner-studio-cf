@@ -5,7 +5,7 @@
 // 환경 변수 TEAM_PASSWORD 를 정하면 라이브러리·팀 작업함을 바꿀 때 그 비밀번호가 필요해요.
 //
 //   GET    /api/library              라이브러리 목록          GET /api/library/:id   이미지
-//   POST   /api/library?name=&kind=  이미지 올리기 (본문 = 이미지)   DELETE /api/library/:id
+//   POST   /api/library?name=&kind=  이미지 올리기 (본문 = 이미지)   DELETE /api/library/:id   PATCH /api/library/:id {brand, fav}
 //   GET    /api/works                팀 작업함 목록           GET /api/works/:id  (?thumb=1 미리보기)
 //   POST   /api/works                새 작업 저장            PUT /api/works/:id 덮어쓰기   DELETE /api/works/:id
 //   GET|PUT /api/wimg/:hash, /api/limg/:hash   작업에 쓰인 이미지 (같은 이미지는 한 번만 저장)
@@ -105,6 +105,20 @@ async function library(req, env, id, password) {
     await env.FILES.put("lib/" + nid, data, { metadata: { type } });
     await put(db, "lib", nid, now, item);
     return json({ ok: true, item: { id: nid, ...item } });
+  }
+  // 브랜드 고치기 · 즐겨찾기 (팀 모두에게 같이 보여요)
+  if (req.method === "PATCH" && id) {
+    const m = await metaOf(db, "lib", id);
+    if (!m) return json({ code: "not_found" }, 404);
+    let body; try { body = await req.json(); } catch { return json({ code: "bad_request" }, 400); }
+    if ("brand" in body) {
+      if (body.brand === null || body.brand === "") delete m.brand;
+      else if (["아토팜", "리얼베리어", "더마비", "기타"].includes(body.brand)) m.brand = body.brand;
+      else return json({ code: "bad_request" }, 400);
+    }
+    if ("fav" in body) { if (body.fav) m.fav = true; else delete m.fav; }
+    await put(db, "lib", id, Number(m.added) || Date.now(), m);
+    return json({ ok: true, item: { id, ...m } });
   }
   if (req.method === "DELETE" && id) {
     await del(db, "lib", id); await env.FILES.delete("lib/" + id);

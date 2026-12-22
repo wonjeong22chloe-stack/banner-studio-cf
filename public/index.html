@@ -109,6 +109,25 @@ header.top p{margin:2px 0 0;color:var(--muted);font-size:12px}
 .modal{position:fixed;inset:0;background:rgba(10,8,16,.55);display:grid;place-items:center;padding:20px max(16px,env(safe-area-inset-right,0px)) 20px max(16px,env(safe-area-inset-left,0px));z-index:30}
 .modal .box{background:var(--panel);color:var(--fg);border-radius:14px;padding:18px;width:min(720px,100%);max-height:calc(100vh - 40px);overflow:auto;display:grid;gap:12px}
 .modal h3{margin:0;font-size:16px}
+.modal .box.wide{width:min(1180px,100%);height:min(860px,calc(100vh - 40px));grid-template-rows:auto auto auto 1fr}
+.lmgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;overflow:auto;align-content:start;padding:2px;min-height:0}
+.lmit{position:relative}
+.lmpick{width:100%;border:1.5px solid var(--line);border-radius:10px;background:var(--panel);padding:0;cursor:pointer;overflow:hidden;display:grid;grid-template-rows:auto auto;text-align:left;color:var(--fg)}
+.lmpick:hover{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+.lmpick.used{border-color:var(--accent)}
+.lmim{display:block;background:var(--check)}
+.lmim img{width:100%;aspect-ratio:1/1;object-fit:contain;display:block}
+.lmpick .nm{font-size:12px;padding:5px 8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lmfav{position:absolute;top:6px;left:6px;width:26px;height:26px;border-radius:13px;border:0;background:rgba(255,255,255,.92);color:#9AA3B2;font-size:15px;line-height:26px;padding:0;cursor:pointer;box-shadow:0 1px 3px rgba(0,0,0,.2)}
+.lmfav.on{color:#E0A800}
+.lmit:has(.lmfav.on) .lmpick{border-color:#F2C94C}
+.lmrow #lmQ{width:auto!important;flex:1 1 220px}
+.lmrow select{width:auto!important;flex:none}
+.lmsel{border:1px solid var(--line);border-radius:8px;padding:7px 8px;background:var(--panel);color:var(--fg);font-size:12.5px}
+.lmb{position:absolute;right:6px;bottom:30px;font-size:10.5px;border:1px solid var(--line);border-radius:6px;padding:1px 2px;background:rgba(255,255,255,.92);color:#6B7280;font-style:italic;max-width:78px}
+.lmb.set{color:#1A2230;font-style:normal;font-weight:600}
+.lmx{position:absolute;top:6px;right:6px;min-width:24px;height:24px;border-radius:12px;border:0;background:rgba(20,20,30,.6);color:#fff;font-size:12px;cursor:pointer;padding:0 6px}
+.lmx.arm{background:#C2362F}
 .modal .head{display:flex;justify-content:space-between;align-items:center;gap:8px}
 .works{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
 .work{border:1px solid var(--line);border-radius:10px;overflow:hidden;display:grid;background:var(--bg)}
@@ -201,6 +220,13 @@ header.top p{margin:2px 0 0;color:var(--muted);font-size:12px}
 .ipit .nm{font-size:11.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ipit .kd{font-size:10.5px;color:var(--muted)}
 .dgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:6px}
+body.picking #stage{cursor:crosshair}
+.tplmode{font-size:11px;font-weight:600}.tplmode button{padding:3px 8px}
+.refpin{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--panel);border-radius:8px;padding:3px 8px 3px 3px;cursor:pointer;font-size:12px;color:var(--fg);max-width:260px}
+.refpin img{width:34px;height:34px;object-fit:cover;border-radius:5px;background:var(--check)}
+.refpin span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.refpin:hover{border-color:var(--accent)}
+.pvref{width:96px;height:96px;flex:none;border-radius:8px;object-fit:cover;background:var(--check);border:1px solid var(--line)}
 .tpl[aria-pressed="true"]{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent-soft)}
 .chips{display:flex;flex-wrap:wrap;gap:6px}
 .chip{border:1px solid var(--line);background:transparent;border-radius:999px;padding:5px 10px;cursor:pointer;font-size:12px}
@@ -308,7 +334,7 @@ input[type=range]{width:100%;accent-color:var(--accent)}
   <!-- LEFT: template & options -->
   <aside class="panel" aria-label="템플릿과 옵션">
     <section class="sec">
-      <h2>1 · 템플릿</h2>
+      <h2 style="display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap">1 · 템플릿 <span class="seg tplmode" id="tplMode" title="템플릿을 눌렀을 때 할 일"><button type="button" data-v="all" aria-pressed="true">전체 바꾸기</button><button type="button" data-v="decor" aria-pressed="false">꾸밈만 고르기</button></span></h2>
       <p class="hint" id="tplNote" hidden style="margin:0 0 8px;padding:8px 10px;border-radius:8px;background:var(--accent-soft);color:var(--fg)">불러온 소재는 <b>템플릿 없이</b> 열려요. 템플릿을 누르면 <b>꾸밈 요소만 골라 넣거나</b> 템플릿 전체로 바꿀 수 있어요.</p>
       <div class="tpls" id="tpls"></div>
     </section>
@@ -327,11 +353,11 @@ input[type=range]{width:100%;accent-color:var(--accent)}
         <summary>상품컷 라이브러리 <span id="libCount"></span></summary>
         <div class="row" style="margin:8px 0">
           <input type="text" id="libSearch" placeholder="이름으로 찾기" style="flex:1;min-width:0">
-          <button type="button" class="btn small" id="libUp">라이브러리에 올리기</button>
+          <button type="button" class="btn small" id="libOpen" title="라이브러리를 큰 창에서 봐요">🗂️ 라이브러리 열기</button>
         </div>
         <div class="field" id="teamPwRow" hidden style="margin-bottom:8px"><label for="teamPw">팀 비밀번호 <span class="hint">올리기·지우기에 필요해요</span></label><input type="password" id="teamPw" autocomplete="off"></div>
         <div class="libgrid" id="libList"></div>
-        <div class="row" id="teamBar" hidden style="margin-top:8px"><button type="button" class="btn small" id="libRefresh">↻ 새로 불러오기</button><button type="button" class="btn small" id="libMigrate" hidden></button></div>
+        <div class="row" id="teamBar" style="margin-top:8px;flex-wrap:wrap"><button type="button" class="btn small" id="libRefresh" hidden>↻ 새로 불러오기</button><button type="button" class="btn small" id="libUp" title="같은 이름의 이미지는 건너뛰어요">＋ 라이브러리에 올리기</button><button type="button" class="btn small" id="libMigrate" hidden></button></div>
         <p class="hint" id="libHint" style="font-size:11.5px;margin:8px 0 0">자주 쓰는 상품컷을 모아두는 곳이에요. 클릭하면 배너에 들어가요. 위 상품 썸네일의 ☆를 눌러도 저장돼요.</p>
         <input type="file" id="fileLib" accept="image/*" multiple hidden>
       </details>
@@ -349,7 +375,7 @@ input[type=range]{width:100%;accent-color:var(--accent)}
     <section class="sec">
       <h2>4 · 배경 <span class="seg" id="bgMode"><button type="button" data-v="color">컬러</button><button type="button" data-v="image">이미지</button></span></h2>
       <div id="bgImageBox" hidden>
-        <label class="drop" id="dropBg" for="fileBg" style="margin-bottom:10px"><img id="bgThumb" alt="" hidden style="width:56px;height:56px;object-fit:cover;border-radius:6px;flex:none"><div><b id="bgName">배경 이미지 올리기</b><span>클릭·드래그 (배너 비율에 맞게 꽉 채워요)</span></div></label>
+        <label class="drop" id="dropBg" for="fileBg" style="margin-bottom:10px"><img id="bgThumb" alt="" hidden style="width:56px;height:56px;object-fit:cover;border-radius:6px;flex:none"><div><b id="bgName">배경 이미지 올리기</b><span>클릭·드래그·붙여넣기(이 칸에 마우스를 올리고 Ctrl+V) · 배너 비율에 맞게 꽉 채워요</span></div></label>
         <input type="file" id="fileBg" accept="image/*" hidden>
         <div class="field"><label for="bgDim">어둡게 <code id="bgDimV"></code></label><input type="range" id="bgDim" min="0" max="0.7" step="0.05"></div>
         <div class="field"><label for="bgLight">밝게 <code id="bgLightV"></code></label><input type="range" id="bgLight" min="0" max="0.7" step="0.05"></div>
@@ -417,7 +443,7 @@ input[type=range]{width:100%;accent-color:var(--accent)}
   <!-- CENTER: stage -->
   <main class="stagecol" style="min-width:0">
     <div class="toolbar">
-      <div class="tleft"><div class="cname"><label for="cName">소재명</label><input type="text" id="cName" maxlength="40" placeholder="소재명을 적어주세요" autocomplete="off"></div><span id="autoSt" class="hint" role="status" aria-live="polite"></span><span id="sizeInfo"></span></div>
+      <div class="tleft"><div class="cname"><label for="cName">소재명</label><input type="text" id="cName" maxlength="40" placeholder="소재명을 적어주세요" autocomplete="off"></div><span id="autoSt" class="hint" role="status" aria-live="polite"></span><span id="sizeInfo"></span><button type="button" class="refpin" id="refPin" hidden title="기획 템플릿의 레퍼런스 소재 · 눌러서 크게 보기"><img alt=""><span>레퍼런스</span></button></div>
       <div class="actions tgroups" role="toolbar" aria-label="편집기 도구">
         <div class="tg tg-load" role="group" aria-label="불러오기"><span class="tg-cap">불러오기</span><div class="tg-row">
           <button class="btn small" id="galleryBtn" type="button" hidden title="지금까지 만든 소재를 불러와 이어서 수정"><span class="bi">🖼️</span>소재 갤러리</button>
@@ -554,6 +580,8 @@ const TPL = [
   {id:'alarm',n:'라방 · 알람시계',g:'라이브 방송'},
   {id:'gift',n:'라방 · 1+1+증정품',g:'라이브 방송'},
   {id:'grid',n:'블럭형',g:'일반 프로모션'},
+  {id:'grid6',n:'6구 상품 그리드',g:'일반 프로모션'},
+  {id:'impact',n:'대형 숫자 임팩트',g:'일반 프로모션'},
   {id:'side',n:'좌 상품 + 우 할인율',g:'일반 프로모션'},
   {id:'calendar',n:'캘린더형',g:'일반 프로모션'},
   {id:'big',n:'할인율 소구',g:'일반 프로모션'},
@@ -573,6 +601,8 @@ const TPL_TEXT = {
   alarm:{headline:'♥ 라이브 단 1시간 동안만 ♥\n아토팜 1+1 반값 세일 LIVE', date:'7.16(목) 단 하루!', time:'10:30~11:30', benefit:'오직 방송중에만\n여행용 탑투토워시 x2\n추가 증정', bar:'민감성 스킨케어 부문 1위 Best', badge:'UP TO\n52%'},
   gift:{sub:'오늘, 단 1시간', headline:'아토팜 추석+세일 막차', percent:'1+1+사은품', cards:'페이스크림|35ml\n탑투토워시|100ml\nMLE 로션|20ml', bar:'9/21(월) 오전 10:30 ~ 11:30  ● LIVE  단하루 혜택받기 »'},
   grid:{date:'10/27 단 하루!', headline:'아토팜 브랜드데이', bar:'오직 10/27 단 하루! 역대급 할인 혜택 받기 ›'},
+  grid6:{sub:'대한민국 No.1 영유아 더마코스메틱 브랜드', headline:'아토팜 공식몰\n굿바이 2026 연말감사제', cards:'MLE 크림|46%\nMLE 로션|46%\n탑투토 워시|47%\n출산 선물 세트|51%\n프레쉬 2in1 샴푸|50%\n페이셜 폼 워시|48%', bar:'12/21~1/3, 단 2주! 지금 역대급 할인 받기 ›'},
+  impact:{headline:'얼리블랙\n프라이데이', date:'일주일 뒤 사라지는 아토팜 역대급 혜택 | 11.9~11.15', benefit:'UP TO', percent:'54%', bar:'4만원 이상 구매 시 수딩파우더크림 본품 추가 증정'},
   side:{headline:'월간 십일절 SALE', date:'단 3일! 10.9 ~ 10.11', benefit:'아토팜 BEST', percent:'~70%', sub:'한 정 수 량', bar:'10.9~10.11, 단 3일! 역대급 할인 받기 ›'},
   calendar:{headline:'무뷰페', sub:'단 11일! 놓치면 후회하는 뷰티세일', percent:'UP TO 58%', days:'12 13 14 15 16 17 18 19 20 21 22'},
   big:{headline:'라이프위크', date:'일상 속 사치는 1+1 · 8.17 ~ 8.23', benefit:'UP TO', percent:'50%', bar:'7만원 이상 구매 시 MLE 로션 증정 ›'},
@@ -781,7 +811,7 @@ function fillMissing(L,w,h){
   Object.keys(d).forEach(k=>{ if(!L[k]) L[k]=d[k]; });
   return L;
 }
-const NEW_TPL = ['tilt','alarm','gift','grid','side','calendar','big','family'];
+const NEW_TPL = ['tilt','alarm','gift','grid','grid6','impact','side','calendar','big','family'];
 function buildNew(tid,w,h){
   const Sm=Math.min(w,h), r=w/h, tall=r<.8, wide=r>1.3, L={};
   const lines=k=>Math.max(1,(S.texts[k]||'').split('\n').length);
@@ -822,6 +852,27 @@ function buildNew(tid,w,h){
     L.cards=T({x:.5*w,y:.075*h+Sm*.13+(h-Sm*.084-(.075*h+Sm*.13))/2,w:.92*w,h:(h-Sm*.1-(.075*h+Sm*.15)),size:Sm*.024,style:'grid'});
     L.bar=full();
     L.product=slot(.5*w,.55*h,.6*w,.4*h,'cluster'); L.product.on=false;
+  }
+  else if(tid==='grid6'){
+    // 새 소재(굿바이 연말감사제 · 무진장 · 블랙프라이데이 SALE): 작은 띠 + 두 줄 헤드라인 + 상품 6칸(% 원형 배지·이름 띠) + 하단 흰 띠
+    const top=tall?.12*h:wide?.08*h:.1*h, hs=Sm*(wide?.075:.066), hb=lines('headline')*hs*LH;
+    L.sub=T({x:.5*w,y:top,size:Sm*.022,weight:700,pill:true,pillBg:'light'});
+    L.headline=T({x:.5*w,y:top+Sm*.04+hb/2,size:hs});
+    const ct=top+Sm*.06+hb, cb=h-Sm*.1-(tall?.12*h:0);
+    L.cards=T({x:.5*w,y:(ct+cb)/2,w:(wide?.7:.9)*w,h:cb-ct,size:Sm*.022,style:'grid',labelBg:'#1C1A22',badgeOut:true});
+    L.bar=full(); L.bar.pillBg='light';
+    L.product=slot(.5*w,.55*h,.6*w,.4*h,'cluster'); L.product.on=false;
+  }
+  else if(tid==='impact'){
+    // 새 소재(얼리블랙프라이데이 · 반값특가): 아주 큰 두 줄 헤드라인 + 화면 가운데 대형 숫자 + 양옆 상품 + 하단 띠
+    const hs=Sm*(tall?.13:.12), hb=lines('headline')*hs*1.02, top=tall?.14*h:.09*h;
+    L.headline=T({x:.5*w,y:top+hb/2,size:hs,font:'Black Han Sans',weight:400,stroke:'#FFFFFF',strokeW:.04});
+    L.date=T({x:.5*w,y:top+hb+Sm*.045,size:Sm*.024,weight:700,pill:true,pillBg:'light'});
+    const py=tall?.58*h:Math.max(top+hb+Sm*.27,.64*h);
+    L.percent=T({x:.5*w,y:py,size:Sm*.3,font:'Bagel Fat One',weight:400,auto:'accentText',fx:'balloon',rot:-4});
+    L.benefit=T({x:.62*w,y:py-Sm*.19,size:Sm*.055,font:'Black Han Sans',weight:400,auto:'accentText',rot:-12});
+    L.product=slot(.5*w,.5*h,w,h,'corners');
+    L.bar=full();
   }
   else if(tid==='side'){
     L.headline=T({x:.5*w,y:.16*h,size:Sm*.085,font:'Black Han Sans',weight:400,auto:'accentText',stroke:'#FFFFFF',strokeW:.12,drop:.04,dropColor:'shade'});
@@ -1039,6 +1090,20 @@ const DARK='#1E1A1F';
 function pillColor(el){ if(el.bg) return el.bg; return el.pillBg==='dark'?DARK : el.pillBg==='light'?'#FFFFFF' : DM(); }
 function drawNewDecor(c,tid,els,w,h){
   const Sm=Math.min(w,h), r=w/h;
+  if(tid==='grid6'){
+    // 위쪽 가장자리의 색종이 조각
+    const P=[[.06,.06,20],[.16,.17,-30],[.86,.07,35],[.94,.19,-15],[.1,.3,50],[.9,.33,-40],[.28,.05,10],[.74,.04,-25],[.03,.2,70],[.97,.08,15]];
+    c.save(); P.forEach(([x,y,a],i)=>{ c.save(); c.translate(x*w,y*h); c.rotate(a*Math.PI/180); c.fillStyle=i%2?DM():mix(DM(),'#FFD36A',.6); c.globalAlpha=.85; c.fillRect(-Sm*.011,-Sm*.006,Sm*.022,Sm*.012); c.restore(); }); c.restore();
+    return;
+  }
+  if(tid==='impact'){
+    // 아래로 갈수록 커지는 망점(하프톤)
+    const top=.5*h, step=Sm*.022; c.save(); c.fillStyle=DM();
+    for(let y=top;y<h;y+=step){ const t=(y-top)/(h-top), rr=step*.5*Math.min(1,t*1.15); if(rr<.5) continue;
+      for(let x=((y/step)%2?step/2:0);x<w+step;x+=step){ c.beginPath(); c.arc(x,y,rr,0,Math.PI*2); c.fill(); } }
+    c.restore();
+    return;
+  }
   if(tid==='tilt'){
     const cx=.5*w, cy=(r<.8?.44:.47)*h, cw=.82*w, ch=(r<.8?.42:.6)*h;
     c.save(); c.translate(cx,cy); c.rotate(-8*Math.PI/180);
@@ -1233,7 +1298,7 @@ function drawCards(c,el){
     } else {
       c.fillStyle=lbBg; c.beginPath(); c.roundRect(x+sz*.4,y+ch-lbH-sz*.3,cw-sz*.8,lbH,sz*.3); c.fill();
       c.fillStyle=lbInk; c.font=fontStr({weight:700,font:'Noto Sans KR'},sz*.9); c.fillText(it.label,x+cw/2,y+ch-lbH/2-sz*.3,cw-sz*1.2);
-      if(it.emph){ const rr=Math.max(sz*1.45, Math.min(cw,ch)*.15), bxc=x+rr*.95, byc=y+rr*.95;
+      if(it.emph){ const out=el.badgeOut, rr=out?Math.max(sz*1.7, Math.min(cw,ch)*.17):Math.max(sz*1.45, Math.min(cw,ch)*.15), bxc=out?x+rr*.42:x+rr*.95, byc=out?y+rr*.36:y+rr*.95;
         c.fillStyle=bdg; c.beginPath(); c.arc(bxc,byc,rr,0,Math.PI*2); c.fill();
         c.fillStyle=o.badgeInk||ink(bdg); c.font=fontStr({weight:900,font:'Noto Sans KR'},rr*.62); c.fillText(it.emph,bxc,byc+rr*.04,rr*1.8); }
     }
@@ -1360,7 +1425,7 @@ function drawShape(c,sh){
   c.translate(cx+(sh.tx||0),cy+(sh.ty||0)); if(sh.rotate) c.rotate(sh.rotate*Math.PI/180); c.scale(sh.sc||1,sh.sc||1); c.translate(-cx,-cy);
   if(sh.opacity!=null) c.globalAlpha=Math.max(0,Math.min(1,+sh.opacity));
   if(sh.shadow){ const s=typeof sh.shadow==='object'?sh.shadow:{}; c.shadowColor=s.color||'rgba(25,15,35,.25)'; c.shadowBlur=s.blur??SM()*.03; c.shadowOffsetY=s.y??SM()*.012; }
-  if(sh.type==='image'){ const im=shapeImg(sh.src); if(im) c.drawImage(im,sh.x,sh.y,sh.w,sh.h); c.restore(); return; }
+  if(sh.type==='image'){ let im=shapeImg(sh.src); if(im&&sh.recolor) im=recolored(im,sh.src,sh.recolor); if(im) c.drawImage(im,sh.x,sh.y,sh.w,sh.h); c.restore(); return; }
   const fill=paint(c,sh.fill,r), stroke=paint(c,sh.stroke,r);
   if(sh.type==='text'){
     const el={font:sh.font||'Noto Sans KR',weight:sh.weight||700,size:sh.size||40}, f=fontStr(el,el.size); ensureFont(f,sh.text);
@@ -1382,14 +1447,37 @@ function drawShape(c,sh){
   }
   c.restore();
 }
-function drawShapes(c,shapes,layer){ (shapes||[]).forEach(sh=>{ if((sh.layer||'over')===layer && !sh.hidden) drawShape(c,sh); }); }
+function drawShapes(c,shapes,layer){ (shapes||[]).forEach(sh=>{ if((sh.layer||'over')===layer && !sh.hidden && !sh._pick) drawShape(c,sh); }); }
 const SHAPE_LAYER = {bg:'배경 위',under:'상품 뒤',over:'상품 앞',top:'맨 앞'};
 function shapeName(sh){ return sh.label || sh.id || ({rect:'사각형',ellipse:'타원',polygon:'다각형',path:'패스',text:'텍스트',image:'이미지'}[sh.type]||'도형'); }
 /* image layers (from an imported SVG): loaded once, redrawn when ready */
 const SHAPE_IMG=new Map();
 function shapeImg(src){ if(!src) return null; let e=SHAPE_IMG.get(src);
-  if(!e){ const im=new Image(); e={im,ok:false}; SHAPE_IMG.set(src,e); im.onload=()=>{ e.ok=true; scheduleRender(); scheduleThumbs(); }; im.src=src; }
+  if(!e){ const im=new Image(); e={im,ok:false}; SHAPE_IMG.set(src,e); im.onload=()=>{ e.ok=true; scheduleRender(); scheduleThumbs(); try{ if(sel&&sel.type==='shape'&&S.shapes[sel.i]&&S.shapes[sel.i].src===src&&S.shapes[sel.i].type==='image'&&!$('p-recolor')) renderInspector(); }catch(err){} }; im.src=src; }
   return e.ok?e.im:null; }
+/* ---------- 이미지 레이어 색 바꾸기: 가장 많이 쓰인 색(예: 빨강)만 고른 색으로 바꾸고 흰색·검은색·다른 색은 그대로 둬요 ---------- */
+const RECOLOR=new Map(), DOMINANT=new Map();
+function rgb2hsl(r,g,b){ r/=255; g/=255; b/=255; const mx=Math.max(r,g,b), mn=Math.min(r,g,b), l=(mx+mn)/2; let h=0, s=0;
+  if(mx!==mn){ const d=mx-mn; s=l>.5?d/(2-mx-mn):d/(mx+mn); h=mx===r?(g-b)/d+(g<b?6:0):mx===g?(b-r)/d+2:(r-g)/d+4; h*=60; } return [h,s,l]; }
+function hsl2rgb(h,s,l){ h=((h%360)+360)%360/360; if(!s){ const v=Math.round(l*255); return [v,v,v]; }
+  const q=l<.5?l*(1+s):l+s-l*s, p=2*l-q, f=t=>{ t=(t+1)%1; return t<1/6?p+(q-p)*6*t:t<.5?q:t<2/3?p+(q-p)*(2/3-t)*6:p; }; return [f(h+1/3),f(h),f(h-1/3)].map(v=>Math.round(v*255)); }
+function imgData(im){ const k=Math.min(1,1200/Math.max(im.naturalWidth||im.width,im.naturalHeight||im.height)), c=document.createElement('canvas');
+  c.width=Math.max(1,Math.round((im.naturalWidth||im.width)*k)); c.height=Math.max(1,Math.round((im.naturalHeight||im.height)*k)); const g=c.getContext('2d',{willReadFrequently:true}); g.drawImage(im,0,0,c.width,c.height); return {c,g,d:g.getImageData(0,0,c.width,c.height)}; }
+function dominantColor(im,src){ if(DOMINANT.has(src)) return DOMINANT.get(src);
+  let r=null; try{ const {d}=imgData(im), bins=new Float64Array(36), acc=[];
+    for(let i=0;i<d.data.length;i+=16){ if(d.data[i+3]<40) continue; const [h,s2,l]=rgb2hsl(d.data[i],d.data[i+1],d.data[i+2]); if(s2<.25||l<.12||l>.92) continue; const w=s2; bins[Math.floor(h/10)%36]+=w; acc.push([h,s2,l]); }
+    let bi=0; bins.forEach((v,i)=>{ if(v>bins[bi]) bi=i; });
+    if(bins[bi]>0){ const c0=bi*10+5, near=acc.filter(([h])=>Math.abs(((h-c0+540)%360)-180)<=25); const avg=k=>near.reduce((t,x)=>t+x[k],0)/near.length; r={h:c0,s:avg(1),l:avg(2)}; }
+  }catch(e){} DOMINANT.set(src,r); return r; }
+function recolored(im,src,hex){ const key=src+'|'+hex; if(RECOLOR.has(key)) return RECOLOR.get(key);
+  const dom=dominantColor(im,src); if(!dom) return im;
+  let out=im; try{ const {c,g,d}=imgData(im), a=d.data, t=hex.replace('#',''), tr=parseInt(t.slice(0,2),16), tg=parseInt(t.slice(2,4),16), tb=parseInt(t.slice(4,6),16), [th,ts,tl]=rgb2hsl(tr,tg,tb);
+    for(let i=0;i<a.length;i+=4){ if(a[i+3]===0) continue; const [h,s2,l]=rgb2hsl(a[i],a[i+1],a[i+2]); if(s2<.12) continue;
+      const dh=Math.abs(((h-dom.h+540)%360)-180); if(dh>35) continue; const w=dh<25?1:(35-dh)/10;
+      const nh=th+(((h-dom.h+540)%360)-180), ns=Math.max(0,Math.min(1,s2*(ts/(dom.s||1)))), nl=Math.max(0,Math.min(1,l+(tl-dom.l)));
+      const [nr,ng,nb]=hsl2rgb(nh,ns,nl); a[i]=Math.round(a[i]*(1-w)+nr*w); a[i+1]=Math.round(a[i+1]*(1-w)+ng*w); a[i+2]=Math.round(a[i+2]*(1-w)+nb*w); }
+    g.putImageData(d,0,0); out=c; }catch(e){}
+  [...RECOLOR.keys()].filter(k=>k.startsWith(src+'|')).slice(0,-3).forEach(k=>RECOLOR.delete(k)); RECOLOR.set(key,out); return out; }
 /* is the pixel under p (canvas coords) of an image layer visible? — so clicks fall through transparent areas */
 function imageHit(sh,p){ const im=shapeImg(sh.src); if(!im) return true; const b=shapeBox(sh); if(!b.w||!b.h) return false;
   let e=SHAPE_IMG.get(sh.src); if(!e.alpha){ const k=Math.min(1,256/Math.max(im.naturalWidth,im.naturalHeight)), c=document.createElement('canvas'); c.width=Math.max(1,Math.round(im.naturalWidth*k)); c.height=Math.max(1,Math.round(im.naturalHeight*k));
@@ -1610,8 +1698,8 @@ async function loadLib(){
   let rows=[]; try{ rows=await idbDo('readonly',st=>st.getAll()); }catch(e){ libOK=false; }
   localRows=rows||[];
   const base=BUILTIN_LIB.map(b=>({id:b.id,name:b.name,url:b.src,builtin:true}));
-  if(TEAM.on) lib=base.concat(TEAM.items.filter(i=>i.kind!=='logo').map(i=>({id:'t'+i.id,tid:i.id,name:i.name,url:'/api/library/'+i.id,added:i.added,team:true})));
-  else lib=base.concat(localRows.slice().sort((a,b)=>b.added-a.added).map(r=>({id:r.id,name:r.name,url:URL.createObjectURL(r.blob),added:r.added})));
+  if(TEAM.on) lib=base.concat(TEAM.items.filter(i=>i.kind!=='logo').map(i=>({id:'t'+i.id,tid:i.id,name:i.name,url:'/api/library/'+i.id,added:i.added,team:true,brand:i.brand||null,fav:!!i.fav})));
+  else lib=base.concat(localRows.slice().sort((a,b)=>b.added-a.added).map(r=>({id:r.id,name:r.name,url:URL.createObjectURL(r.blob),added:r.added,brand:libLocalBrand()[r.id]||null})));
   renderLib();
 }
 async function teamRefresh(quiet){
@@ -1645,13 +1733,14 @@ async function imgToBlob(img, max=1400){
   if(b.size>4.5*1024*1024 && max>700) return imgToBlob(img, Math.round(max*.7));
   return b;
 }
-async function saveToLib(p, name){
+async function saveToLib(p, name, quiet){
   if(!p||!p.img) return; if(p.libId){ toast('이미 라이브러리에 있어요'); return; }
+  { const k=libKey(name||p.name||'상품컷'), hit=lib.find(l=>libKey(l.name)===k); if(hit&&!quiet){ toast(`‘${hit.name}’이(가) 이미 라이브러리에 있어서 건너뛰었어요`); return; } }
   if(TEAM.on){
     try{ const blob=await imgToBlob(p.img), nm=(name||p.name||'상품컷').replace(/\.[^.]+$/,'');
       const j=await teamSend('POST',`/api/library?kind=product&name=${encodeURIComponent(nm)}`,blob,blob.type);
       TEAM.items.unshift(Object.assign({id:j.item.id},j.item)); p.libId='t'+j.item.id; await loadLib(); updateProdUI(); renderInspector();
-      toast(`‘${nm}’을 공용 라이브러리에 올렸어요`); }catch(e){ teamErr(e); }
+      if(!quiet) toast(`‘${nm}’을 공용 라이브러리에 올렸어요`); return true; }catch(e){ teamErr(e); }
     return;
   }
   if(!libOK){ toast('이 브라우저에서는 라이브러리를 저장할 수 없어요'); return; }
@@ -1660,15 +1749,89 @@ async function saveToLib(p, name){
     const nm=(name||p.name||'상품컷').replace(/\.[^.]+$/,'');
     await idbDo('readwrite',st=>st.put({id,name:nm,blob,added:Date.now()}));
     p.libId=id; lib.unshift({id,name:nm,url:URL.createObjectURL(blob),added:Date.now()});
-    renderLib(); renderInspector(); toast(`‘${nm}’을 라이브러리에 저장했어요`);
+    renderLib(); renderInspector(); if(!quiet) toast(`‘${nm}’을 라이브러리에 저장했어요`); return true;
   }catch(e){ toast('저장 공간이 부족해서 라이브러리에 넣지 못했어요'); }
 }
-function addLibFiles(files){ [...(files||[])].forEach(f=>loadFile(f,img=>saveToLib({img,name:f.name}))); }
+/* 같은 이름(확장자·대소문자·앞뒤 공백 무시)이 이미 라이브러리에 있거나 같은 묶음에 두 번 있으면 건너뛰어요 */
+const libKey=n=>String(n||'').replace(/\.[^.]+$/,'').trim().toLowerCase();
+function addLibFiles(files){
+  const have=new Set(lib.map(l=>libKey(l.name))), go=[], skip=[];
+  [...(files||[])].filter(f=>f&&f.type&&f.type.startsWith('image/')).forEach(f=>{ const k=libKey(f.name); if(have.has(k)) skip.push(f.name.replace(/\.[^.]+$/,'').trim()); else { have.add(k); go.push(f); } });
+  const skipMsg=skip.length?`같은 이름이 이미 있는 ${skip.length}개는 건너뛰었어요${skip.length<=3?' ('+skip.join(', ')+')':''}`:'';
+  if(!go.length){ toast(skipMsg); return; }
+  let n=0, ok=0; const done=()=>{ if(++n<go.length) return; toast([ok?`라이브러리에 ${ok}개를 올렸어요`:'', skipMsg].filter(Boolean).join(' · ')||'올리지 못했어요'); };
+  go.forEach(f=>loadFile(f,async img=>{ if(await saveToLib({img,name:f.name},null,true)) ok++; done(); },done));
+}
 async function removeLib(id){
   const item=lib.find(l=>l.id===id);
   if(item&&item.team){ try{ await teamSend('DELETE','/api/library/'+item.tid); TEAM.items=TEAM.items.filter(i=>i.id!==item.tid); }catch(e){ teamErr(e); return; } }
   else try{ await idbDo('readwrite',st=>st.delete(id)); }catch(e){}
   lib=lib.filter(l=>l.id!==id); prodImgs.forEach(p=>{ if(p.libId===id) delete p.libId; }); renderLib(); renderInspector(); toast('라이브러리에서 지웠어요');
+}
+/* ---------- 브랜드 분류 · 즐겨찾기 ---------- */
+const BRANDS=['아토팜','리얼베리어','더마비','기타'];
+// 파일 이름으로 브랜드 추측: 브랜드 이름이 들어 있으면 그걸로, 없으면 대표 제품 이름으로 (틀리면 창에서 직접 고쳐요)
+const BRAND_NAME=[['리얼베리어',/리얼\s*베리어|real\s*barrier/i],['더마비',/더마\s*:?\s*비|derma\s*:?\s*b(?![a-z])|dermab/i],['아토팜',/아토\s*팜|atopalm/i]];
+const BRAND_LINE=[['리얼베리어',/익스트림|extreme|판테놀|panthenol|컨트롤\s*-?\s*t|control\s*-?\s*t|시카\s*릴리프|cica|히알|hyal|아쿠아\s*수딩|aqua\s*soothing|베리어\s*크림/i],
+  ['더마비',/세라마이드|ceramide|데일리\s*모이스처|daily\s*moisture|마일드\s*모이스처|인텐시브|바디\s*(로션|워시|오일|스크럽)|body\s*(lotion|wash|oil)/i],
+  ['아토팜',/(^|[^a-z])mle([^a-z]|$)|탑\s*투\s*토|top\s*to\s*toe|너리싱|nourishing|수딩\s*젤|페이셜\s*폼|프레쉬\s*2in1|출산\s*선물|베이비|baby|키즈|kids|립\s*밤|선\s*(크림|쿠션|스틱)/i]];
+function guessBrand(name){ const n=String(name||''); for(const [b,r] of BRAND_NAME) if(r.test(n)) return b; for(const [b,r] of BRAND_LINE) if(r.test(n)) return b; return '기타'; }
+const brandOf=l=>l.brand||guessBrand(l.name);
+function libLocalBrand(){ try{ return JSON.parse(localStorage.getItem('banner-studio-libbrand')||'{}')||{}; }catch(e){ return {}; } }
+async function setLibBrand(l,b){
+  if(l.team){ const j=await teamSend('PATCH','/api/library/'+l.tid,JSON.stringify({brand:b}),'application/json'); const ti=TEAM.items.find(i=>i.id===l.tid); if(ti) ti.brand=j.item.brand||null; l.brand=j.item.brand||null; }
+  else { const m=libLocalBrand(); if(b) m[l.id]=b; else delete m[l.id]; try{ localStorage.setItem('banner-studio-libbrand',JSON.stringify(m)); }catch(e){} l.brand=b||null; }
+}
+// 즐겨찾기: 팀 라이브러리는 서버에 저장돼 팀 모두가 같이 봐요 (팀 서버가 없을 때만 이 브라우저에 저장)
+function localFavs(){ try{ return new Set(JSON.parse(localStorage.getItem('banner-studio-libfav')||'[]')); }catch(e){ return new Set(); } }
+function libFavs(){ const lf=localFavs(); return new Set(lib.filter(l=>l.team?l.fav:lf.has(l.id)).map(l=>l.id)); }
+async function toggleLibFav(id){ const l=lib.find(x=>x.id===id); if(!l) return;
+  if(l.team){ const j=await teamSend('PATCH','/api/library/'+l.tid,JSON.stringify({fav:!l.fav}),'application/json'); l.fav=!!j.item.fav; const ti=TEAM.items.find(i=>i.id===l.tid); if(ti) ti.fav=l.fav; return l.fav; }
+  const f=localFavs(); f.has(id)?f.delete(id):f.add(id); try{ localStorage.setItem('banner-studio-libfav',JSON.stringify([...f])); }catch(e){} return f.has(id); }
+
+/* ---------- 라이브러리 큰 창 ---------- */
+var LIBM=null;
+function openLibModal(){
+  const m=openModal(`<div class="head"><h3>상품컷 라이브러리 <span class="hint" id="lmCount"></span></h3><button class="btn small" data-close type="button">닫기</button></div>
+    <div class="row lmrow" style="gap:8px;flex-wrap:wrap;align-items:center"><input type="search" id="lmQ" placeholder="이름으로 찾기" aria-label="이름으로 찾기" style="flex:1;min-width:180px;border:1px solid var(--line);border-radius:8px;padding:8px 10px;background:var(--panel);color:var(--fg)">
+      <select id="lmBrand" aria-label="브랜드" class="lmsel"></select>
+      <button type="button" class="btn small" id="lmFav" aria-pressed="false" title="즐겨찾기한 이미지만 보기">☆ 즐겨찾기만</button>
+      <div class="seg" id="lmSort"><button type="button" data-v="new" aria-pressed="true">최근 올린 순</button><button type="button" data-v="name" aria-pressed="false">이름순</button></div>
+      <button type="button" class="btn small" id="lmUp">＋ 올리기</button>${TEAM.on?'<button type="button" class="btn small" id="lmRefresh">↻ 새로 불러오기</button>':''}</div>
+    <p class="hint" style="margin:0">이미지를 누르면 배너에 상품으로 들어가요. 창을 닫지 않고 여러 개를 연달아 넣을 수 있어요. ☆로 즐겨찾기, 아래 칸에서 브랜드를 고칠 수 있어요. 둘 다 팀 모두에게 같이 보여요. 브랜드는 파일 이름으로 추측해 둔 거예요.</p>
+    <div class="lmgrid" id="lmGrid"></div>`);
+  m.querySelector('.box').classList.add('wide');
+  let sort='new', arm=null, onlyFav=false, brand=(()=>{ try{ return sessionStorage.getItem('banner-studio-libbrandf')||''; }catch(e){ return ''; } })();
+  const draw=()=>{ const q=(m.querySelector('#lmQ').value||'').trim().toLowerCase(), favs=libFavs();
+    const cnt={}; lib.forEach(l=>{ const b=brandOf(l); cnt[b]=(cnt[b]||0)+1; });
+    m.querySelector('#lmBrand').innerHTML=`<option value="">전체 브랜드 (${lib.length})</option>`+BRANDS.map(b=>`<option value="${b}"${brand===b?' selected':''}>${b} (${cnt[b]||0})</option>`).join('');
+    const fb=m.querySelector('#lmFav'); fb.setAttribute('aria-pressed',onlyFav); fb.textContent=`${onlyFav?'★':'☆'} 즐겨찾기만 (${lib.filter(l=>favs.has(l.id)).length})`;
+    let rows=lib.filter(l=>(!q||l.name.toLowerCase().includes(q))&&(!brand||brandOf(l)===brand)&&(!onlyFav||favs.has(l.id)));
+    rows=sort==='name'?[...rows].sort((a,b)=>a.name.localeCompare(b.name,'ko')):[...rows];
+    rows.sort((a,b)=>(favs.has(b.id)?1:0)-(favs.has(a.id)?1:0));
+    m.querySelector('#lmCount').textContent=`${q?rows.length+' / ':''}${lib.length}개${TEAM.on?' · 팀 공용':''}`;
+    const g=m.querySelector('#lmGrid');
+    g.innerHTML=rows.map(l=>{ const fv=favs.has(l.id), bb=brandOf(l); return `<div class="lmit"><button type="button" class="lmpick" data-id="${esc(l.id)}" title="${esc(l.name)} · 눌러서 배너에 넣기"><span class="lmim"><img alt="${esc(l.name)}" loading="lazy"></span><span class="nm">${esc(l.name)}</span></button>
+      <button type="button" class="lmfav${fv?' on':''}" data-fav="${esc(l.id)}" aria-pressed="${fv}" title="${fv?'즐겨찾기 빼기':'즐겨찾기'}" aria-label="${esc(l.name)} 즐겨찾기">${fv?'★':'☆'}</button>
+      ${l.builtin?'':`<button type="button" class="lmx${arm===l.id?' arm':''}" data-del="${esc(l.id)}" title="라이브러리에서 지우기" aria-label="${esc(l.name)} 지우기">${arm===l.id?'지우기?':'✕'}</button>`}
+      ${l.builtin?'':`<select class="lmb${l.brand?' set':''}" data-brand="${esc(l.id)}" aria-label="${esc(l.name)} 브랜드" title="${l.brand?'직접 고른 브랜드':'파일 이름으로 추측한 브랜드 · 바꾸려면 고르세요'}">${BRANDS.map(b=>`<option${b===bb?' selected':''}>${b}</option>`).join('')}</select>`}</div>`; }).join('')
+      || `<p class="hint" style="grid-column:1/-1">${lib.length?'찾는 이름이 없어요.':'아직 저장된 상품컷이 없어요. ‘＋ 올리기’로 추가해 주세요.'}</p>`;
+    g.querySelectorAll('.lmpick').forEach(b=>{ const l=lib.find(x=>x.id===b.dataset.id); if(l) b.querySelector('img').src=l.url; }); };
+  m.draw=draw; LIBM=m; draw();
+  m.querySelector('#lmQ').oninput=draw; setTimeout(()=>m.querySelector('#lmQ').focus(),30);
+  m.querySelector('#lmBrand').onchange=e=>{ brand=e.target.value; try{ sessionStorage.setItem('banner-studio-libbrandf',brand); }catch(err){} draw(); };
+  m.querySelector('#lmFav').onclick=()=>{ onlyFav=!onlyFav; draw(); };
+  m.querySelector('#lmGrid').addEventListener('change',async e=>{ const sl=e.target.closest('[data-brand]'); if(!sl) return; const l=lib.find(x=>x.id===sl.dataset.brand); if(!l) return;
+    sl.disabled=true; try{ await setLibBrand(l,sl.value); toast(`‘${l.name}’ → ${sl.value}`); }catch(err){ teamErr(err); } draw(); });
+  m.querySelector('#lmSort').onclick=e=>{ const b=e.target.closest('button'); if(!b) return; sort=b.dataset.v; m.querySelectorAll('#lmSort button').forEach(x=>x.setAttribute('aria-pressed',x===b)); draw(); };
+  m.querySelector('#lmUp').onclick=()=>$('fileLib').click();
+  const rf=m.querySelector('#lmRefresh'); if(rf) rf.onclick=async()=>{ await teamRefresh(); draw(); };
+  m.querySelector('#lmGrid').onclick=async e=>{
+    const d=e.target.closest('[data-del]'); if(d){ const id=d.dataset.del; if(arm===id){ arm=null; await removeLib(id); draw(); } else { arm=id; draw(); setTimeout(()=>{ if(arm===id){ arm=null; if(m.isConnected) draw(); } },3000); } return; }
+    const f=e.target.closest('[data-fav]'); if(f){ f.disabled=true; try{ await toggleLibFav(f.dataset.fav); }catch(err){ teamErr(err); } draw(); renderLib(); return; }
+    if(e.target.closest('[data-brand]')) return;
+    const b=e.target.closest('.lmpick'); if(b){ b.classList.add('used'); await useLib(b.dataset.id); }
+  };
 }
 function libImage(item){ return new Promise((res,rej)=>{ const im=new Image(); im.onload=()=>res(im); im.onerror=rej; im.src=item.url; }); }
 async function useLib(id){
@@ -1683,9 +1846,9 @@ async function useLib(id){
 function renderLib(){
   const box=$('libList'); if(!box) return;
   const q=($('libSearch').value||'').trim().toLowerCase();
-  const rows=lib.filter(l=>!q||l.name.toLowerCase().includes(q));
+  const favs=libFavs(); const rows=lib.filter(l=>!q||l.name.toLowerCase().includes(q)).sort((a,b)=>(favs.has(b.id)?1:0)-(favs.has(a.id)?1:0));
   $('libCount').textContent=(lib.length?`${lib.length}개`:'')+(TEAM.on?' · 팀 공용':'');
-  $('teamBar').hidden=!TEAM.on; $('teamPwRow').hidden=!(TEAM.on&&TEAM.needsPw);
+  $('libRefresh').hidden=!TEAM.on; $('teamPwRow').hidden=!(TEAM.on&&TEAM.needsPw); if(LIBM&&LIBM.isConnected) LIBM.draw();
   const mig=$('libMigrate'), nLocal=localRows.length+userLogos.length;
   mig.hidden=!(TEAM.on&&nLocal); if(!mig.disabled) mig.textContent=`내 브라우저에만 있는 ${localRows.length?`상품컷 ${localRows.length}개`:''}${localRows.length&&userLogos.length?'·':''}${userLogos.length?`로고 ${userLogos.length}개`:''} 공용으로 옮기기`;
   if(TEAM.on) $('libHint').textContent='팀 공용 라이브러리예요. 여기에 올린 상품컷과 로고는 팀원 모두의 화면에 보여요. 클릭하면 배너에 들어가요.';
@@ -1716,7 +1879,7 @@ function addProducts(files){
 function buildLeft(){
   let g0=''; $('tpls').innerHTML=TPL.map(t=>{ const head = t.g!==g0 ? `<div class="tplgroup">${t.g}</div>` : ''; g0=t.g;
     return head+`<button type="button" class="tpl" data-id="${t.id}" aria-pressed="false"><canvas></canvas><span>${t.n}</span></button>`; }).join('');
-  $('tpls').onclick=e=>{ const b=e.target.closest('.tpl'); if(!b) return; if(freeMode()){ showDecorPicker(b.dataset.id,true); return; } if(b.dataset.id===S.tid) return; checkpoint(); S.tid=b.dataset.id; rebuild(false,true); };
+  $('tpls').onclick=e=>{ const b=e.target.closest('.tpl'); if(!b) return; if(freeMode()||tplMode()==='decor'){ showDecorPicker(b.dataset.id,true); return; } if(b.dataset.id===S.tid) return; checkpoint(); S.tid=b.dataset.id; rebuild(false,true); };
   $('sizes').innerHTML=Object.entries(SIZES).map(([k,v])=>`<button type="button" class="chip" data-v="${k}" aria-pressed="false">${v.n}<small>${v.d}</small></button>`).join('');
   $('sizes').onclick=e=>{ const b=e.target.closest('.chip'); if(!b||b.dataset.v===S.size) return; checkpoint(); setSize(b.dataset.v); rebuild(); };
   $('bgSw').innerHTML=BG_SW.map(c=>`<button type="button" class="sw" data-c="${c}" style="background:${c}" aria-label="배경 ${c}"></button>`).join('');
@@ -1785,9 +1948,17 @@ function buildLeft(){
       if(hit&&hit.type==='prod'&&!productIsSample()){ sel=hit; replaceProduct(hit.i,fs[0]); return; }
     }
     addProducts(fs); });
+  // 배경 칸 위에 마우스가 있거나 배경 칸을 마지막으로 눌렀으면 붙여넣은 이미지는 배경으로 들어가요
+  let bgPaste=false, bgHover=false; db.addEventListener('mouseenter',()=>{ bgHover=true; }); db.addEventListener('mouseleave',()=>{ bgHover=false; });
+  document.addEventListener('pointerdown',e=>{ bgPaste=!!e.target.closest('#dropBg'); },true);
   document.addEventListener('paste',e=>{ const fs=[...(e.clipboardData?.files||[])].filter(f=>f.type.startsWith('image/')); if(!fs.length) return;
+    if(bgHover||bgPaste){ e.preventDefault(); bgPaste=false; S.bgMode='image'; setBgImage(fs[0]); toast('붙여넣은 이미지를 배경으로 넣었어요'); return; }
     if($('aiText') && (document.activeElement===$('aiText') || document.activeElement?.closest?.('#aiPanel'))){ e.preventDefault(); addRefs(fs); } else addProducts(fs); });
   $('libUp').onclick=()=>$('fileLib').click();
+  $('libOpen').onclick=openLibModal;
+  $('refPin').onclick=openRefModal;
+  { const tm=$('tplMode'), sync=()=>tm.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===tplMode())); sync();
+    tm.onclick=e=>{ const b=e.target.closest('button'); if(!b) return; try{ localStorage.setItem('banner-studio-tplmode',b.dataset.v); }catch(err){} sync(); toast(b.dataset.v==='decor'?'이제 템플릿을 누르면 꾸밈 요소만 골라 넣어요':'이제 템플릿을 누르면 템플릿 전체로 바뀌어요'); }; }
   $('libRefresh').onclick=()=>teamRefresh();
   $('libMigrate').onclick=migrateLocal;
   try{ $('teamPw').value=localStorage.getItem('banner-studio-teampw')||''; }catch(e){}
@@ -2019,7 +2190,8 @@ function renderInspector(){
       ${sh.type==='text'?'':rangeF('p-sc','크기 (%)',(sh.sc||1)*100,10,400,1)}
       ${rangeF('p-op','불투명도 (%)',(sh.opacity??1)*100,0,100,1)}
       ${rangeF('p-rot','회전',sh.rotate||0,-180,180,1)}
-      ${sh.type==='image'?'':`<div class="field"><span class="lbl">색 ${solid?'':'· 그라데이션'}</span><div class="row"><input type="color" id="p-sfill" value="${toHex(solid||'#ffffff')}">${solid?'':'<span class="hint">색을 고르면 단색으로 바뀌어요</span>'}</div></div>`}
+      ${sh.type==='image'?(()=>{ const im=shapeImg(sh.src), dom=im?dominantColor(im,sh.src):null; if(!dom) return ''; const dh='#'+hsl2rgb(dom.h,dom.s,dom.l).map(v=>v.toString(16).padStart(2,'0')).join('');
+        return `<div class="field"><span class="lbl">색 바꾸기</span><div class="row"><input type="color" id="p-recolor" value="${sh.recolor||dh}" aria-label="바꿀 색">${sh.recolor?'<button type="button" class="btn small" id="p-recolor0">원래 색으로</button>':''}</div><p class="hint" style="margin:4px 0 0">이미지에서 가장 많이 쓰인 색만 고른 색으로 바뀌어요. 흰색·검은색과 다른 색은 그대로예요.</p></div>`; })():`<div class="field"><span class="lbl">색 ${solid?'':'· 그라데이션'}</span><div class="row"><input type="color" id="p-sfill" value="${toHex(solid||'#ffffff')}"><button type="button" class="btn small" id="p-eye" title="작업 화면(캔버스)이나 화면 어디서든 색을 찍어 와요">💧 스포이드</button>${solid?'':'<span class="hint">색을 고르면 단색으로 바뀌어요</span>'}</div></div>`}
       <label class="vis" style="font-size:12.5px"><input type="checkbox" id="p-lock" ${sh.lock?'checked':''}> 잠금 <span class="hint">(캔버스를 눌러도 선택되지 않아요)</span></label>
       <div class="field"><span class="lbl">겹침 순서</span><div class="seg" id="p-slayer">${Object.entries(SHAPE_LAYER).map(([v,n])=>`<button type="button" data-v="${v}" aria-pressed="${(sh.layer||'over')===v}">${n}</button>`).join('')}</div></div>
       <div class="row"><button type="button" class="btn small" id="p-dup">복제</button><button type="button" class="btn small" id="p-del">삭제</button></div>
@@ -2034,6 +2206,9 @@ function renderInspector(){
       bindRange('p-sw',v=>{ const c=cx(); sh.w=v; sh.x=c-v/2; }); bindRange('p-sh',v=>{ const c=cy(); sh.h=v; sh.y=c-v/2; }); bindRange('p-srad',v=>{ sh.radius=v; });
       $('p-sauto').onclick=()=>{ checkpoint(); sh.fill=surroundColor(sh); changed(true); renderInspector(); }; } bindRange('p-rot',v=>{sh.rotate=v;});
     $('p-lock').onchange=e=>{ sh.lock=e.target.checked; changed(true); };
+    if($('p-recolor')){ let rc=false; $('p-recolor').oninput=e=>{ if(!rc){ checkpoint(); rc=true; } sh.recolor=e.target.value; scheduleRender(); }; $('p-recolor').onchange=()=>{ changed(true); renderInspector(); }; }
+    if($('p-recolor0')) $('p-recolor0').onclick=()=>{ checkpoint(); delete sh.recolor; changed(true); renderInspector(); };
+    if($('p-eye')) $('p-eye').onclick=()=>pickColor(sh,col=>{ checkpoint(); if(sh.type==='text'){ sh.color=col; sh.fill=null; } else sh.fill=col; changed(true); renderInspector(); });
     if($('p-sfill')) $('p-sfill').oninput=e=>{ if(sh.type==='text'){ sh.color=e.target.value; sh.fill=null; } else sh.fill=e.target.value; changed(true); };
     $('p-slayer').onclick=e=>{ const b=e.target.closest('button'); if(b){ checkpoint(); sh.layer=b.dataset.v; changed(true); renderInspector(); } };
     $('p-dup').onclick=()=>{ checkpoint(); const c=JSON.parse(JSON.stringify(sh)); c.tx=(c.tx||0)+Sm*.03; c.ty=(c.ty||0)+Sm*.03; c.id=(c.id||'shape')+'-copy'; S.shapes.push(c); sel={type:'shape',i:S.shapes.length-1}; changed(true); renderInspector(); };
@@ -2269,6 +2444,7 @@ function addShape(kind){
   toast(kind==='cover'?'가림 상자를 놓았어요 · 바꿀 부분 위로 끌어서 크기를 맞추세요':kind==='pill'?'라벨을 놓았어요 · 문구를 고쳐 쓰세요':'문구를 놓았어요 · 오른쪽에서 문구를 고쳐 쓰세요');
 }
 /* ---------- 템플릿 꾸밈만 가져오기: 템플릿의 장식만 투명 캔버스에 그려 덩어리별로 잘라 이미지 레이어로 넣어요 ---------- */
+const tplMode = () => { try{ return localStorage.getItem('banner-studio-tplmode')==='decor'?'decor':'all'; }catch(e){ return 'all'; } };
 const freeMode = () => !!S.els && (S.flat || !ORDER.some(k=>S.els[k]&&S.els[k].on));
 function decorPieces(tid){
   // 장식을 그리는 명령을 기록한 뒤, 한 덩어리(save~restore 블록 · 경로 하나)씩 따로 다시 그려서 요소별로 나눠요
@@ -2374,6 +2550,16 @@ function showDecorPicker(tid, offerSwitch){
     closeModal(); sel={type:'shape',i:S.shapes.length-1}; changed(true); renderInspector(); toast(`꾸밈 ${chosen.length}개를 넣었어요 · 끌어서 위치를 맞추세요`);
   };
 }
+/* 스포이드: 고르는 동안 그 도형을 잠깐 숨겨서 밑에 있는 색을 찍을 수 있게 해요.
+   EyeDropper(크롬·엣지)가 있으면 화면 어디서든, 없으면 캔버스를 한 번 눌러서 찍어요 */
+let PICK=null;
+async function pickColor(sh, done){
+  sh._pick=true; render();
+  const end=()=>{ delete sh._pick; PICK=null; document.body.classList.remove('picking'); render(); };
+  if(window.EyeDropper){ try{ const r=await new window.EyeDropper().open(); end(); done(r.sRGBHex); }catch(e){ end(); } return; }
+  document.body.classList.add('picking'); toast('캔버스에서 찍을 곳을 눌러주세요 · Esc로 취소');
+  PICK={done:col=>{ end(); done(col); }, cancel:end};
+}
 /* the average colour just around a shape, drawn without that shape — for covering old text on a finished image */
 function surroundColor(sh){
   const k=Math.min(1,600/Math.max(W(),H())), c=document.createElement('canvas'); c.width=Math.round(W()*k); c.height=Math.round(H()*k);
@@ -2434,7 +2620,7 @@ function hitTest(p){
   return null;
 }
 let drag=null;
-canvas.addEventListener('pointerdown',e=>{
+canvas.addEventListener('pointerdown',e=>{ if(PICK){ e.preventDefault(); const r=canvas.getBoundingClientRect(), x=Math.round((e.clientX-r.left)*canvas.width/r.width), y=Math.round((e.clientY-r.top)*canvas.height/r.height); const d=canvas.getContext('2d').getImageData(x,y,1,1).data; PICK.done('#'+[d[0],d[1],d[2]].map(n=>n.toString(16).padStart(2,'0')).join('')); return; }
   canvas.focus({preventScroll:true});
   const p=toCanvas(e), ds=dispScale(), b=curBox();
   if(b){ const pad=6/ds, hx=b.x+b.w+pad, hy=b.y+b.h+pad;
@@ -2500,7 +2686,7 @@ document.addEventListener('keydown',e=>{
   const st=e.shiftKey?10:1, [x0,y0]=getXY(); let hit=true;
   if(e.key==='ArrowLeft') setXY(x0-st,y0); else if(e.key==='ArrowRight') setXY(x0+st,y0); else if(e.key==='ArrowUp') setXY(x0,y0-st); else if(e.key==='ArrowDown') setXY(x0,y0+st);
   else if(e.key==='Delete'||e.key==='Backspace'){ delSel(); e.preventDefault(); return; }
-  else if(e.key==='Escape'){ sel=null; renderInspector(); scheduleRender(); return; }
+  else if(e.key==='Escape'){ if(PICK){ PICK.cancel(); return; } sel=null; renderInspector(); scheduleRender(); return; }
   else hit=false;
   if(hit){ e.preventDefault(); if(sel.type==='el'&&sel.key==='logo') S.logoPos='custom'; scheduleRender(); clearTimeout(kT); kT=setTimeout(()=>{renderInspector();syncLeft();save();},250); }
 });
@@ -3114,9 +3300,41 @@ async function importPlan(text){
   if(vars.length===1) return applyPlanVariant(plan,vars[0]);
   const m=openModal(`<div class="head"><h3>기획 템플릿 고르기</h3><button class="btn small" data-close type="button">닫기</button></div>
     <p class="hint" style="margin:0">${esc(plan.title||'')}${plan.summary?' · '+esc(plan.summary):''}</p>
-    <div style="display:flex;flex-direction:column;gap:8px">${vars.map((v,i)=>`<button type="button" class="btn" data-pv="${i}" style="justify-content:flex-start;text-align:left;white-space:normal;display:block;padding:10px 12px"><b>${esc(v.name||('안 '+(i+1)))}</b>${v.why?`<br><span class="hint">${esc(v.why)}</span>`:''}</button>`).join('')}</div>
+    <div style="display:flex;flex-direction:column;gap:8px">${vars.map((v,i)=>{ const rs=planRefSrc(plan,v); return `<button type="button" class="btn" data-pv="${i}" style="justify-content:flex-start;align-items:center;text-align:left;white-space:normal;display:flex;gap:12px;padding:10px 12px">${rs?`<img class="pvref" alt="레퍼런스" src="${esc(rs)}" onerror="this.style.visibility='hidden'">`:''}<span><b>${esc(v.name||('안 '+(i+1)))}</b>${v.why?`<br><span class="hint">${esc(v.why)}</span>`:''}${v.ref&&v.ref.metrics?`<br><span class="hint">📊 ${esc(v.ref.metrics)}</span>`:''}</span></button>`; }).join('')}</div>
     <p class="hint" style="margin:0">하나를 고르면 편집기에 열려요. 다른 안은 이 파일을 다시 열어 고를 수 있어요.</p>`);
   m.addEventListener('click',e=>{ const b=e.target.closest('[data-pv]'); if(!b) return; closeModal(); applyPlanVariant(plan,vars[+b.dataset.pv]); });
+}
+/* 레퍼런스 이미지: 근거가 된 Meta 광고 썸네일 → 없으면 근거 스튜디오 소재 */
+function planRefSrc(plan,v){ const r=v.ref||plan.ref||{}; if(r.ad&&/^\d{1,30}$/.test(String(r.ad))) return '/api/meta/img/'+r.ad; const b=v.base||plan.base; return b?'/api/live/'+encodeURIComponent(b)+'?thumb=1':''; }
+let PLANREF=null;
+function showRefPin(){ const b=$('refPin'); if(!b) return; if(!PLANREF){ b.hidden=true; return; } b.hidden=false; b.querySelector('img').src=PLANREF.src; b.querySelector('span').textContent='레퍼런스'+(PLANREF.name?' · '+PLANREF.name:''); }
+function openRefModal(){ if(!PLANREF) return;
+  const m=openModal(`<div class="head"><h3>레퍼런스 소재</h3><button class="btn small" data-close type="button">닫기</button></div>
+    <div style="display:flex;gap:14px;flex-wrap:wrap;align-items:flex-start"><img alt="레퍼런스" src="${esc(PLANREF.src)}" style="width:min(420px,100%);border-radius:10px;background:var(--check)">
+    <div style="flex:1;min-width:200px;display:grid;gap:6px">${PLANREF.name?`<b>${esc(PLANREF.name)}</b>`:''}${PLANREF.metrics?`<span>📊 ${esc(PLANREF.metrics)}</span>`:''}${PLANREF.why?`<span class="hint">${esc(PLANREF.why)}</span>`:''}</div></div>
+    <div class="row" style="justify-content:flex-end"><button class="btn small" type="button" id="refHide">레퍼런스 숨기기</button></div>`);
+  m.querySelector('#refHide').onclick=()=>{ PLANREF=null; showRefPin(); closeModal(); }; }
+/* 상품 자리 이름으로 라이브러리 상품컷을 찾아요 (낱말이 절반 이상 겹치면) */
+function guessLibItem(text, used){
+  const norm=x=>String(x||'').toLowerCase().replace(/[\s()\[\]_\-.,·:|/]+/g,'');
+  const core=String(text||'').replace(/^\[[^\]]*\]\s*/,'').replace(/누끼컷|누끼|필요|이미지|사진/g,' ');
+  const toks=core.split(/\s+/).map(t=>t.replace(/\d+(\.\d+)?\s*(ml|g|kg|매|개|입|ea)$/i,'')).map(norm).filter(t=>t.length>=2);
+  if(!toks.length) return null;
+  const total=toks.reduce((a,t)=>a+t.length,0); let best=null, bs=0;
+  lib.forEach(l=>{ if(used&&used.has(l.id)) return; const n=norm(l.name); const sc=toks.filter(t=>n.includes(t)).reduce((a,t)=>a+t.length,0); if(sc>bs){ bs=sc; best=l; } });
+  return best&&bs>=Math.max(3,total*.5)?best:null;
+}
+/* 브리프(소재명·요약)에서 브랜드·채널 로고를 추측해요 */
+const LOGO_KEYS=[['아토팜',/아토\s*팜|atopalm/i],['리얼베리어',/리얼\s*베리어|real\s*barrier/i],['더마비',/더마\s*:?\s*비|derma\s*:?\s*b/i],['텔스',/텔스|tels/i],
+  ['11번가',/11\s*번가|11\s*st|십일번가/i],['SSG',/ssg|쓱/i],['네이버',/네이버|naver|n\s*\+|nplus/i],['무신사',/무신사|musinsa/i],['카카오',/카카오|kakao|톡딜/i],['GS샵',/gs\s*샵|gs\s*shop/i],['쿠팡',/쿠팡|coupang/i],['올리브영',/올리브\s*영|olive\s*young/i]];
+function guessLogos(plan,v){
+  const names=(Array.isArray(v.logos)?v.logos:Array.isArray(plan.logos)?plan.logos:null);
+  const text=names?names.join(' '):[plan.title,plan.summary,v.title,v.name].filter(Boolean).join(' ');
+  const keys=LOGO_KEYS.filter(([k,r])=>r.test(text)); const parts=[], extra=[];
+  keys.forEach(([k,r])=>{ const lg=allLogos().find(l=>r.test((l.n||'')+' '+(l.id||'')));
+    if(lg){ if(!parts.includes(lg.id)) parts.push(lg.id); }
+    else { const li=lib.find(l=>r.test(l.name)&&/logo|로고|bi\b|ci\b/i.test(l.name)); if(li) extra.push({src:li.url,name:li.name}); } });
+  return {parts,extra,keys:keys.map(k=>k[0])};
 }
 async function applyPlanVariant(plan,v){
   toast('기획 템플릿을 여는 중…');
@@ -3129,21 +3347,31 @@ async function applyPlanVariant(plan,v){
   if(!S.edited) S.edited={}; Object.keys(v.texts||{}).forEach(k=>{ if(k in S.texts) S.edited[k]=true; });
   const ph=(Array.isArray(v.placeholders)?v.placeholders:Array.isArray(plan.placeholders)?plan.placeholders:[]).filter(p=>p&&p.label);
   const prodPh=ph.filter(p=>(p.where||'product')==='product');
+  const filled=[];
   if(prodPh.length){
-    const imgs=await Promise.all(prodPh.map(p=>makePlaceholder(p.label)));
+    const used=new Set();
+    const imgs=await Promise.all(prodPh.map(async p=>{ const li=guessLibItem(p.product||p.label,used); if(li){ used.add(li.id); try{ const im=await libImage(li); filled.push({label:p.label,name:li.name}); return {img:im,name:li.name,libId:li.id}; }catch(e){} }
+      return {img:await makePlaceholder(p.label),name:p.label,sample:true,placeholder:true}; }));
     const same=prodImgs.length===imgs.length;
-    prodImgs=imgs.map((img,i)=>({img,name:prodPh[i].label,sample:true,placeholder:true}));
+    prodImgs=imgs;
     S.els.product.on=true; S.els.product._userOn=true; if(!same||!Array.isArray(S.items)) arrangeItems();
   }
   const w=W(), h=H(), m=SM(), n=x=>typeof x==='number'&&isFinite(x);
   ph.filter(p=>p.where==='box').forEach((p,i)=>{ const x=n(p.x)?p.x:w*.3, y=n(p.y)?p.y:h*.4, bw=n(p.w)?p.w:w*.4, bh=n(p.h)?p.h:h*.2, id='ph-'+Date.now().toString(36)+i;
     S.shapes.push({type:'rect',id,label:'[자리] '+String(p.label).slice(0,30),x,y,w:bw,h:bh,radius:m*.02,fill:'rgba(255,255,255,0.72)',stroke:'#E5322D',strokeWidth:Math.max(3,m*.005),layer:'top'});
     S.shapes.push({type:'text',id:id+'-t',label:'[자리] 설명',text:String(p.label).slice(0,60),x:x+bw/2,y:y+bh/2,size:Math.round(Math.min(m*.035,bh*.3,bw*.92/Math.max(4,String(p.label).slice(0,60).length))),font:'Noto Sans KR',weight:700,color:'#E5322D',align:'center',layer:'top'}); });
+  const lg=guessLogos(plan,v);
+  if(lg.parts.length){ S.logoIds=lg.parts; S.logoId=lg.parts[0]; S.logoMulti=lg.parts.length>1; S.els.logo.on=true; S.els.logo._userOn=true; fitLogo(S.els); placeLogo(S.els,S.tid); }
+  for(const x of lg.extra) await addImageLayer(x.src,x.name);
+  { const rs=planRefSrc(plan,v), r=v.ref||plan.ref||{}; PLANREF=rs?{src:rs,name:r.name||v.name||'',metrics:r.metrics||'',why:v.why||''}:null; showRefPin(); }
   S.workId=null; S.teamWorkId=null; S.workName=null; S.cid=newCid();
   const title=String(v.title||plan.title||'').trim(); if(title){ setCname(title); const f=$('cName'); if(f) f.value=S.cname; }
   sel=null; syncLeft(); updateProdUI(); renderInspector(); render(); drawThumbs(); save(); updateCopy();
-  const notes=[plan.summary, v.why].filter(Boolean), list=ph.map(p=>p.label);
+  const notes=[plan.summary, v.why].filter(Boolean), list=ph.filter(p=>!filled.some(f=>f.label===p.label)).map(p=>p.label);
   openModal(`<div class="head"><h3>${esc(v.name||'기획 템플릿')}을 열었어요</h3><button class="btn small" data-close type="button">닫기</button></div>
+    ${PLANREF?`<div style="display:flex;gap:12px;align-items:center"><img class="pvref" alt="레퍼런스" src="${esc(PLANREF.src)}" onerror="this.style.display='none'"><span class="hint">레퍼런스 소재예요${PLANREF.metrics?' · '+esc(PLANREF.metrics):''}. 소재명 옆 ‘레퍼런스’를 누르면 작업하는 동안 다시 볼 수 있어요.</span></div>`:''}
+    ${filled.length?`<div><b>라이브러리에서 넣은 상품</b> <span class="hint">파일 이름으로 찾았어요 · 맞는지 확인해 주세요</span><ul class="hint" style="margin:4px 0 0;padding-left:18px;line-height:1.7">${filled.map(f=>`<li>${esc(f.label.replace(/^\[[^\]]*\]\s*/,''))} → <b>${esc(f.name)}</b></li>`).join('')}</ul></div>`:''}
+    ${lg.keys.length?`<p class="hint" style="margin:0">로고: ${esc(lg.keys.join(' · '))} ${lg.parts.length||lg.extra.length?'(자동으로 넣었어요)':'— 라이브러리에 맞는 로고가 없어 비워 뒀어요'}</p>`:''}
     ${base&&!found?'<p class="hint" style="margin:0;color:#c0392b">근거 소재를 소재 갤러리에서 찾지 못해서, 템플릿 기본 모양 위에 문구만 넣었어요.</p>':''}
     ${notes.map(t=>`<p style="margin:0">${esc(t)}</p>`).join('')}
     ${list.length?`<div><b>채워 넣을 이미지</b><ul class="hint" style="margin:4px 0 0;padding-left:18px;line-height:1.7">${list.map(l=>`<li>${esc(l)}</li>`).join('')}</ul></div>
