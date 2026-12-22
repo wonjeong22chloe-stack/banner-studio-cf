@@ -416,7 +416,7 @@ input[type=range]{width:100%;accent-color:var(--accent)}
           <div id="bgLib" style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px;max-height:210px;overflow:auto"></div>
         </div>
         <div class="field"><label for="bgZoom">확대 <code id="bgZoomV"></code></label><input type="range" id="bgZoom" min="1" max="4" step="0.05"></div>
-        <div class="row" style="margin:-2px 0 10px;gap:6px"><button class="btn small" id="bgPan" type="button" aria-pressed="false" title="켜면 캔버스를 끌어서 배경 이미지만 움직여요">✥ 배경 위치 맞추기</button><button class="btn small" id="bgReset" type="button">가운데로</button><span class="hint" style="flex:1">빈 곳을 끌어도 배경이 움직여요</span></div>
+        <div class="row" style="margin:-2px 0 10px;gap:6px"><button class="btn small" id="bgPan" type="button" aria-pressed="false" title="켜면 캔버스를 끌어서 배경 이미지만 움직여요">✥ 배경 위치 맞추기</button><button class="btn small" id="bgReset" type="button">가운데로</button><span class="hint" style="flex:1">켜 둔 동안 캔버스를 끌면 배경만 움직여요</span></div>
         <div class="field"><label for="bgDim">어둡게 <code id="bgDimV"></code></label><input type="range" id="bgDim" min="0" max="0.7" step="0.05"></div>
         <div class="field"><label for="bgLight">밝게 <code id="bgLightV"></code></label><input type="range" id="bgLight" min="0" max="0.7" step="0.05"></div>
         <div class="row" style="margin-bottom:12px"><button class="btn small" id="bgClear" type="button" style="margin-left:auto">이미지 지우기</button></div>
@@ -1722,9 +1722,34 @@ function curBox(){
   return S.els[sel.key]&&S.els[sel.key].on ? boxOf(sel.key) : null;
 }
 let guides=[];
+/* ---------- 여러 개 한꺼번에 고르기(드래그로 영역 잡기) ---------- */
+var MSEL=null;
+function itemBox(it){ try{
+  if(it.type==='shape'){ const sh=S.shapes[it.i]; return sh&&!sh.hidden?shapeBox(sh):null; }
+  if(it.type==='prod') return S.els.product.on&&S.items[it.i]&&!S.items[it.i].hidden?itemRect(it.i):null;
+  if(it.type==='el') return S.els[it.key]&&S.els[it.key].on?boxOf(it.key):null;
+}catch(e){} return null; }
+function marqueeItems(r){
+  const inside=b=>{ if(!b||!(b.w>0&&b.h>0)) return false; const ix=Math.max(0,Math.min(b.x+b.w,r.x+r.w)-Math.max(b.x,r.x)), iy=Math.max(0,Math.min(b.y+b.h,r.y+r.h)-Math.max(b.y,r.y)); return ix*iy>=b.w*b.h*.85; };
+  const out=[], area=W()*H();
+  (S.shapes||[]).forEach((sh,i)=>{ if(sh.hidden||sh.lock) return; let b; try{ b=shapeBox(sh); }catch(e){ return; } if(b.w*b.h>area*.6) return; if(inside(b)) out.push({type:'shape',i}); });
+  if(S.els.product.on) (S.items||[]).forEach((it,i)=>{ if(it&&!it.hidden&&prodImgs[i]&&inside(itemRect(i))) out.push({type:'prod',i}); });
+  ['headline','sub','date','time','percent','benefit','bar','cta','badge','logo'].forEach(k=>{ if(S.els[k]&&S.els[k].on&&inside(boxOf(k))) out.push({type:'el',key:k}); });
+  return out;
+}
+function msMove(dx,dy){ MSEL.forEach(it=>{ if(it.type==='shape'){ const sh=S.shapes[it.i]; if(sh){ sh.tx=(sh.tx||0)+dx; sh.ty=(sh.ty||0)+dy; } }
+  else if(it.type==='prod'){ const P=S.els.product, t=S.items[it.i]; if(t){ t.cx+=dx/P.w; t.cy+=dy/P.h; } }
+  else { const el=S.els[it.key]; if(el){ el.x+=dx; el.y+=dy; if(it.key==='logo') S.logoPos='custom'; } } }); }
+function msDelete(){ if(!MSEL||!MSEL.length) return; checkpoint(); const n=MSEL.length;
+  MSEL.filter(it=>it.type==='shape').map(it=>it.i).sort((a,b)=>b-a).forEach(i=>S.shapes.splice(i,1));
+  MSEL.forEach(it=>{ if(it.type==='el'&&S.els[it.key]){ S.els[it.key].on=false; S.els[it.key]._userOn=false; } if(it.type==='prod'&&S.items[it.i]) S.items[it.i].hidden=true; });
+  MSEL=null; sel=null; changed(true); renderInspector(); toast(`${n}개를 지웠어요 · 되돌리기(Ctrl+Z)로 살릴 수 있어요`); }
+function msHide(){ if(!MSEL) return; checkpoint(); MSEL.forEach(it=>{ if(it.type==='shape'&&S.shapes[it.i]) S.shapes[it.i].hidden=true; else if(it.type==='el'&&S.els[it.key]){ S.els[it.key].on=false; S.els[it.key]._userOn=false; } else if(it.type==='prod'&&S.items[it.i]) S.items[it.i].hidden=true; }); const n=MSEL.length; MSEL=null; changed(true); renderInspector(); toast(`${n}개를 숨겼어요`); }
 function drawOverlay(c,k){
   const px=1/(dispScale()||1);
   c.save();
+  if(drag&&drag.mode==='marq'){ const x=Math.min(drag.sx,drag.x), y=Math.min(drag.sy,drag.y), w=Math.abs(drag.x-drag.sx), h=Math.abs(drag.y-drag.sy); c.fillStyle='rgba(26,140,255,.10)'; c.fillRect(x,y,w,h); c.strokeStyle='#1A8CFF'; c.lineWidth=px; c.setLineDash([4*px,3*px]); c.strokeRect(x,y,w,h); c.setLineDash([]); }
+  if(MSEL&&MSEL.length){ c.strokeStyle='#1A8CFF'; c.lineWidth=1.5*px; MSEL.forEach(it=>{ const b=itemBox(it); if(b) c.strokeRect(b.x-2*px,b.y-2*px,b.w+4*px,b.h+4*px); }); }
   guides.forEach(g=>{ c.strokeStyle='#FF2D87'; c.lineWidth=px; c.beginPath(); if(g.v!=null){c.moveTo(g.v,0);c.lineTo(g.v,H());} else {c.moveTo(0,g.h);c.lineTo(W(),g.h);} c.stroke(); });
   const b=curBox();
   if(b){
@@ -2538,6 +2563,10 @@ const esc = s => String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&g
 function renderInspector(){
   updateProdUI();
   const box=$('insp');
+  if(MSEL&&MSEL.length){ box.innerHTML=`<section class="sec"><h2>${MSEL.length}개 선택</h2>
+      <p class="hint" style="margin:0 0 10px">끌어서 한꺼번에 옮기거나, 화살표로 1px씩(Shift는 10px) 움직여요. Delete 키로 한꺼번에 지워요.</p>
+      <div class="row" style="gap:6px;flex-wrap:wrap"><button type="button" class="btn small" id="ms-del" style="color:#c0392b">모두 지우기</button><button type="button" class="btn small" id="ms-hide">모두 숨기기</button><button type="button" class="btn small" id="ms-clear">선택 해제</button></div></section>`;
+    $('ms-del').onclick=msDelete; $('ms-hide').onclick=msHide; $('ms-clear').onclick=()=>{ MSEL=null; renderInspector(); scheduleRender(); }; return; }
   if(!sel){
     box.innerHTML=`<section class="sec"><h2>레이어</h2><div class="layers">${ORDER.slice().reverse().map(k=>`
       <div class="layer" data-k="${k}"><span class="nm">${LABEL[k]}${k==='product'&&prodImgs.length>1?` · ${prodImgs.length}개`:''}</span><span class="ty">${k==='product'?'IMG':k==='logo'&&curLogoImg()?'IMG':'T'}</span>
@@ -3017,10 +3046,15 @@ canvas.addEventListener('pointerdown',e=>{ if(PICK){ e.preventDefault(); const r
   const p=toCanvas(e), ds=dispScale(), b=curBox();
   if(b){ const pad=6/ds, hx=b.x+b.w+pad, hy=b.y+b.h+pad;
     if(Math.abs(p.x-hx)<12/ds && Math.abs(p.y-hy)<12/ds){ startDrag(e,p,'resize'); return; } }
-  const hit=BGPAN?null:hitTest(p);
-  sel=hit; renderInspector(); scheduleRender();
+  if(BGPAN&&bgCanMove()){ MSEL=null; sel=null; checkpoint(); const r=bgRect(W(),H()); drag={mode:'bgpan',sx:p.x,sy:p.y,bx:+S.bgX||0,by:+S.bgY||0,ox:r.ox,oy:r.oy,moved:false}; canvas.setPointerCapture(e.pointerId); return; }
+  // 여러 개 고른 상태에서 그중 하나를 잡으면 같이 움직여요
+  if(MSEL&&MSEL.length&&!e.shiftKey){ const inB=b=>b&&p.x>=b.x-3&&p.x<=b.x+b.w+3&&p.y>=b.y-3&&p.y<=b.y+b.h+3; if(MSEL.some(it=>inB(itemBox(it)))){ checkpoint(); drag={mode:'mmove',lx:p.x,ly:p.y,moved:false}; canvas.setPointerCapture(e.pointerId); return; } }
+  const hit=hitTest(p);
+  // 빈 곳에서 끌거나 Shift를 누른 채 끌면 영역 선택
+  if(!hit||e.shiftKey){ MSEL=null; sel=null; renderInspector(); drag={mode:'marq',sx:p.x,sy:p.y,x:p.x,y:p.y,moved:false}; canvas.setPointerCapture(e.pointerId); scheduleRender(); return; }
+  MSEL=null; sel=hit; renderInspector(); scheduleRender();
   if(hit) startDrag(e,p,'move');
-  else if(bgCanMove()){ checkpoint(); const r=bgRect(W(),H()); drag={mode:'bgpan',sx:p.x,sy:p.y,bx:+S.bgX||0,by:+S.bgY||0,ox:r.ox,oy:r.oy,moved:false}; canvas.setPointerCapture(e.pointerId); }
+  else if(false){ checkpoint(); const r=bgRect(W(),H()); drag={mode:'bgpan',sx:p.x,sy:p.y,bx:+S.bgX||0,by:+S.bgY||0,ox:r.ox,oy:r.oy,moved:false}; canvas.setPointerCapture(e.pointerId); }
 });
 function cardTarget(i){ if(!Array.isArray(S.cardOpts)) S.cardOpts=[]; for(let j=0;j<=i;j++) if(!S.cardOpts[j]) S.cardOpts[j]={}; return S.cardOpts[i]; }
 function target(){ return sel.type==='obj'? S.objects[sel.i] : sel.type==='shape'? S.shapes[sel.i] : sel.type==='prod'? S.items[sel.i] : sel.type==='card'? cardTarget(sel.i) : S.els[sel.key]; }
@@ -3039,6 +3073,8 @@ function startDrag(e,p,mode){
 }
 canvas.addEventListener('pointermove',e=>{
   const p=toCanvas(e);
+  if(drag&&drag.mode==='marq'){ drag.x=p.x; drag.y=p.y; drag.moved=true; scheduleRender(); return; }
+  if(drag&&drag.mode==='mmove'){ msMove(p.x-drag.lx,p.y-drag.ly); drag.lx=p.x; drag.ly=p.y; drag.moved=true; scheduleRender(); return; }
   if(drag&&drag.mode==='bgpan'){ drag.moved=true; if(drag.ox>1) S.bgX=Math.max(-1,Math.min(1,drag.bx-2*(p.x-drag.sx)/drag.ox)); if(drag.oy>1) S.bgY=Math.max(-1,Math.min(1,drag.by-2*(p.y-drag.sy)/drag.oy)); scheduleRender(); return; }
   if(!drag){ const ds=dispScale(), b=curBox();
     if(b){ const pad=6/ds; if(Math.abs(p.x-(b.x+b.w+pad))<12/ds && Math.abs(p.y-(b.y+b.h+pad))<12/ds){ canvas.style.cursor='nwse-resize'; canvas.title=sel&&sel.type==='shape'&&S.shapes[sel.i]&&S.shapes[sel.i].type==='image'?'Shift를 누른 채 끌면 비율 없이 늘어나요':''; return; } }
@@ -3073,9 +3109,16 @@ canvas.addEventListener('pointermove',e=>{
   }
   scheduleRender();
 });
-function endDrag(){ if(!drag) return; drag=null; guides=[]; scheduleRender(); syncLeft(); renderInspector(); scheduleThumbs(); save(); }
+function endDrag(){ if(!drag) return;
+  if(drag.mode==='marq'){ const d=drag; drag=null; if(Math.abs(d.x-d.sx)>4||Math.abs(d.y-d.sy)>4){ const r={x:Math.min(d.sx,d.x),y:Math.min(d.sy,d.y),w:Math.abs(d.x-d.sx),h:Math.abs(d.y-d.sy)}; const its=marqueeItems(r); if(its.length===1){ sel=its[0]; MSEL=null; } else if(its.length>1){ MSEL=its; sel=null; } } renderInspector(); scheduleRender(); return; }
+  drag=null; guides=[]; scheduleRender(); syncLeft(); renderInspector(); scheduleThumbs(); save(); }
 canvas.addEventListener('pointerup',endDrag); canvas.addEventListener('pointercancel',endDrag);
 document.addEventListener('keydown',e=>{
+  if(MSEL&&MSEL.length){ const tag=document.activeElement?.tagName; if(['INPUT','TEXTAREA','SELECT'].includes(tag)) return; const st=e.shiftKey?10:1;
+    const mv={ArrowLeft:[-st,0],ArrowRight:[st,0],ArrowUp:[0,-st],ArrowDown:[0,st]}[e.key];
+    if(mv){ e.preventDefault(); checkpoint(); msMove(mv[0],mv[1]); scheduleRender(); clearTimeout(kT); kT=setTimeout(()=>save(),250); return; }
+    if(e.key==='Delete'||e.key==='Backspace'){ e.preventDefault(); msDelete(); return; }
+    if(e.key==='Escape'){ MSEL=null; renderInspector(); scheduleRender(); return; } return; }
   if(!sel) return; const tag=document.activeElement?.tagName; if(['INPUT','TEXTAREA','SELECT'].includes(tag)) return;
   const st=e.shiftKey?10:1, [x0,y0]=getXY(); let hit=true;
   if(e.key==='ArrowLeft') setXY(x0-st,y0); else if(e.key==='ArrowRight') setXY(x0+st,y0); else if(e.key==='ArrowUp') setXY(x0,y0-st); else if(e.key==='ArrowDown') setXY(x0,y0+st);
