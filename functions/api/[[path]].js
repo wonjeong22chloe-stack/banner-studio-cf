@@ -124,7 +124,7 @@ async function library(req, env, id, password) {
     const nid = newId(), now = Date.now();
     const item = {
       name: clip(url.searchParams.get("name") || "이미지", 60),
-      kind: url.searchParams.get("kind") === "logo" ? "logo" : "product",
+      kind: ["logo", "bg"].includes(url.searchParams.get("kind")) ? url.searchParams.get("kind") : "product",
       mono: url.searchParams.get("mono") === "1",
       light: url.searchParams.get("light") === "1",
       added: now, type,
