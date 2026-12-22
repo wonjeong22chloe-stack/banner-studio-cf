@@ -140,6 +140,11 @@ header.top p{margin:2px 0 0;color:var(--muted);font-size:12px}
 .copybox{margin-top:12px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:grid;gap:8px}
 .copybox h2{font-size:13px;font-weight:600;margin:0}
 .copybox h2 small{font-weight:400;color:var(--muted);font-size:11.5px;margin-left:6px}
+.copyrow{display:flex;gap:10px;align-items:stretch}.copyrow textarea{flex:1;min-width:0}
+.copyref{flex:0 0 190px;display:flex;flex-direction:column;gap:4px;align-items:stretch;text-align:left;border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:8px;cursor:zoom-in;font-size:11.5px;color:var(--fg)}
+.copyref[hidden]{display:none}.copyref:hover{border-color:var(--accent)}
+.copyref b{font-size:12px}.copyref img{width:100%;aspect-ratio:1;object-fit:contain;border-radius:6px;background:var(--check)}
+.copyref .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.copyref .mt{color:var(--muted)}
 .copybox textarea{font-family:var(--ui);font-size:12.5px;line-height:1.6;background:var(--bg);resize:vertical;min-height:120px}
 .spanbox{background:var(--bg);border-radius:8px;padding:8px}
 .sprow{display:flex;align-items:center;gap:6px;margin-top:6px;flex-wrap:wrap}
@@ -473,7 +478,8 @@ input[type=range]{width:100%;accent-color:var(--accent)}
           <button type="button" class="btn small primary" id="copyAll">전체 복사</button>
         </div>
       </div>
-      <textarea id="copyText" readonly rows="8" aria-label="배너에 쓰인 텍스트"></textarea>
+      <div class="copyrow"><textarea id="copyText" readonly rows="8" aria-label="배너에 쓰인 텍스트"></textarea>
+        <button type="button" class="copyref" id="copyRef" hidden title="눌러서 크게 보기"><b>레퍼런스</b><img alt="레퍼런스 소재"><span class="nm"></span><span class="mt"></span></button></div>
     </section>
   </main>
 
@@ -3308,7 +3314,8 @@ async function importPlan(text){
 /* 레퍼런스 이미지: 근거가 된 Meta 광고 썸네일 → 없으면 근거 스튜디오 소재 */
 function planRefSrc(plan,v){ const r=v.ref||plan.ref||{}; if(r.ad&&/^\d{1,30}$/.test(String(r.ad))) return '/api/meta/img/'+r.ad; const b=v.base||plan.base; return b?'/api/live/'+encodeURIComponent(b)+'?thumb=1':''; }
 let PLANREF=null;
-function showRefPin(){ const b=$('refPin'); if(!b) return; if(!PLANREF){ b.hidden=true; return; } b.hidden=false; b.querySelector('img').src=PLANREF.src; b.querySelector('span').textContent='레퍼런스'+(PLANREF.name?' · '+PLANREF.name:''); }
+function showRefPin(){ const c=$('copyRef'); if(c){ c.hidden=!PLANREF; if(PLANREF){ c.querySelector('img').src=PLANREF.src; c.querySelector('.nm').textContent=PLANREF.name||''; c.querySelector('.mt').textContent=PLANREF.metrics||''; c.onclick=openRefModal; } }
+  const b=$('refPin'); if(!b) return; if(!PLANREF){ b.hidden=true; return; } b.hidden=false; b.querySelector('img').src=PLANREF.src; b.querySelector('span').textContent='레퍼런스'+(PLANREF.name?' · '+PLANREF.name:''); }
 function openRefModal(){ if(!PLANREF) return;
   const m=openModal(`<div class="head"><h3>레퍼런스 소재</h3><button class="btn small" data-close type="button">닫기</button></div>
     <div style="display:flex;gap:14px;flex-wrap:wrap;align-items:flex-start"><img alt="레퍼런스" src="${esc(PLANREF.src)}" style="width:min(420px,100%);border-radius:10px;background:var(--check)">
