@@ -157,6 +157,12 @@ header.top p{margin:2px 0 0;color:var(--muted);font-size:12px}
 .fp-btn:hover{border-color:var(--muted)}
 .fp-btn .nm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .fp-pop{position:fixed;z-index:40;background:var(--panel);color:var(--fg);border:1px solid var(--line);border-radius:10px;box-shadow:0 12px 32px rgba(20,15,40,.22);max-height:min(420px,70vh);overflow-y:auto;width:280px;padding:6px;scrollbar-width:thin}
+.busy{position:fixed;inset:0;z-index:200;background:rgba(15,18,28,.45);display:flex;align-items:center;justify-content:center;padding:20px}
+.busy .bx{background:var(--panel);color:var(--fg);border-radius:16px;box-shadow:0 20px 60px rgba(0,0,0,.35);width:min(420px,100%);padding:22px 24px;display:flex;flex-direction:column;gap:12px;text-align:center}
+.busy .bt{font-size:16px;font-weight:700}.busy .bn{font:700 28px var(--mono,inherit);letter-spacing:.02em}
+.busy .bar{height:10px;border-radius:999px;background:var(--line);overflow:hidden}.busy .bar>i{display:block;height:100%;width:0;background:var(--accent);border-radius:999px;transition:width .2s}
+.busy .bf{font-size:12px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.busy .bw{font-size:12px;color:#c0392b;font-weight:600}
+.busy.done .bar,.busy.done .bw,.busy.done .bn{display:none}.busy .bok{align-self:center}
 .fp-pop [hidden]{display:none!important}
 .fp-pop .fp-q{position:sticky;top:0;z-index:1;width:100%;box-sizing:border-box;border:1px solid var(--line);border-radius:8px;padding:6px 9px;margin:0 0 4px;font:inherit;font-size:12.5px;background:var(--panel);color:var(--fg)}
 .fp-pop .grp{font-size:10.5px;color:var(--muted);font-weight:600;letter-spacing:.04em;padding:8px 8px 4px}
@@ -278,6 +284,11 @@ input[type=range]{width:100%;accent-color:var(--accent)}
 .stagebar code{font-family:var(--mono);font-size:11px}
 .insp .sec h2 .tag{font-family:var(--mono);letter-spacing:0;color:var(--accent);font-weight:500}
 .layers{display:grid;gap:2px}
+.layer .lth{width:36px;height:36px;flex:none;border-radius:6px;background:var(--check);border:1px solid var(--line)}
+.layer.off .lth{opacity:.35}
+.upch{position:fixed;z-index:120;background:var(--panel);color:var(--fg);border:1px solid var(--line);border-radius:10px;box-shadow:0 12px 32px rgba(20,15,40,.22);padding:6px;display:flex;flex-direction:column;gap:4px;min-width:220px}
+.upch button{display:flex;flex-direction:column;align-items:flex-start;gap:1px;text-align:left;border:0;background:transparent;border-radius:7px;padding:7px 10px;cursor:pointer;font:inherit;font-size:13px;font-weight:600;color:var(--fg)}
+.upch button:hover{background:var(--bg)}.upch small{font-weight:400;font-size:11px;color:var(--muted)}.upch p{margin:2px 8px 4px;font-size:11px;color:var(--muted)}
 .layer{display:flex;align-items:center;gap:8px;padding:6px 8px;border-radius:7px;cursor:pointer;border:1px solid transparent}
 .layer:hover{background:var(--bg)}
 .layer.sel{border-color:var(--accent);background:var(--accent-soft)}
@@ -387,7 +398,7 @@ input[type=range]{width:100%;accent-color:var(--accent)}
         </div>
         <div class="field" id="teamPwRow" hidden style="margin-bottom:8px"><label for="teamPw">팀 비밀번호 <span class="hint">올리기·지우기에 필요해요</span></label><input type="password" id="teamPw" autocomplete="off"></div>
         <div class="libgrid" id="libList"></div>
-        <div class="row" id="teamBar" style="margin-top:8px;flex-wrap:wrap"><button type="button" class="btn small" id="libRefresh" hidden>↻ 새로 불러오기</button><button type="button" class="btn small" id="libUp" title="같은 이름의 이미지는 건너뛰어요 · 압축(ZIP)도 돼요">＋ 라이브러리에 올리기</button><button type="button" class="btn small" id="libUpDir" title="폴더를 고르면 안에 있는 이미지를 모두 올려요(안쪽 폴더까지)">📁 폴더 통째로</button><button type="button" class="btn small" id="libMigrate" hidden></button></div>
+        <div class="row" id="teamBar" style="margin-top:8px;flex-wrap:wrap"><button type="button" class="btn small" id="libRefresh" hidden>↻ 새로 불러오기</button><button type="button" class="btn small" id="libUp" title="파일·ZIP·폴더 모두 돼요 · 같은 이름은 건너뛰어요">＋ 라이브러리에 올리기 ▾</button><button type="button" class="btn small" id="libMigrate" hidden></button></div>
         <p class="hint" id="libHint" style="font-size:11.5px;margin:8px 0 0">자주 쓰는 상품컷을 모아두는 곳이에요. 클릭하면 배너에 들어가요. 위 상품 썸네일의 ☆를 눌러도 저장돼요.</p>
         <input type="file" id="fileLib" accept="image/*,.zip,application/zip" multiple hidden><input type="file" id="fileLibDir" webkitdirectory multiple hidden>
       </details>
@@ -410,7 +421,7 @@ input[type=range]{width:100%;accent-color:var(--accent)}
         <input type="file" id="fileBg" accept="image/*,.psd,.psb,.pdf,.ai,.tif,.tiff,.heic,.heif,.svg" hidden>
         <div id="bgLibBox" hidden style="margin:-2px 0 12px">
           <div class="row" style="justify-content:space-between;margin-bottom:6px"><b style="font-size:12.5px">배경 라이브러리 <span class="hint" id="bgLibN"></span></b>
-            <span class="row" style="gap:4px"><button class="btn small" id="bgLibUp" type="button" title="지금 쓰는 배경 이미지를 팀 라이브러리에 저장해요">＋ 지금 배경 저장</button><button class="btn small" id="bgLibFile" type="button" title="배경 이미지 파일을 여러 장 한 번에 라이브러리에 올려요">파일</button><button class="btn small" id="bgLibDir" type="button" title="폴더 안 이미지를 모두 올려요">📁 폴더</button></span></div>
+            <span class="row" style="gap:4px"><button class="btn small" id="bgLibUp" type="button" title="지금 쓰는 배경 이미지를 팀 라이브러리에 저장해요">＋ 지금 배경 저장</button><button class="btn small" id="bgLibFile" type="button" title="파일·ZIP·폴더 모두 돼요">＋ 올리기 ▾</button></span></div>
           <input type="file" id="bgLibIn" accept="image/*,.psd,.psb,.pdf,.ai,.tif,.tiff,.heic,.heif,.svg,.zip,application/zip" multiple hidden><input type="file" id="bgLibDirIn" webkitdirectory multiple hidden>
           <input type="search" id="bgLibQ" placeholder="이름으로 찾기" style="width:100%;margin-bottom:6px;border:1px solid var(--line);border-radius:8px;padding:5px 8px;font:inherit;font-size:12px" hidden>
           <div id="bgLib" style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px;max-height:210px;overflow:auto"></div>
@@ -862,19 +873,19 @@ function openFontModal(){
         <button type="button" class="btn small" id="fontDelSel" style="color:#c0392b" disabled>선택 지우기</button></span></div>
       <div id="fontList" style="display:grid;gap:6px;margin-top:6px;max-height:42vh;overflow:auto"></div></div>
     <div class="row" style="justify-content:space-between"><span class="hint" id="fontSt">글꼴 사용권(웹·디지털 광고 사용)이 있는 파일만 올려 주세요.</span>
-      <span class="row" style="gap:6px"><button type="button" class="btn" id="fontDir" title="글꼴 파일이 든 폴더를 통째로 골라요(안쪽 폴더까지)">폴더 고르기</button><button type="button" class="btn primary" id="fontUp" title="OTF·TTF·WOFF 파일이나 ZIP 압축 파일을 골라요(여러 개 가능)">파일·압축(ZIP) 고르기</button></span>
+      <span class="row" style="gap:6px"><button type="button" class="btn primary" id="fontUp" title="글꼴 파일·ZIP·폴더 모두 돼요">글꼴 올리기 ▾</button></span>
       <input type="file" id="fontFile" accept=".otf,.ttf,.woff,.woff2,.zip,font/otf,font/ttf,font/woff,font/woff2,application/zip" multiple hidden><input type="file" id="fontDirIn" webkitdirectory multiple hidden></div>
     <p class="hint" style="margin:0;text-align:right">이 창에 파일·폴더·ZIP을 끌어다 놓아도 돼요. 글꼴이 아닌 파일은 알아서 건너뛰어요.</p>`);
   m.querySelector('.box').style.width='min(760px,100%)';
-  m.querySelector('#fontUp').onclick=()=>m.querySelector('#fontFile').click();
-  m.querySelector('#fontDir').onclick=()=>m.querySelector('#fontDirIn').click();
+  m.querySelector('#fontUp').onclick=e=>upChooser(e.currentTarget,m.querySelector('#fontFile'),m.querySelector('#fontDirIn'),'글꼴 파일·ZIP');
   const box=m.querySelector('.box'); box.addEventListener('dragover',e=>{ e.preventDefault(); box.style.outline='3px dashed var(--accent)'; }); box.addEventListener('dragleave',()=>{ box.style.outline=''; });
   box.addEventListener('drop',async e=>{ e.preventDefault(); box.style.outline=''; upFonts(await filesFromDrop(e.dataTransfer)); });
   m.querySelector('#fontDirIn').onchange=e=>{ const f=[...e.target.files]; e.target.value=''; upFonts(f); };
   m.querySelector('#fontFile').onchange=e=>{ const f=[...e.target.files]; e.target.value=''; upFonts(f); };
   const upFonts=async raw=>{ const st=m.querySelector('#fontSt'); st.textContent='글꼴 파일을 찾는 중…'; const files=await collectFontFiles(raw);
     if(!files.length){ st.textContent='글꼴 파일(OTF·TTF·WOFF)을 찾지 못했어요.'; return; } let ok=0, skip=0, bad=[];
-    for(const [i,f] of files.entries()){ st.textContent=`올리는 중… ${i+1} / ${files.length} · ${f.name}`;
+    busyStart('팀 폰트 올리는 중',files.length);
+    for(const [i,f] of files.entries()){ st.textContent=`올리는 중… ${i+1} / ${files.length} · ${f.name}`; busyStep(i,f.name);
       try{ const buf=await f.arrayBuffer(); const ext=(f.name.match(/\.(otf|ttf|woff2?|ttc)$/i)||[,'otf'])[1].toLowerCase(); let info=null; try{ info=readFontInfo(buf); }catch(err){}
         if(!info||!info.family){ const base=f.name.replace(/\.[^.]+$/,''); const w=/thin/i.test(base)?100:/extra\s*light|ultralight/i.test(base)?200:/light/i.test(base)?300:/medium/i.test(base)?500:/semi\s*bold/i.test(base)?600:/extra\s*bold/i.test(base)?800:/black|heavy/i.test(base)?900:/bold/i.test(base)?700:400;
           info={family:base.replace(/[-_ ]?(thin|extra\s*light|ultralight|light|regular|medium|semi\s*bold|extra\s*bold|bold|black|heavy|otf|ttf)$/ig,'').trim()||base,alias:[base],weight:w,italic:/italic/i.test(base)}; }
@@ -883,7 +894,7 @@ function openFontModal(){
         const q=new URLSearchParams({family:info.family,alias:info.alias.join('|').slice(0,290),weight:info.weight,style:info.italic?'italic':'normal',name:f.name,fmt:ext==='ttc'?'ttf':ext});
         await teamSend('POST','/api/fonts?'+q,buf,'application/octet-stream'); ok++; TEAMFONTS.push({family:info.family,weight:info.weight,style:info.italic?'italic':'normal',names:[]});
       }catch(err){ bad.push(f.name+(err&&err.code==='too_large'?'(24MB 넘음)':err&&err.code==='bad_password'?'(팀 비밀번호 필요)':'')); } }
-    await loadTeamFonts(); toast(`글꼴 ${ok}개를 올렸어요${skip?` · 이미 있는 ${skip}개는 건너뛰었어요`:''}${bad.length?` · 못 올린 파일: ${bad.slice(0,3).join(', ')}`:''}`); openFontModal(); };
+    busyStep(files.length); await loadTeamFonts(); openFontModal(); busyEnd(`글꼴 ${ok}개를 올렸어요${skip?` · 이미 있는 ${skip}개는 건너뛰었어요`:''}${bad.length?` · 못 올린 파일: ${bad.slice(0,3).join(', ')}`:''}`, bad.length>0); };
   const fams=[...groups.entries()].sort((a,b)=>a[0].localeCompare(b[0],'ko')), chosen=new Set();
   const listEl=m.querySelector('#fontList'), qEl=m.querySelector('#fontQ'), allEl=m.querySelector('#fontAll'), delEl=m.querySelector('#fontDelSel');
   const shown=()=>{ const t=qEl.value.trim().toLowerCase().replace(/\s+/g,''); return fams.filter(([f])=>!t||f.toLowerCase().replace(/\s+/g,'').includes(t)); };
@@ -899,10 +910,10 @@ function openFontModal(){
   listEl.onchange=e=>{ const c=e.target.closest('[data-fsel]'); if(!c) return; if(c.checked) chosen.add(c.dataset.fsel); else chosen.delete(c.dataset.fsel); sync(); };
   delEl.onclick=async()=>{ const ids=TEAMFONTS.filter(t=>chosen.has(t.family)).map(t=>t.id); if(!ids.length) return;
     if(!confirm(`선택한 글꼴 ${chosen.size}종(파일 ${ids.length}개)을 팀 폰트에서 모두 지울까요?`)) return;
-    const st=m.querySelector('#fontSt'); delEl.disabled=true; let n=0, bad=0, stop=false, at=0;
-    const worker=async()=>{ while(!stop&&at<ids.length){ const id=ids[at++]; try{ await teamSend('DELETE','/api/fonts/'+encodeURIComponent(id)); n++; }catch(err){ bad++; if(err&&err.code==='bad_password'){ stop=true; teamErr(err); } } st.textContent=`지우는 중… ${n+bad} / ${ids.length}`; } };
+    const st=m.querySelector('#fontSt'); delEl.disabled=true; let n=0, bad=0, stop=false, at=0; busyStart('팀 폰트 지우는 중',ids.length);
+    const worker=async()=>{ while(!stop&&at<ids.length){ const id=ids[at++]; try{ await teamSend('DELETE','/api/fonts/'+encodeURIComponent(id)); n++; }catch(err){ bad++; if(err&&err.code==='bad_password'){ stop=true; teamErr(err); } } st.textContent=`지우는 중… ${n+bad} / ${ids.length}`; busyStep(n+bad); } };
     await Promise.all([worker(),worker(),worker(),worker()]);
-    await loadTeamFonts(); openFontModal(); toast(`글꼴 파일 ${n}개를 지웠어요${bad?` · ${bad}개는 실패했어요 (내일 다시 시도해 주세요)`:''}`); };
+    await loadTeamFonts(); openFontModal(); busyEnd(`글꼴 파일 ${n}개를 지웠어요${bad?` · ${bad}개는 실패했어요 (내일 다시 시도해 주세요)`:''}`, bad>0); };
   draw();
 }
 
@@ -2062,11 +2073,11 @@ async function addLibFiles(files){
   files.forEach(f=>{ const k=libKey(f.name); if(have.has(k)) skip.push(f.name.replace(/\.[^.]+$/,'').trim()); else { have.add(k); go.push(f); } });
   const skipMsg=skip.length?`같은 이름이 이미 있는 ${skip.length}개는 건너뛰었어요${skip.length<=3?' ('+skip.join(', ')+')':''}`:'';
   if(!go.length){ toast(skipMsg); return; }
-  let ok=0, fail=0;
-  for(let k=0;k<go.length;k++){ const f=go[k]; if(go.length>3) toast(`라이브러리에 올리는 중… ${k+1} / ${go.length}`);
+  let ok=0, fail=0; busyStart('상품컷 라이브러리에 올리는 중',go.length);
+  for(let k=0;k<go.length;k++){ const f=go[k]; busyStep(k,f.name);
     const img=await new Promise(res=>loadFile(f,res,()=>res(null))); if(!img){ fail++; continue; }
-    if(await saveToLib({img,name:f.name},null,true)) ok++; else { fail++; if(TEAM.on&&TEAM.needsPw&&!teamPw()) break; } }
-  toast([ok?`라이브러리에 ${ok}개를 올렸어요`:'', skipMsg, fail?`${fail}개는 올리지 못했어요`:''].filter(Boolean).join(' · ')||'올리지 못했어요');
+    if(await saveToLib({img,name:f.name},null,true)) ok++; else { fail++; if(TEAM.on&&TEAM.needsPw&&!teamPw()) break; } busyStep(k+1); }
+  busyEnd([ok?`라이브러리에 ${ok}개를 올렸어요`:'', skipMsg, fail?`${fail}개는 올리지 못했어요`:''].filter(Boolean).join(' · ')||'올리지 못했어요', fail>0);
 }
 async function removeLib(id){
   const item=lib.find(l=>l.id===id);
@@ -2103,7 +2114,7 @@ function openLibModal(){
       <select id="lmBrand" aria-label="브랜드" class="lmsel"></select>
       <button type="button" class="btn small" id="lmFav" aria-pressed="false" title="즐겨찾기한 이미지만 보기">☆ 즐겨찾기만</button>
       <div class="seg" id="lmSort"><button type="button" data-v="new" aria-pressed="true">최근 올린 순</button><button type="button" data-v="name" aria-pressed="false">이름순</button></div>
-      <button type="button" class="btn small" id="lmUp">＋ 올리기</button><button type="button" class="btn small" id="lmUpDir" title="폴더 안 이미지를 모두 올려요">📁 폴더 통째로</button>${TEAM.on?'<button type="button" class="btn small" id="lmRefresh">↻ 새로 불러오기</button>':''}</div>
+      <button type="button" class="btn small" id="lmUp" title="파일·ZIP·폴더 모두 돼요">＋ 올리기 ▾</button>${TEAM.on?'<button type="button" class="btn small" id="lmRefresh">↻ 새로 불러오기</button>':''}</div>
     <p class="hint" style="margin:0">이미지를 누르면 배너에 상품으로 들어가요. 창을 닫지 않고 여러 개를 연달아 넣을 수 있어요. ☆로 즐겨찾기, 아래 칸에서 브랜드를 고칠 수 있어요. 둘 다 팀 모두에게 같이 보여요. 브랜드는 파일 이름으로 추측해 둔 거예요.</p>
     <div class="lmgrid" id="lmGrid"></div>`);
   m.querySelector('.box').classList.add('wide');
@@ -2130,7 +2141,7 @@ function openLibModal(){
   m.querySelector('#lmGrid').addEventListener('change',async e=>{ const sl=e.target.closest('[data-brand]'); if(!sl) return; const l=lib.find(x=>x.id===sl.dataset.brand); if(!l) return;
     sl.disabled=true; try{ await setLibBrand(l,sl.value); toast(`‘${l.name}’ → ${sl.value}`); }catch(err){ teamErr(err); } draw(); });
   m.querySelector('#lmSort').onclick=e=>{ const b=e.target.closest('button'); if(!b) return; sort=b.dataset.v; m.querySelectorAll('#lmSort button').forEach(x=>x.setAttribute('aria-pressed',x===b)); draw(); };
-  m.querySelector('#lmUp').onclick=()=>$('fileLib').click(); m.querySelector('#lmUpDir').onclick=()=>$('fileLibDir').click();
+  m.querySelector('#lmUp').onclick=e=>upChooser(e.currentTarget,$('fileLib'),$('fileLibDir'),'이미지 파일·ZIP');
   const rf=m.querySelector('#lmRefresh'); if(rf) rf.onclick=async()=>{ await teamRefresh(); draw(); };
   m.querySelector('#lmGrid').onclick=async e=>{
     const d=e.target.closest('[data-del]'); if(d){ const id=d.dataset.del; if(arm===id){ arm=null; await removeLib(id); draw(); } else { arm=id; draw(); setTimeout(()=>{ if(arm===id){ arm=null; if(m.isConnected) draw(); } },3000); } return; }
@@ -2231,7 +2242,7 @@ function buildLeft(){
   $('textOn').addEventListener('change',e=>{ if(e.target.type==='checkbox') tf(e); }); $('textOff').addEventListener('change',e=>{ if(e.target.type==='checkbox') tf(e); });
   // background mode + image
   $('bgMode').onclick=e=>{ const b=e.target.closest('button'); if(!b) return; S.bgMode=b.dataset.v; if(S.bgMode==='image'&&!bgImg&&!(TEAM.on&&TEAM.bgs.length)) $('fileBg').click(); changed(true); renderBgLib(); };
-  $('bgLibUp').onclick=()=>saveBgToLib(); $('bgLibFile').onclick=()=>$('bgLibIn').click(); $('bgLibIn').onchange=async e=>{ const f=[...e.target.files]; e.target.value=''; uploadBgFiles(await expandImageFiles(f,true)); }; $('bgLibDir').onclick=()=>$('bgLibDirIn').click(); $('bgLibDirIn').onchange=async e=>{ const f=[...e.target.files]; e.target.value=''; uploadBgFiles(await expandImageFiles(f,true)); }; $('bgLibQ').oninput=renderBgLib;
+  $('bgLibUp').onclick=()=>saveBgToLib(); $('bgLibFile').onclick=e=>upChooser(e.currentTarget,$('bgLibIn'),$('bgLibDirIn'),'파일 (이미지·PSD·PDF·ZIP)'); $('bgLibIn').onchange=async e=>{ const f=[...e.target.files]; e.target.value=''; uploadBgFiles(await expandImageFiles(f,true)); }; $('bgLibDirIn').onchange=async e=>{ const f=[...e.target.files]; e.target.value=''; uploadBgFiles(await expandImageFiles(f,true)); }; $('bgLibQ').oninput=renderBgLib;
   $('fileBg').onchange=e=>{ setBgImage(e.target.files[0]); e.target.value=''; };
   const db=$('dropBg');
   ['dragover','dragenter'].forEach(ev=>db.addEventListener(ev,e=>{e.preventDefault();e.stopPropagation();db.classList.add('over');}));
@@ -2283,7 +2294,7 @@ function buildLeft(){
     const fs=[...(e.clipboardData?.files||[])].filter(f=>f.type.startsWith('image/')); if(!fs.length) return;
     if(bgHover||bgPaste){ e.preventDefault(); bgPaste=false; S.bgMode='image'; setBgImage(fs[0]); toast('붙여넣은 이미지를 배경으로 넣었어요'); return; }
     if($('aiText') && (document.activeElement===$('aiText') || document.activeElement?.closest?.('#aiPanel'))){ e.preventDefault(); addRefs(fs); } else addProducts(fs); });
-  $('libUp').onclick=()=>$('fileLib').click(); $('libUpDir').onclick=()=>$('fileLibDir').click();
+  $('libUp').onclick=e=>upChooser(e.currentTarget,$('fileLib'),$('fileLibDir'),'이미지 파일·ZIP');
   $('fileLibDir').onchange=e=>{ const f=[...e.target.files]; e.target.value=''; addLibFiles(f); };
 
   $('figmaBtn').onclick=openFigmaModal; $('libOpen').onclick=openLibModal; $('fontOpen').onclick=openFontModal; syncFontMiss();
@@ -2418,9 +2429,10 @@ async function saveBgToLib(){
 }
 async function uploadBgFiles(files){
   files=files.filter(isBgFile); if(!files.length){ toast('배경으로 쓸 수 있는 파일이 없어요'); return; } let ok=0, skip=0, bad=0;
-  for(const f of files){ const name=f.name.replace(/\.[a-z0-9]+$/i,'').slice(0,60); if(TEAM.bgs.some(b=>b.name===name)){ skip++; continue; }
-    try{ if(BG_EXT.test(f.name)) toast(`‘${f.name}’ 그림으로 바꾸는 중…`); const im=await anyToImage(f); const blob=await bgBlob(im); await teamSend('POST',`/api/library?kind=bg&name=${encodeURIComponent(name)}`,blob,'image/jpeg'); ok++; TEAM.bgs.push({id:'_',name}); }catch(err){ if(err&&err.code==='bad_password'){ teamErr(err); break; } bad++; } }
-  await teamLoad(); renderBgLib(); toast(`배경 ${ok}장을 라이브러리에 올렸어요${skip?` · 같은 이름 ${skip}장은 넘어갔어요`:''}${bad?` · ${bad}장은 열지 못했어요`:''}`);
+  busyStart('배경 라이브러리에 올리는 중',files.length); let k=0;
+  for(const f of files){ busyStep(k++,(BG_EXT.test(f.name)?'그림으로 바꾸는 중 · ':'')+f.name); const name=f.name.replace(/\.[a-z0-9]+$/i,'').slice(0,60); if(TEAM.bgs.some(b=>b.name===name)){ skip++; continue; }
+    try{ const im=await anyToImage(f); const blob=await bgBlob(im); await teamSend('POST',`/api/library?kind=bg&name=${encodeURIComponent(name)}`,blob,'image/jpeg'); ok++; TEAM.bgs.push({id:'_',name}); }catch(err){ if(err&&err.code==='bad_password'){ teamErr(err); break; } bad++; } }
+  busyStep(files.length); await teamLoad(); renderBgLib(); busyEnd(`배경 ${ok}장을 라이브러리에 올렸어요${skip?` · 같은 이름 ${skip}장은 넘어갔어요`:''}${bad?` · ${bad}장은 열지 못했어요`:''}`, bad>0);
 }
 /* 이미지 말고도 PSD·PSB(포토샵), PDF·AI(일러스트레이터, PDF 호환 저장), TIFF를 배경으로 쓸 수 있게 한 장짜리 그림으로 바꿔요 */
 const BG_EXT=/\.(psd|psb|pdf|ai|tiff?|heic|heif)$/i;
@@ -2569,16 +2581,16 @@ function renderInspector(){
     $('ms-del').onclick=msDelete; $('ms-hide').onclick=msHide; $('ms-clear').onclick=()=>{ MSEL=null; renderInspector(); scheduleRender(); }; return; }
   if(!sel){
     box.innerHTML=`<section class="sec"><h2>레이어</h2><div class="layers">${ORDER.slice().reverse().map(k=>`
-      <div class="layer" data-k="${k}"><span class="nm">${LABEL[k]}${k==='product'&&prodImgs.length>1?` · ${prodImgs.length}개`:''}</span><span class="ty">${k==='product'?'IMG':k==='logo'&&curLogoImg()?'IMG':'T'}</span>
+      <div class="layer${S.els[k].on?'':' off'}" data-k="${k}"><canvas class="lth" data-lth="e:${k}"></canvas><span class="nm">${LABEL[k]}${k==='product'&&prodImgs.length>1?` · ${prodImgs.length}개`:''}</span><span class="ty">${k==='product'?'IMG':k==='logo'&&curLogoImg()?'IMG':'T'}</span>
       <button type="button" class="eye ${S.els[k].on?'':'off'}" data-eye="${k}">${S.els[k].on?'보임':'숨김'}</button></div>`).join('')}
       ${S.objects.length?`<div class="layer" data-obj="0"><span class="nm">오브제 · ${EFFECTS.find(f=>f.id===S.effect).n} ${S.objects.length}개</span><span class="ty">FX</span></div>`:''}
       </div></section>
       ${S.shapes.length?`<section class="sec"><h2>${S.shapes.some(x=>x.imported)?'불러온 레이어':'추가 도형'} <button type="button" class="btn small" id="clearShapes">모두 지우기</button></h2><div class="layers">${S.shapes.map((sh,i)=>[sh,i]).reverse().map(([sh,i])=>`
-        <div class="layer" data-shape="${i}"><span class="nm">${sh.lock?'🔒 ':''}${esc(shapeName(sh))}</span><span class="ty">${sh.type==='text'?'T':sh.type==='image'?'IMG':(SHAPE_LAYER[sh.layer||'over']||'')}</span>
+        <div class="layer${sh.hidden?' off':''}" data-shape="${i}"><canvas class="lth" data-lth="s:${i}"></canvas><span class="nm">${sh.lock?'🔒 ':''}${esc(shapeName(sh))}</span><span class="ty">${sh.type==='text'?'T':sh.type==='image'?'IMG':(SHAPE_LAYER[sh.layer||'over']||'')}</span>
         <button type="button" class="eye ${sh.hidden?'off':''}" data-seye="${i}">${sh.hidden?'숨김':'보임'}</button></div>`).join('')}</div></section>`:''}
       <section class="sec"><p class="hint">캔버스에서 요소를 클릭하거나 위 목록에서 고르면 위치, 크기, 글꼴, 색을 바꿀 수 있어요. 오브제도 하나씩 끌어서 옮길 수 있어요.</p></section>`;
     box.insertAdjacentHTML(S.flat&&useBgImg()?'afterbegin':'beforeend', addToolsHTML());
-    bindAddTools();
+    bindAddTools(); requestAnimationFrame(()=>drawLayerThumbs(box)); setTimeout(()=>{ if(box.isConnected) drawLayerThumbs(box); },900); // 이미지가 늦게 불러와져도 다시 그려요
     const cs=$('clearShapes'); if(cs) cs.onclick=()=>{ checkpoint(); S.shapes=[]; changed(true); renderInspector(); };
     box.querySelectorAll('.layer').forEach(l=>l.onclick=e=>{
       const seye=e.target.closest('[data-seye]');
@@ -4210,6 +4222,41 @@ async function initAI(){
 }
 
 /* ---------- toast / persistence ---------- */
+/* 업로드·지우기 진행 상황을 화면 가운데에 크게 보여줘요 (끝날 때까지 새로고침·창 닫기를 막아요) */
+let BUSY=null;
+function busyStart(title,total){ busyClose(); const el=document.createElement('div'); el.className='busy'; el.setAttribute('role','alertdialog'); el.setAttribute('aria-live','polite');
+  el.innerHTML=`<div class="bx"><div class="bt"></div><div class="bn">0 / ${total}</div><div class="bar"><i></i></div><div class="bf"></div><div class="bw">끝날 때까지 새로고침하거나 창을 닫지 마세요</div><button type="button" class="btn primary bok" hidden>확인</button></div>`;
+  el.querySelector('.bt').textContent=title; document.body.appendChild(el);
+  BUSY={el,total,unload:e=>{ e.preventDefault(); e.returnValue=''; return ''; }}; window.addEventListener('beforeunload',BUSY.unload); }
+function busyStep(n,label){ if(!BUSY) return; const t=BUSY.total||1; BUSY.el.querySelector('.bn').textContent=`${n} / ${t}`; BUSY.el.querySelector('.bar>i').style.width=Math.min(100,n/t*100)+'%'; if(label!=null) BUSY.el.querySelector('.bf').textContent=label; }
+function busyEnd(msg,bad){ if(!BUSY) return; const b=BUSY; window.removeEventListener('beforeunload',b.unload); b.el.classList.add('done');
+  b.el.querySelector('.bt').textContent=(bad?'⚠ ':'✓ ')+msg; b.el.querySelector('.bf').textContent=''; const ok=b.el.querySelector('.bok'); ok.hidden=false; ok.focus();
+  const close=()=>{ if(BUSY===b) busyClose(); }; ok.onclick=close; b.el.addEventListener('click',e=>{ if(e.target===b.el) close(); }); if(!bad) setTimeout(close,2600); }
+function busyClose(){ if(!BUSY) return; window.removeEventListener('beforeunload',BUSY.unload); BUSY.el.remove(); BUSY=null; }
+/* 올리기 버튼 하나로: 파일(여러 개·ZIP) 또는 폴더 통째로 고르기 */
+function upChooser(btn,fileIn,dirIn,fileLabel){
+  document.querySelectorAll('.upch').forEach(x=>x.remove());
+  const r=btn.getBoundingClientRect(), pop=document.createElement('div'); pop.className='upch';
+  pop.innerHTML=`<button type="button" data-u="f">📄 ${esc(fileLabel||'파일')} 고르기<small>여러 개 한 번에 · ZIP은 풀어서</small></button><button type="button" data-u="d">📁 폴더 통째로<small>안쪽 폴더까지 모두</small></button><p>창에 파일·폴더를 끌어다 놓아도 돼요</p>`;
+  document.body.appendChild(pop); const w=pop.offsetWidth; pop.style.left=Math.max(8,Math.min(r.left,window.innerWidth-w-8))+'px'; pop.style.top=(r.bottom+4+pop.offsetHeight>window.innerHeight?r.top-pop.offsetHeight-4:r.bottom+4)+'px';
+  const off=e=>{ if(!pop.contains(e.target)){ pop.remove(); document.removeEventListener('pointerdown',off,true); } }; setTimeout(()=>document.addEventListener('pointerdown',off,true),0);
+  pop.onclick=e=>{ const b=e.target.closest('[data-u]'); if(!b) return; pop.remove(); document.removeEventListener('pointerdown',off,true); (b.dataset.u==='d'?dirIn:fileIn).click(); };
+}
+/* 레이어 목록 미리보기: 그 레이어만 작게 그려요 */
+function drawLayerThumbs(box){
+  box.querySelectorAll('canvas[data-lth]').forEach(cv=>{ try{
+    const [kind,id]=cv.dataset.lth.split(':'), D=2, Wc=36*D; cv.width=Wc; cv.height=Wc; const g=cv.getContext('2d');
+    let b, draw;
+    if(kind==='s'){ const sh=S.shapes[+id]; if(!sh) return; b=shapeBox(sh); draw=()=>drawShapes(g,[Object.assign({},sh,{hidden:false})],sh.layer||'over'); }
+    else { const k=id, el=Object.assign({},S.els[k],{on:true}); if(!S.els[k]) return;
+      if(k==='product'){ b=productRect(el); draw=()=>drawProduct(g,el); }
+      else { b=boxOf(k,Object.assign({},S.els,{[k]:el}));
+        draw=k==='cta'?()=>drawCta(g,el):k==='badge'?()=>drawBadge(g,el):k==='logo'?()=>drawLogo(g,el):k==='cards'?()=>drawCards(g,el):k==='days'?()=>drawDays(g,el):()=>drawText(g,el,k); } }
+    if(!b||!(b.w>0&&b.h>0)) return; for(let y=0;y<Wc;y+=12) for(let x=0;x<Wc;x+=12){ g.fillStyle=((x+y)/12)%2?'#A9AEB7':'#BEC2C9'; g.fillRect(x,y,12,12); } // 회색 체크 위에 그려서 흰 글자·어두운 글자 모두 보여요
+    const pad=Math.max(b.w,b.h)*.06, sc=Wc/(Math.max(b.w,b.h)+pad*2);
+    g.setTransform(sc,0,0,sc,(Wc-b.w*sc)/2-b.x*sc,(Wc-b.h*sc)/2-b.y*sc); g.save(); draw(); g.restore();
+  }catch(e){} });
+}
 let tT=0; function toast(m){ const t=$('toast'); t.textContent=m; t.classList.add('show'); clearTimeout(tT); tT=setTimeout(()=>t.classList.remove('show'),2200); }
 let sT=0;
 function save(){ histSoon(); autoSave(); liveSoon(); autoWorkSoon(); clearTimeout(sT); sT=setTimeout(()=>{ try{ localStorage.setItem('banner-studio-v3',JSON.stringify(S)); }catch(e){} },400); }

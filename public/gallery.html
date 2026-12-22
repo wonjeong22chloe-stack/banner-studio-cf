@@ -116,6 +116,15 @@ h1{font-size:19px;font-weight:700;margin:0;letter-spacing:-.01em}
 .pbox{border:1px solid var(--line);border-radius:10px;padding:10px;display:flex;flex-direction:column;gap:8px}
 .pk{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
 .pk div{background:var(--bg);border-radius:7px;padding:6px 8px}.pk .k{font-size:11px;color:var(--muted)}.pk .v{font-size:14px;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+.busy{position:fixed;inset:0;z-index:300;background:rgba(15,18,28,.45);display:flex;align-items:center;justify-content:center;padding:20px}
+.busy .bx{background:var(--panel);color:var(--fg);border-radius:16px;box-shadow:0 20px 60px rgba(0,0,0,.35);width:min(420px,100%);padding:22px 24px;display:flex;flex-direction:column;gap:12px;text-align:center}
+.busy .bt{font-size:16px;font-weight:700}.busy .bn{font-size:28px;font-weight:700}
+.busy .bar{height:10px;border-radius:999px;background:var(--line);overflow:hidden}.busy .bar>i{display:block;height:100%;width:0;background:var(--accent);border-radius:999px;transition:width .2s}
+.busy .bf{font-size:12px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.busy .bw{font-size:12px;color:#c0392b;font-weight:600}
+.busy.done .bar,.busy.done .bw,.busy.done .bn{display:none}.busy .bok{align-self:center}
+.upch{position:fixed;z-index:120;background:var(--panel);color:var(--fg);border:1px solid var(--line);border-radius:10px;box-shadow:0 12px 32px rgba(20,15,40,.22);padding:6px;display:flex;flex-direction:column;gap:4px;min-width:220px}
+.upch button{display:flex;flex-direction:column;align-items:flex-start;gap:1px;text-align:left;border:0;background:transparent;border-radius:7px;padding:7px 10px;cursor:pointer;font:inherit;font-size:13px;font-weight:600;color:var(--fg)}
+.upch button:hover{background:var(--bg)}.upch small{font-weight:400;font-size:11px;color:var(--muted)}
 .toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%) translateY(20px);background:var(--fg);color:var(--bg);padding:8px 14px;border-radius:8px;opacity:0;transition:.2s;pointer-events:none;z-index:60}
 .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
 .up{width:min(860px,100%);max-height:calc(100vh - 32px);overflow:auto;background:var(--panel);border-radius:14px;padding:18px;display:flex;flex-direction:column;gap:12px}
@@ -152,7 +161,7 @@ body.dragging::after{content:"여기에 놓으면 소재로 올라가요";positi
   </div>
   <div style="display:flex;gap:8px;align-items:center">
     <button class="btn" type="button" id="dupBtn" hidden title="같은 이름으로 여러 번 올라간 소재를 하나만 남기고 지워요">중복 정리</button>
-    <button class="btn primary" type="button" id="upBtn">＋ 기존 소재 올리기</button>
+    <button class="btn primary" type="button" id="upBtn">＋ 기존 소재 올리기 ▾</button>
     <input type="file" id="upFile" accept="image/png,image/jpeg,image/webp,image/gif,image/svg+xml,.svg" multiple hidden>
   </div>
 </div>
@@ -507,6 +516,15 @@ function render2(img,max){ const k=Math.min(1,max/Math.max(img.naturalWidth,img.
   const g=c.getContext('2d'); g.fillStyle='#fff'; g.fillRect(0,0,c.width,c.height); g.drawImage(img,0,0,c.width,c.height); return c; }
 const toBlob=(c,q)=>new Promise(r=>c.toBlob(r,'image/jpeg',q));
 let upItems=[], upModal=null, uploading=false;
+/* 올리는 동안 화면 가운데에 크게 진행 상황을 보여줘요 (새로고침·창 닫기 막기) */
+let BUSY=null;
+function busyStart(title,total){ busyClose(); const el=document.createElement('div'); el.className='busy'; el.setAttribute('role','alertdialog');
+  el.innerHTML=`<div class="bx"><div class="bt"></div><div class="bn">0 / ${total}</div><div class="bar"><i></i></div><div class="bf"></div><div class="bw">끝날 때까지 새로고침하거나 창을 닫지 마세요</div><button type="button" class="btn primary bok" hidden>확인</button></div>`;
+  el.querySelector('.bt').textContent=title; document.body.appendChild(el); BUSY={el,total,unload:e=>{ e.preventDefault(); e.returnValue=''; return ''; }}; window.addEventListener('beforeunload',BUSY.unload); }
+function busyStep(n,label){ if(!BUSY) return; BUSY.el.querySelector('.bn').textContent=`${n} / ${BUSY.total}`; BUSY.el.querySelector('.bar>i').style.width=Math.min(100,n/(BUSY.total||1)*100)+'%'; if(label!=null) BUSY.el.querySelector('.bf').textContent=label; }
+function busyEnd(msg,bad){ if(!BUSY) return; const b=BUSY; window.removeEventListener('beforeunload',b.unload); b.el.classList.add('done'); b.el.querySelector('.bt').textContent=(bad?'⚠ ':'✓ ')+msg; b.el.querySelector('.bf').textContent='';
+  const ok=b.el.querySelector('.bok'); ok.hidden=false; ok.focus(); const close=()=>{ if(BUSY===b) busyClose(); }; ok.onclick=close; b.el.addEventListener('click',e=>{ if(e.target===b.el) close(); }); if(!bad) setTimeout(close,2600); }
+function busyClose(){ if(!BUSY) return; window.removeEventListener('beforeunload',BUSY.unload); BUSY.el.remove(); BUSY=null; }
 function openUpload(files){
   const list=[...files].filter(f=>/^image\/(png|jpeg|webp|gif|svg\+xml)$/.test(f.type)||/\.svg$/i.test(f.name));
   if(!list.length){ toast('PNG·JPG·WEBP·SVG 이미지 파일만 올릴 수 있어요'); return; }
@@ -553,8 +571,8 @@ async function doUpload(){
   const who=upModal.querySelector('#upWho').value.trim();
   if(who){ try{ localStorage.setItem('banner-studio-author',who); }catch(e){} }
   const todo=upItems.filter(i=>!i.removed&&!i.done); if(!todo.length) return;
-  uploading=true; syncUp(); let ok=0, skip=0, fail=0; const seen=new Map();
-  for(const it of todo){
+  uploading=true; syncUp(); let ok=0, skip=0, fail=0; const seen=new Map(); busyStart('소재 갤러리에 올리는 중',todo.length);
+  for(const it of todo){ busyStep(ok+skip+fail,it.title||it.file.name);
     const st=it.row.querySelector('.st'); st.className='st'; st.textContent='올리는 중…'; let step='';
     try{
       // 같은 소재명이 이미 있으면 올리지 않고 넘어가요 (피그마 SVG는 그 카드에 붙여요)
@@ -581,14 +599,22 @@ async function doUpload(){
       if(it.fav) await fetch('/api/live?fav=1',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({key:cid,fav:true,name:who})});
       it.done=true; ok++; st.className='st ok'; st.textContent=it.noLayer?'완료 (레이어 없이)':'완료'; if(it.noLayer) st.title='SVG가 너무 커서 이미지로만 올렸어요. 사진 크기를 줄여 다시 내보내 주세요';
     }catch(e){ fail++; st.className='st err'; const msg=String(e&&e.message||e||''); st.textContent=msg==='too_large'?'실패 (SVG가 너무 커요)':`실패 · ${step||''}${msg?' ('+msg.slice(0,90)+')':''}`; try{ console.warn('upload fail',it.file&&it.file.name,step,e); }catch(_){} st.title=msg==='too_large'?'피그마에서 이미지 크기를 줄여 다시 내보내 주세요':`어디서 멈췄는지: ${step||'?'}${msg?' · '+msg:''}`; st.style.cursor='help'; }
-    upModal.querySelector('#upSt').textContent=`${ok+skip+fail} / ${todo.length}`;
+    upModal.querySelector('#upSt').textContent=`${ok+skip+fail} / ${todo.length}`; busyStep(ok+skip+fail);
   }
   uploading=false; syncUp(); await load(true);
   const sk=skip?` · 같은 이름 ${skip}개는 넘어갔어요`:'';
-  if(!fail){ toast(`소재 ${ok}개를 올렸어요${sk}`); closeUpload(); }
-  else upModal.querySelector('#upSt').textContent=`${ok}개 올림${sk} · ${fail}개 실패 — ‘${fail}개 올리기’로 다시 시도할 수 있어요`;
+  if(!fail){ busyEnd(`소재 ${ok}개를 올렸어요${sk}`); closeUpload(); }
+  else { busyEnd(`${ok}개 올림${sk} · ${fail}개 실패 — 목록에서 ‘실패’ 이유를 확인하고 다시 올려 주세요`,true); upModal.querySelector('#upSt').textContent=`${ok}개 올림${sk} · ${fail}개 실패 — ‘${fail}개 올리기’로 다시 시도할 수 있어요`; }
 }
-$('upBtn').onclick=()=>$('upFile').click();
+$('upBtn').onclick=e=>{ // 파일(여러 개) 또는 폴더 통째로
+  document.querySelectorAll('.upch').forEach(x=>x.remove()); const r=e.currentTarget.getBoundingClientRect(), pop=document.createElement('div'); pop.className='upch';
+  pop.innerHTML='<button type="button" data-u="f">📄 파일 고르기<small>이미지·SVG 여러 개 한 번에</small></button><button type="button" data-u="d">📁 폴더 통째로<small>안쪽 폴더까지 모두</small></button>';
+  document.body.appendChild(pop); pop.style.left=Math.max(8,Math.min(r.left,window.innerWidth-pop.offsetWidth-8))+'px'; pop.style.top=(r.bottom+4)+'px';
+  const off=ev=>{ if(!pop.contains(ev.target)){ pop.remove(); document.removeEventListener('pointerdown',off,true); } }; setTimeout(()=>document.addEventListener('pointerdown',off,true),0);
+  pop.onclick=ev=>{ const b=ev.target.closest('[data-u]'); if(!b) return; pop.remove(); document.removeEventListener('pointerdown',off,true); (b.dataset.u==='d'?$('upDir'):$('upFile')).click(); };
+};
+{ const d=document.createElement('input'); d.type='file'; d.id='upDir'; d.multiple=true; d.webkitdirectory=true; d.hidden=true; document.body.appendChild(d);
+  d.onchange=e=>{ const f=[...e.target.files].filter(x=>/^image\//.test(x.type)||/\.svg$/i.test(x.name)); e.target.value=''; if(f.length) openUpload(f); else toast('폴더 안에 이미지·SVG가 없어요'); }; }
 $('upFile').onchange=e=>{ if(e.target.files.length) openUpload(e.target.files); e.target.value=''; };
 let dragN=0;
 document.addEventListener('dragenter',e=>{ if([...(e.dataTransfer?.types||[])].includes('Files')){ dragN++; document.body.classList.add('dragging'); } });
