@@ -1,4 +1,7 @@
-<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}</style></head><body><title>배너 템플릿 스튜디오</title>
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><style>
+@font-face{font-family:'Gmarket Sans';src:url(/fonts/GmarketSansLight.woff2) format('woff2');font-weight:100 349;font-style:normal;font-display:swap}
+@font-face{font-family:'Gmarket Sans';src:url(/fonts/GmarketSansMedium.woff2) format('woff2');font-weight:350 599;font-style:normal;font-display:swap}
+@font-face{font-family:'Gmarket Sans';src:url(/fonts/GmarketSansBold.woff2) format('woff2');font-weight:600 1000;font-style:normal;font-display:swap}:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}</style></head><body><title>배너 템플릿 스튜디오</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -154,6 +157,8 @@ header.top p{margin:2px 0 0;color:var(--muted);font-size:12px}
 .fp-btn:hover{border-color:var(--muted)}
 .fp-btn .nm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .fp-pop{position:fixed;z-index:40;background:var(--panel);color:var(--fg);border:1px solid var(--line);border-radius:10px;box-shadow:0 12px 32px rgba(20,15,40,.22);max-height:min(420px,70vh);overflow-y:auto;width:280px;padding:6px;scrollbar-width:thin}
+.fp-pop [hidden]{display:none!important}
+.fp-pop .fp-q{position:sticky;top:0;z-index:1;width:100%;box-sizing:border-box;border:1px solid var(--line);border-radius:8px;padding:6px 9px;margin:0 0 4px;font:inherit;font-size:12.5px;background:var(--panel);color:var(--fg)}
 .fp-pop .grp{font-size:10.5px;color:var(--muted);font-weight:600;letter-spacing:.04em;padding:8px 8px 4px}
 .fp-pop .it{display:grid;grid-template-columns:1fr auto;align-items:center;gap:8px;width:100%;border:0;background:transparent;border-radius:7px;padding:6px 8px;cursor:pointer;text-align:left;color:inherit}
 .fp-pop .it .smp{font-size:19px;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -207,6 +212,12 @@ header.top p{margin:2px 0 0;color:var(--muted);font-size:12px}
 .panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;min-width:0}
 .sec{padding:14px;border-bottom:1px solid var(--line)}
 .sec:last-child{border-bottom:0}
+aside.panel:not(.insp)>.sec>h2:first-child{cursor:pointer;user-select:none;justify-content:flex-start;gap:6px}
+aside.panel:not(.insp)>.sec>h2:first-child>*:first-of-type{margin-left:auto}
+aside.panel:not(.insp)>.sec>h2:first-child::before{content:'▾';display:inline-block;width:12px;flex:none;color:var(--muted);font-size:10px;transition:transform .15s}
+aside.panel:not(.insp)>.sec.fold>h2:first-child::before{transform:rotate(-90deg)}
+aside.panel:not(.insp)>.sec.fold>h2:first-child{margin-bottom:0}
+aside.panel:not(.insp)>.sec.fold>:not(:first-child){display:none!important}
 .sec h2{font-size:11px;font-weight:600;letter-spacing:.06em;color:var(--muted);margin:0 0 10px;display:flex;justify-content:space-between;align-items:center}
 .tpls{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .tpl{border:1.5px solid var(--line);border-radius:8px;background:var(--stage);padding:4px;cursor:pointer;text-align:left}
@@ -366,7 +377,7 @@ input[type=range]{width:100%;accent-color:var(--accent)}
         <div><b id="prodName">상품 이미지 추가</b><span>여러 장 한 번에 선택 가능 · 클릭·드래그·붙여넣기 (배경 투명 PNG 추천)</span></div>
       </label>
       <input type="file" id="fileProduct" accept="image/*" multiple hidden>
-      <label class="vis" style="display:flex;gap:6px;align-items:center;margin:-2px 0 4px;font-size:12.5px"><input type="checkbox" id="autoKnock"> 흰 배경 자동 지우기 <span class="hint">흰 배경 상품컷은 누끼로 들어가요 · 투명 PNG는 그대로</span></label>
+      <label class="vis" style="display:flex;gap:6px;align-items:center;margin:-2px 0 4px;font-size:12.5px"><input type="checkbox" id="autoKnock"> <span title="흰 배경 상품컷은 누끼로 들어가요 · 투명 PNG는 그대로">흰 배경 자동 지우기 (누끼)</span></label>
       <label class="vis" style="display:flex;gap:6px;align-items:center;margin:0 0 10px;font-size:12.5px"><input type="checkbox" id="plusSep"> 서로 다른 상품 사이에 + 표시</label>
       <details class="lib" id="libWrap" open>
         <summary>상품컷 라이브러리 <span id="libCount"></span></summary>
@@ -374,7 +385,6 @@ input[type=range]{width:100%;accent-color:var(--accent)}
           <input type="text" id="libSearch" placeholder="이름으로 찾기" style="flex:1;min-width:0">
           <button type="button" class="btn small" id="libOpen" title="라이브러리를 큰 창에서 봐요">🗂️ 라이브러리 열기</button>
         </div>
-        <div class="row" style="margin:-2px 0 8px"><button type="button" class="btn small" id="fontOpen" style="flex:1" title="피그마에서 쓴 글꼴 파일을 팀에 올려 두면, 불러온 소재 글자가 같은 글꼴로 보여요">🔤 팀 폰트 <span id="fontMiss" class="hint"></span></button></div>
         <div class="field" id="teamPwRow" hidden style="margin-bottom:8px"><label for="teamPw">팀 비밀번호 <span class="hint">올리기·지우기에 필요해요</span></label><input type="password" id="teamPw" autocomplete="off"></div>
         <div class="libgrid" id="libList"></div>
         <div class="row" id="teamBar" style="margin-top:8px;flex-wrap:wrap"><button type="button" class="btn small" id="libRefresh" hidden>↻ 새로 불러오기</button><button type="button" class="btn small" id="libUp" title="같은 이름의 이미지는 건너뛰어요 · 압축(ZIP)도 돼요">＋ 라이브러리에 올리기</button><button type="button" class="btn small" id="libUpDir" title="폴더를 고르면 안에 있는 이미지를 모두 올려요(안쪽 폴더까지)">📁 폴더 통째로</button><button type="button" class="btn small" id="libMigrate" hidden></button></div>
@@ -384,6 +394,7 @@ input[type=range]{width:100%;accent-color:var(--accent)}
     </section>
     <section class="sec">
       <h2>3 · 텍스트 <span style="font-weight:400;letter-spacing:0">이 템플릿에서 쓰는 칸</span></h2>
+      <div class="row" style="margin:0 0 10px"><button type="button" class="btn small" id="fontOpen" style="flex:1" title="피그마에서 쓴 글꼴 파일을 팀에 올려 두면, 불러온 소재 글자가 같은 글꼴로 보여요 · 기본 글꼴은 G마켓 산스">🔤 팀 폰트 관리 <span id="fontMiss" class="hint"></span></button></div>
       <div class="quick">
         <div class="field"><span class="lbl">강조 글꼴</span><div id="qFont"></div></div>
         <div class="field"><label for="qFx">강조 효과</label><select id="qFx"></select></div>
@@ -476,6 +487,7 @@ input[type=range]{width:100%;accent-color:var(--accent)}
       <div class="actions tgroups" role="toolbar" aria-label="편집기 도구">
         <div class="tg tg-load" role="group" aria-label="불러오기"><span class="tg-cap">불러오기</span><div class="tg-row">
           <button class="btn small" id="galleryBtn" type="button" hidden title="지금까지 만든 소재를 불러와 이어서 수정"><span class="bi">🖼️</span>소재 갤러리</button>
+          <button class="btn small" id="figmaBtn" type="button" title="피그마에서 만든 기획안·소재를 레이어별로 불러와요"><span class="bi">🧩</span>피그마 불러오기</button>
           <button class="btn small" id="planBtn" type="button" title="Claude가 만든 기획 템플릿(.json)을 열어요"><span class="bi">📋</span>기획 템플릿 열기</button>
           <button class="btn small" id="worksBtn" type="button" title="저장해 둔 작업 열기·저장"><span class="bi">🗂️</span>작업함</button></div></div>
         <div class="tg tg-edit" role="group" aria-label="편집"><span class="tg-cap">편집</span><div class="tg-row">
@@ -517,6 +529,7 @@ input[type=range]{width:100%;accent-color:var(--accent)}
 (() => {
 const LH = 1.22;
 const FONTS = [
+  {v:'Gmarket Sans', n:'G마켓 산스 (기본)', w:[300,500,700], g:'고딕'},
   {v:'Noto Sans KR', n:'본고딕', w:[400,500,700,900], g:'고딕'},
   {v:'Gothic A1', n:'고딕 A1', w:[400,700,900], g:'고딕'},
   {v:'IBM Plex Sans KR', n:'IBM 플렉스', w:[400,500,600,700], g:'고딕'},
@@ -557,13 +570,18 @@ function fontPicker(host, getCur, {preview, pick, sample}){
     if(fpOpen){ const same=fpOpen.host===host; close(true); if(same) return; }
     const cur=getCur(), btn=host.querySelector('button'), r=btn.getBoundingClientRect();
     const pop=document.createElement('div'); pop.className='fp-pop'; pop.setAttribute('role','listbox');
-    let g0='', html='<div class="tip">마우스를 올리면 배너에 미리 보여요. 클릭하면 적용돼요.</div>';
+    let g0='', html='<input type="search" class="fp-q" placeholder="글꼴 이름으로 찾기 (한글·영문)" aria-label="글꼴 찾기"><div class="tip">마우스를 올리면 배너에 미리 보여요. 클릭하면 적용돼요.</div>';
     FONTS.forEach(f=>{ if(f.g!==g0){ html+=`<div class="grp">${f.g}</div>`; g0=f.g; }
       html+=`<button type="button" class="it ${f.v===cur?'cur':''}" role="option" data-v="${f.v}"><span class="smp" style="font-family:'${f.v}','Noto Sans KR',sans-serif;font-weight:${f.w[f.w.length-1]}">${esc(sample())}</span><span class="lb">${f.n}</span></button>`; });
     pop.innerHTML=html; document.body.appendChild(pop);
     const ph=pop.offsetHeight, below=window.innerHeight-r.bottom-8, left=Math.min(r.left, window.innerWidth-pop.offsetWidth-8);
     pop.style.left=Math.max(8,left)+'px'; pop.style.top=(below>=Math.min(ph,260)||below>r.top ? r.bottom+4 : Math.max(8,r.top-ph-4))+'px';
-    const items=[...pop.querySelectorAll('.it')]; let hi=items.findIndex(b=>b.dataset.v===cur);
+    const all=[...pop.querySelectorAll('.it')]; let items=all.slice(); let hi=items.findIndex(b=>b.dataset.v===cur);
+    const q=pop.querySelector('.fp-q'); setTimeout(()=>q.focus({preventScroll:true}),30);
+    q.addEventListener('input',()=>{ const t=q.value.trim().toLowerCase().replace(/\s+/g,'');
+      all.forEach(b=>{ const f=FONTS.find(x=>x.v===b.dataset.v)||{}; const hay=(String(f.v||'')+String(f.n||'')+String(f.g||'')).toLowerCase().replace(/\s+/g,''); b.hidden=!!t&&!hay.includes(t); });
+      pop.querySelectorAll('.grp').forEach(g=>{ let n=g.nextElementSibling, any=false; while(n&&!n.classList.contains('grp')){ if(n.classList.contains('it')&&!n.hidden) any=true; n=n.nextElementSibling; } g.hidden=!any; });
+      items=all.filter(b=>!b.hidden); hi=-1; if(items.length) hl(0,true); });
     const hl=(i,scroll)=>{ items.forEach(b=>b.classList.remove('hl')); if(i<0) return; hi=i; items[i].classList.add('hl'); if(scroll) items[i].scrollIntoView({block:'nearest'}); preview(items[i].dataset.v); };
     if(hi>=0) items[hi].scrollIntoView({block:'center'});
     pop.addEventListener('pointerover',e=>{ const b=e.target.closest('.it'); if(b) hl(items.indexOf(b)); });
@@ -573,7 +591,7 @@ function fontPicker(host, getCur, {preview, pick, sample}){
     const keys=e=>{ if(e.key==='Escape'){ e.preventDefault(); close(true); btn.focus(); }
       else if(e.key==='ArrowDown'){ e.preventDefault(); hl(Math.min(items.length-1,hi+1),true); }
       else if(e.key==='ArrowUp'){ e.preventDefault(); hl(Math.max(0,hi-1),true); }
-      else if(e.key==='Enter'&&hi>=0){ e.preventDefault(); items[hi].click(); } };
+      else if(e.key==='Enter'&&hi>=0&&items[hi]){ e.preventDefault(); items[hi].click(); } };
     const rs=()=>close(true);
     document.addEventListener('pointerdown',outside,true); document.addEventListener('keydown',keys,true); window.addEventListener('resize',rs);
     fpOpen={host,pop,outside,keys,rs};
@@ -841,7 +859,7 @@ function openFontModal(){
     <div><b style="font-size:13px">올린 글꼴 ${groups.size}종</b>
       <div id="fontList" style="display:grid;gap:6px;margin-top:6px;max-height:42vh;overflow:auto">${groups.size?[...groups.entries()].map(([f,l])=>`<div class="row" style="justify-content:space-between;border:1px solid var(--line);border-radius:8px;padding:6px 10px">
         <span style="font-family:'${esc(f).replace(/'/g,'')}';font-size:17px;font-weight:${l[0].weight}">${esc(f)} 가나다 Aa 123</span>
-        <span class="row" style="gap:4px">${l.sort((a,b)=>a.weight-b.weight).map(t=>`<button type="button" class="btn small" data-fdel="${t.id}" title="${esc(t.name||'')} · ${(t.size/1048576).toFixed(1)}MB · 누르면 지워요">${t.weight}${t.style==='italic'?' 기울임':''} ✕</button>`).join('')}</span></div>`).join(''):'<p class="hint" style="margin:0">아직 올린 글꼴이 없어요.</p>'}</div></div>
+        <span class="row" style="gap:4px;flex-wrap:wrap;justify-content:flex-end"><button type="button" class="btn small" data-fdelfam="${esc(f)}" style="color:#c0392b" title="이 글꼴의 굵기 파일을 모두 지워요">전체 지우기</button>${l.sort((a,b)=>a.weight-b.weight).map(t=>`<button type="button" class="btn small" data-fdel="${t.id}" title="${esc(t.name||'')} · ${(t.size/1048576).toFixed(1)}MB · 누르면 지워요">${t.weight}${t.style==='italic'?' 기울임':''} ✕</button>`).join('')}</span></div>`).join(''):'<p class="hint" style="margin:0">아직 올린 글꼴이 없어요.</p>'}</div></div>
     <div class="row" style="justify-content:space-between"><span class="hint" id="fontSt">글꼴 사용권(웹·디지털 광고 사용)이 있는 파일만 올려 주세요.</span>
       <span class="row" style="gap:6px"><button type="button" class="btn" id="fontDir" title="글꼴 파일이 든 폴더를 통째로 골라요(안쪽 폴더까지)">폴더 고르기</button><button type="button" class="btn primary" id="fontUp" title="OTF·TTF·WOFF 파일이나 ZIP 압축 파일을 골라요(여러 개 가능)">파일·압축(ZIP) 고르기</button></span>
       <input type="file" id="fontFile" accept=".otf,.ttf,.woff,.woff2,.zip,font/otf,font/ttf,font/woff,font/woff2,application/zip" multiple hidden><input type="file" id="fontDirIn" webkitdirectory multiple hidden></div>
@@ -864,7 +882,10 @@ function openFontModal(){
         await teamSend('POST','/api/fonts?'+q,buf,'application/octet-stream'); ok++; TEAMFONTS.push({family:info.family,weight:info.weight,style:info.italic?'italic':'normal',names:[]});
       }catch(err){ bad.push(f.name+(err&&err.code==='too_large'?'(24MB 넘음)':err&&err.code==='bad_password'?'(팀 비밀번호 필요)':'')); } }
     await loadTeamFonts(); toast(`글꼴 ${ok}개를 올렸어요${skip?` · 이미 있는 ${skip}개는 건너뛰었어요`:''}${bad.length?` · 못 올린 파일: ${bad.slice(0,3).join(', ')}`:''}`); openFontModal(); };
-  m.querySelector('#fontList').onclick=async e=>{ const b=e.target.closest('[data-fdel]'); if(!b) return; if(!confirm('이 글꼴 파일을 팀 폰트에서 지울까요?')) return;
+  m.querySelector('#fontList').onclick=async e=>{
+    const fam=e.target.closest('[data-fdelfam]'); if(fam){ const name=fam.dataset.fdelfam, ids=TEAMFONTS.filter(t=>t.family===name).map(t=>t.id); if(!ids.length||!confirm(`‘${name}’ 글꼴 파일 ${ids.length}개를 팀 폰트에서 모두 지울까요?`)) return;
+      let n=0; for(const id of ids){ try{ await teamSend('DELETE','/api/fonts/'+encodeURIComponent(id)); n++; }catch(err){ teamErr(err); break; } } await loadTeamFonts(); openFontModal(); toast(`‘${name}’ 글꼴 ${n}개를 지웠어요`); return; }
+    const b=e.target.closest('[data-fdel]'); if(!b) return; if(!confirm('이 글꼴 파일을 팀 폰트에서 지울까요?')) return;
     try{ await teamSend('DELETE','/api/fonts/'+encodeURIComponent(b.dataset.fdel)); await loadTeamFonts(); openFontModal(); toast('글꼴을 지웠어요'); }catch(err){ teamErr(err); } };
 }
 
@@ -874,7 +895,7 @@ function buildLayout(tid, w, h){
   const Sm=Math.min(w,h), r=w/h, wide=r>1.3, tall=r<0.7, port=r>=0.7&&r<0.95;
   const L={};
   const lines = k => Math.max(1,(S.texts[k]||'').split('\n').length);
-  const T = (o) => Object.assign({on:true,align:'center',font:'Noto Sans KR',weight:500,color:null,auto:'bg'},o);
+  const T = (o) => Object.assign({on:true,align:'center',font:'Gmarket Sans',weight:500,color:null,auto:'bg'},o);
   function stack(x,yTop,align,hs,ss,cs,gap,hf,hw){
     const hb=lines('headline')*hs*LH, sb=lines('sub')*ss*LH;
     L.headline=T({x,y:yTop+hb/2,size:hs,align,font:hf,weight:hw});
@@ -885,11 +906,11 @@ function buildLayout(tid, w, h){
   const badge = (x,y,rr,sz,on) => T({on,x,y,r:rr,size:sz,font:'Black Han Sans',weight:400,bg:null,auto:'accent-ink'});
   if(tid==='center'){
     if(wide){
-      stack(.32*w,.2*h,'center',.1*h,.048*h,.04*h,.03*h,'Noto Sans KR',900);
+      stack(.32*w,.2*h,'center',.1*h,.048*h,.04*h,.03*h,'Gmarket Sans',900);
       L.product={on:true,x:.7*w,y:.5*h,w:.84*h,h:.84*h};
     }else{
       const hs=tall?.085*w:.078*Sm, ss=tall?.04*w:.036*Sm, cs=tall?.036*w:.031*Sm;
-      const {sb}=stack(.5*w,tall?.1*h:.085*h,'center',hs,ss,cs,Sm*.018,'Noto Sans KR',900);
+      const {sb}=stack(.5*w,tall?.1*h:.085*h,'center',hs,ss,cs,Sm*.018,'Gmarket Sans',900);
       L.cta.y = h-(tall?.09*h:.07*h);
       const top=L.sub.y+sb/2+Sm*.04, bot=L.cta.y-cs*1.15-Sm*.04, slot=Math.min(bot-top,w*(tall?.85:.62));
       L.product={on:true,x:.5*w,y:(top+bot)/2,w:slot,h:slot};
@@ -898,9 +919,9 @@ function buildLayout(tid, w, h){
   }
   else if(tid==='left'||tid==='split'){
     const hw = tid==='split'?900:800;
-    if(wide){ stack(.06*w,.2*h,'left',.105*h,.05*h,.042*h,.035*h,'Noto Sans KR',hw); L.product={on:true,x:.74*w,y:.52*h,w:.86*h,h:.86*h}; }
-    else if(tall){ stack(.08*w,.09*h,'left',.09*w,.042*w,.036*w,.018*h,'Noto Sans KR',hw); L.product={on:true,x:.56*w,y:.67*h,w:.8*w,h:.8*w}; }
-    else { stack(.075*w,(port?.2:.25)*h,'left',.07*Sm,.032*Sm,.029*Sm,.02*Sm,'Noto Sans KR',hw); const s=(tid==='split'?.56:.5)*Sm; L.product={on:true,x:(tid==='split'?.7:.73)*w,y:(port?.62:.6)*h,w:s,h:s}; }
+    if(wide){ stack(.06*w,.2*h,'left',.105*h,.05*h,.042*h,.035*h,'Gmarket Sans',hw); L.product={on:true,x:.74*w,y:.52*h,w:.86*h,h:.86*h}; }
+    else if(tall){ stack(.08*w,.09*h,'left',.09*w,.042*w,.036*w,.018*h,'Gmarket Sans',hw); L.product={on:true,x:.56*w,y:.67*h,w:.8*w,h:.8*w}; }
+    else { stack(.075*w,(port?.2:.25)*h,'left',.07*Sm,.032*Sm,.029*Sm,.02*Sm,'Gmarket Sans',hw); const s=(tid==='split'?.56:.5)*Sm; L.product={on:true,x:(tid==='split'?.7:.73)*w,y:(port?.62:.6)*h,w:s,h:s}; }
     const p=L.product; L.badge=badge(p.x-p.w*.36,p.y-p.h*.36,Sm*.09,Sm*.032,false);
   }
   else if(tid==='promo'){
@@ -935,14 +956,14 @@ function buildLayout(tid, w, h){
   }
   const fl={center:{cta:true},left:{cta:true},split:{cta:true}};
   if(L.cta && fl[tid]) L.cta.on=true;
-  L.logo=T({x:0,y:0,size:Sm*.06,font:'Noto Sans KR',weight:900,align:'center'});
+  L.logo=T({x:0,y:0,size:Sm*.06,font:'Gmarket Sans',weight:900,align:'center'});
   L.product.mode='cluster';
   return fillMissing(L,w,h);
 }
 
 /* Elements a template does not use still exist (switched off) so the user can turn them on. */
 function fillMissing(L,w,h){
-  const Sm=Math.min(w,h), T=o=>Object.assign({on:false,align:'center',font:'Noto Sans KR',weight:700,color:null,auto:'bg'},o);
+  const Sm=Math.min(w,h), T=o=>Object.assign({on:false,align:'center',font:'Gmarket Sans',weight:700,color:null,auto:'bg'},o);
   const d={
     date:T({x:.5*w,y:.08*h,size:Sm*.028,pill:true,pillBg:'accent'}),
     time:T({x:.5*w,y:.2*h,size:Sm*.042,style:'digits'}),
@@ -962,7 +983,7 @@ const NEW_TPL = ['tilt','alarm','gift','grid','grid6','impact','side','calendar'
 function buildNew(tid,w,h){
   const Sm=Math.min(w,h), r=w/h, tall=r<.8, wide=r>1.3, L={};
   const lines=k=>Math.max(1,(S.texts[k]||'').split('\n').length);
-  const T=o=>Object.assign({on:true,align:'center',font:'Noto Sans KR',weight:900,color:null,auto:'bg'},o);
+  const T=o=>Object.assign({on:true,align:'center',font:'Gmarket Sans',weight:900,color:null,auto:'bg'},o);
   const full=(y)=>T({x:.5*w,y:y??h-Sm*.042,size:Sm*.026,weight:700,full:true,pillBg:'dark'});
   const slot=(x,y,ww,hh,mode)=>({on:true,x,y,w:ww,h:hh,mode});
   L.logo=T({x:0,y:0,size:Sm*.06,align:'center'});
@@ -1041,7 +1062,7 @@ function buildNew(tid,w,h){
     const hs=Sm*.11, hb=lines('headline')*hs*LH, top=Sm*.14;
     L.headline=T({x:.07*w,y:top+hb/2,size:hs,font:'Black Han Sans',weight:400,align:'left'});
     L.sub=T({x:.07*w,y:top+hb+Sm*.035,size:Sm*.03,weight:700,align:'left'});
-    L.percent=T({x:.86*w,y:top+Sm*.04,size:Sm*.032,font:'Noto Sans KR',weight:900,pill:true,pillBg:'dark'});
+    L.percent=T({x:.86*w,y:top+Sm*.04,size:Sm*.032,font:'Gmarket Sans',weight:900,pill:true,pillBg:'dark'});
     L.days=T({x:.5*w,y:top+hb+Sm*.13,w:.92*w,size:Sm*.032});
     const pt=top+hb+Sm*.2; L.product=slot(.5*w,(pt+h)/2,.92*w,h-pt-Sm*.04,'row');
   }
@@ -1432,7 +1453,7 @@ function drawCards(c,el){
   const rects=cardRects(el); if(!rects.length) return;
   const sz=el.size, n=rects.length;
   c.save();
-  ensureFont(fontStr({weight:700,font:'Noto Sans KR'},sz),S.texts.cards);
+  ensureFont(fontStr({weight:700,font:'Gmarket Sans'},sz),S.texts.cards);
   rects.forEach(r=>{
     const {x,y,w:cw,h:ch,lbH,it}=r, gift=el.style==='gift', o=cardOpt(r.i);
     const cardBg=o.bg||el.cardBg||'#FFFFFF', lbBg=o.labelBg||el.labelBg||(gift?DARK:'#F1EFF3'), lbInk=o.labelColor||el.labelColor||ink(lbBg), bdg=o.badge||el.badgeBg||S.accent;
@@ -1445,16 +1466,16 @@ function drawCards(c,el){
     c.textAlign='center'; c.textBaseline='middle';
     if(gift){
       c.fillStyle=lbBg; c.beginPath(); c.roundRect(x,y+ch-lbH,cw,lbH,[0,0,sz*.5,sz*.5]); c.fill();
-      c.fillStyle=lbInk; c.font=fontStr({weight:700,font:'Noto Sans KR'},sz*.95); c.fillText(it.label,x+cw/2,y+ch-lbH*.66,cw*.92);
-      c.font=fontStr({weight:500,font:'Noto Sans KR'},sz*.8); c.globalAlpha=.78; c.fillText(it.emph,x+cw/2,y+ch-lbH*.28,cw*.92); c.globalAlpha=1;
+      c.fillStyle=lbInk; c.font=fontStr({weight:700,font:'Gmarket Sans'},sz*.95); c.fillText(it.label,x+cw/2,y+ch-lbH*.66,cw*.92);
+      c.font=fontStr({weight:500,font:'Gmarket Sans'},sz*.8); c.globalAlpha=.78; c.fillText(it.emph,x+cw/2,y+ch-lbH*.28,cw*.92); c.globalAlpha=1;
       if(r.i<n-1){ const gap=rects[r.i+1].x-(x+cw), px=x+cw+gap/2, py=y+ch*.42; c.fillStyle=DARK; c.beginPath(); c.arc(px,py,sz*.7,0,Math.PI*2); c.fill();
         c.strokeStyle='#FFFFFF'; c.lineWidth=sz*.18; c.beginPath(); c.moveTo(px-sz*.35,py); c.lineTo(px+sz*.35,py); c.moveTo(px,py-sz*.35); c.lineTo(px,py+sz*.35); c.stroke(); }
     } else {
       c.fillStyle=lbBg; c.beginPath(); c.roundRect(x+sz*.4,y+ch-lbH-sz*.3,cw-sz*.8,lbH,sz*.3); c.fill();
-      c.fillStyle=lbInk; c.font=fontStr({weight:700,font:'Noto Sans KR'},sz*.9); c.fillText(it.label,x+cw/2,y+ch-lbH/2-sz*.3,cw-sz*1.2);
+      c.fillStyle=lbInk; c.font=fontStr({weight:700,font:'Gmarket Sans'},sz*.9); c.fillText(it.label,x+cw/2,y+ch-lbH/2-sz*.3,cw-sz*1.2);
       if(it.emph){ const out=el.badgeOut, rr=out?Math.max(sz*1.7, Math.min(cw,ch)*.17):Math.max(sz*1.45, Math.min(cw,ch)*.15), bxc=out?x+rr*.42:x+rr*.95, byc=out?y+rr*.36:y+rr*.95;
         c.fillStyle=bdg; c.beginPath(); c.arc(bxc,byc,rr,0,Math.PI*2); c.fill();
-        c.fillStyle=o.badgeInk||ink(bdg); c.font=fontStr({weight:900,font:'Noto Sans KR'},rr*.62); c.fillText(it.emph,bxc,byc+rr*.04,rr*1.8); }
+        c.fillStyle=o.badgeInk||ink(bdg); c.font=fontStr({weight:900,font:'Gmarket Sans'},rr*.62); c.fillText(it.emph,bxc,byc+rr*.04,rr*1.8); }
     }
   });
   c.restore();
@@ -1468,7 +1489,7 @@ function drawDays(c,el){
   const days=(S.texts.days||'').trim().split(/\s+/).filter(Boolean); if(!days.length) return;
   const sz=el.size, hh=sz*2.3, x0=el.x-el.w/2, y0=el.y-hh/2, cw=el.w/days.length;
   c.save(); c.fillStyle=el.bg||DARK; c.beginPath(); c.roundRect(x0,y0,el.w,hh,sz*.5); c.fill();
-  c.font=fontStr({weight:700,font:'Noto Sans KR'},sz); c.textAlign='center'; c.textBaseline='middle'; ensureFont(c.font,S.texts.days);
+  c.font=fontStr({weight:700,font:'Gmarket Sans'},sz); c.textAlign='center'; c.textBaseline='middle'; ensureFont(c.font,S.texts.days);
   days.forEach((d,i)=>{ const cx=x0+cw*i+cw/2;
     if(i===0){ c.fillStyle=S.accent; c.beginPath(); c.roundRect(x0+cw*i+sz*.25,y0+sz*.25,cw-sz*.5,hh-sz*.5,sz*.35); c.fill(); }
     else { c.strokeStyle='rgba(255,255,255,.15)'; c.lineWidth=1; c.beginPath(); c.moveTo(x0+cw*i,y0+sz*.5); c.lineTo(x0+cw*i,y0+hh-sz*.5); c.stroke(); }
@@ -1562,7 +1583,7 @@ function rawBounds(sh){
       const p=sh.type==='path'?pathPts(sh.d):(sh.points||[]); if(!p.length) return {x:0,y:0,w:0,h:0};
       let a=Infinity,b=Infinity,c=-Infinity,d=-Infinity; p.forEach(([x,y])=>{a=Math.min(a,x);b=Math.min(b,y);c=Math.max(c,x);d=Math.max(d,y);}); return {x:a,y:b,w:c-a,h:d-b}; }
     case 'text': {
-      const el={font:sh.font||'Noto Sans KR',weight:sh.weight||700,size:sh.size||40}; mctx.font=fontStr(el,el.size);
+      const el={font:sh.font||'Gmarket Sans',weight:sh.weight||700,size:sh.size||40}; mctx.font=fontStr(el,el.size);
       const lines=String(sh.text||'').split('\n'); let mw=0; lines.forEach(l=>mw=Math.max(mw,mctx.measureText(l).width));
       const hh=lines.length*el.size*LH, al=sh.align||'center';
       return {x:al==='left'?sh.x:al==='right'?sh.x-mw:sh.x-mw/2,y:sh.y-hh/2,w:mw,h:hh}; }
@@ -1593,7 +1614,7 @@ function drawShape(c,sh){
   if(sh.type==='image'){ let im=shapeImg(sh.src); if(im&&sh.recolor) im=recolored(im,sh.src,sh.recolor); if(im) c.drawImage(im,sh.x,sh.y,sh.w,sh.h); c.restore(); return; }
   const fill=paint(c,sh.fill,r), stroke=paint(c,sh.stroke,r);
   if(sh.type==='text'){
-    const el={font:sh.font||'Noto Sans KR',weight:sh.weight||700,size:sh.size||40}, f=fontStr(el,el.size); ensureFont(f,sh.text);
+    const el={font:sh.font||'Gmarket Sans',weight:sh.weight||700,size:sh.size||40}, f=fontStr(el,el.size); ensureFont(f,sh.text);
     c.font=f; c.textAlign=sh.align||'center'; c.textBaseline='middle'; c.fillStyle=fill||sh.color||ink(effBg());
     const lines=String(sh.text||'').split('\n'), lh=el.size*LH, top=sh.y-lines.length*lh/2;
     lines.forEach((l,i)=>c.fillText(l,sh.x,top+lh*(i+.5)+el.size*.04));
@@ -1777,15 +1798,20 @@ function startFresh(){
   S.workId=null; S.teamWorkId=null; S.workName=null; S.els=null; S.cname=''; S.cid=newCid();
   cardPics=[]; bgImg=null; bgAvg=null; try{ localStorage.removeItem('banner-studio-bgimg'); }catch(e){}
   const done=img=>{ prodImgs=[{img,name:'샘플',sample:true}];
-    logoListKey=''; textKey=''; rebuild(); updateProdUI(); histCommit();
+    logoListKey=''; textKey=''; rebuild();
+    // 빈 화면으로 시작: 글자·상품·로고·장식 모두 끄고 흰 배경만 (왼쪽 템플릿을 누르면 그 템플릿으로 시작)
+    Object.keys(S.els).forEach(k=>{ if(S.els[k]){ S.els[k].on=false; S.els[k]._userOn=false; } });
+    S.blank=true; S.decorOn=false; S.bgMode='color'; S.bg='#FFFFFF'; S.bgStyle='solid'; S.objects=[]; S.shapes=[]; S.flat=false;
+    sel=null; syncLeft(); renderInspector(); scheduleRender(); scheduleThumbs(); save();
+    updateProdUI(); histCommit();
     stash.at=hist.length; freshStash=stash; updateCopy();
-    toast('처음 상태로 새로 시작했어요 · 되돌리기로 되살릴 수 있어요'); askName('new'); };
+    toast('빈 화면으로 시작했어요 · 배경·문구·상품을 하나씩 넣거나 왼쪽 템플릿을 눌러 보세요'); askName('new'); };
   const im=makeSample(); im.onload=()=>done(im);
 }
 function confirmFresh(){
   const t=TPL.find(x=>x.id===S.tid);
   const m=openModal(`<div class="head"><h3>처음부터 새로 만들기</h3><button class="btn small" data-close type="button">닫기</button></div>
-    <p style="margin:0">넣은 <b>상품·카드·배경 이미지, 문구, 색, 로고, 오브제</b>를 모두 지우고 <b>${esc(t?t.n:'')}</b> 템플릿의 처음 상태로 돌아가요. 사이즈와 템플릿은 그대로예요.</p>
+    <p style="margin:0">넣은 <b>상품·카드·배경 이미지, 문구, 색, 로고, 오브제</b>를 모두 지우고 <b>흰 빈 화면</b>으로 시작해요. 사이즈는 그대로예요. 배경·문구·상품을 하나씩 넣거나, 왼쪽 템플릿을 누르면 그 템플릿으로 시작해요.</p>
     <p class="hint" style="margin:0">실수로 눌렀다면 바로 ‘되돌리기’를 누르면 이미지까지 되살아나요. 계속 쓸 작업이면 작업함에 먼저 저장해 두세요.</p>
     <div class="row" style="justify-content:flex-end">${LIVE.on?'<button class="btn" id="nfGal" type="button" style="margin-right:auto">소재 갤러리에서 불러오기</button>':''}<button class="btn" id="nfSave" type="button">작업함에 먼저 저장</button><button class="btn" data-close type="button">취소</button><button class="btn primary" id="nfGo" type="button">새로 만들기</button></div>`);
   m.querySelector('#nfGo').onclick=()=>{ closeModal(); startFresh(); };
@@ -1802,7 +1828,7 @@ function drawThumbs(){
   TPL.forEach(t=>{
     const cv=document.querySelector(`.tpl[data-id="${t.id}"] canvas`); if(!cv) return;
     const k=220/Math.max(W(),H()); cv.width=Math.round(W()*k); cv.height=Math.round(H()*k);
-    if(t.id===S.tid&&!free){ drawScene(cv.getContext('2d'),k,t.id,S.els,[],false,S.shapes); return; }
+    if(t.id===S.tid&&!free&&!S.blank){ drawScene(cv.getContext('2d'),k,t.id,S.els,[],false,S.shapes); return; }
     const saved=S.texts, sv={bgMode:S.bgMode,bg:S.bg,decorOn:S.decorOn,flat:S.flat,bgDim:S.bgDim,bgLight:S.bgLight,logoIds:S.logoIds,logoId:S.logoId,logoMulti:S.logoMulti}, savedP=prodImgs; S.texts=textsFor(t.id);
     try{
       // 불러온 소재를 열어 둔 동안에는, 그 소재의 글자·상품을 이 템플릿에 넣어 본 모습으로 보여줘요
@@ -2117,7 +2143,7 @@ function addProducts(files){
 function buildLeft(){
   let g0=''; $('tpls').innerHTML=TPL.map(t=>{ const head = t.g!==g0 ? `<div class="tplgroup">${t.g}</div>` : ''; g0=t.g;
     return head+`<button type="button" class="tpl" data-id="${t.id}" aria-pressed="false"><canvas></canvas><span>${t.n}</span></button>`; }).join('');
-  $('tpls').onclick=e=>{ const b=e.target.closest('.tpl'); if(!b) return; if(tplMode()==='decor'){ showDecorPicker(b.dataset.id,freeMode()); return; } if(freeMode()){ convertImport(b.dataset.id); return; } if(b.dataset.id===S.tid) return; checkpoint(); S.tid=b.dataset.id; rebuild(false,true); };
+  $('tpls').onclick=e=>{ const b=e.target.closest('.tpl'); if(!b) return; if(tplMode()==='decor'){ showDecorPicker(b.dataset.id,freeMode()); return; } if(freeMode()){ convertImport(b.dataset.id); return; } if(b.dataset.id===S.tid&&!S.blank) return; checkpoint(); if(S.blank){ delete S.blank; if(!useBgImg()){ S.decorOn=true; S.bg=S_START.bg; S.bgStyle=S_START.bgStyle; } } S.tid=b.dataset.id; rebuild(false,true); };
   $('sizes').innerHTML=Object.entries(SIZES).map(([k,v])=>`<button type="button" class="chip" data-v="${k}" aria-pressed="false">${v.n}<small>${v.d}</small></button>`).join('');
   $('sizes').onclick=e=>{ const b=e.target.closest('.chip'); if(!b||b.dataset.v===S.size) return; checkpoint(); setSize(b.dataset.v); rebuild(); };
   $('bgSw').innerHTML=BG_SW.map(c=>`<button type="button" class="sw" data-c="${c}" style="background:${c}" aria-label="배경 ${c}"></button>`).join('');
@@ -2138,7 +2164,7 @@ function buildLeft(){
   $('reseed').onclick=()=>{ S.seed=Math.floor(Math.random()*1e6); genObjects(); changed(); };
   const qTrial=fontTrial(()=>S.els?['headline','percent'].map(k=>S.els[k]).filter(Boolean):[]);
   const qEl=()=>!S.els?null:(S.els.percent&&S.els.percent.on)?S.els.percent:S.els.headline;
-  qFontPicker=fontPicker($('qFont'), ()=>qEl()?qEl().font:'Noto Sans KR', {preview:f=>qTrial.preview(f), pick:f=>{ qTrial.pick(f); renderInspector(); },
+  qFontPicker=fontPicker($('qFont'), ()=>qEl()?qEl().font:'Gmarket Sans', {preview:f=>qTrial.preview(f), pick:f=>{ qTrial.pick(f); renderInspector(); },
     sample:()=>((S.texts.headline||'').split('\n')[0].slice(0,12)||'가나다 Aa 50%')});
   $('qFx').innerHTML=TFX.map(f=>`<option value="${f.id}">${f.n}</option>`).join('');
   const quickEls=()=>['headline','percent'].map(k=>S.els[k]).filter(Boolean);
@@ -2204,13 +2230,14 @@ function buildLeft(){
       const c=JSON.parse(JSON.stringify(SHAPECLIP.sh)), d=Math.round(Math.min(W(),H())*.02)*(++SHAPECLIP.n);
       c.id=(c.type||'sh')+'-'+Date.now().toString(36); c.x=(+c.x||0)+d; c.y=(+c.y||0)+d; delete c.autoCover; delete c.hidden; if(c.label&&!/복사/.test(c.label)) c.label+=' 복사';
       S.shapes.push(c); sel={type:'shape',i:S.shapes.length-1}; changed(true); renderInspector(); toast('붙여넣었어요 · 끌어서 위치를 맞추세요'); return; }
+    { const tx=!typing()&&(e.clipboardData?.getData('text/plain')||''); if(tx&&/^\s*(<\?xml[^>]*>\s*)?<svg[\s>]/i.test(tx)){ e.preventDefault(); importSvg(tx,'피그마 붙여넣기'); return; } } // 피그마 ‘SVG로 복사’ 후 Ctrl+V
     const fs=[...(e.clipboardData?.files||[])].filter(f=>f.type.startsWith('image/')); if(!fs.length) return;
     if(bgHover||bgPaste){ e.preventDefault(); bgPaste=false; S.bgMode='image'; setBgImage(fs[0]); toast('붙여넣은 이미지를 배경으로 넣었어요'); return; }
     if($('aiText') && (document.activeElement===$('aiText') || document.activeElement?.closest?.('#aiPanel'))){ e.preventDefault(); addRefs(fs); } else addProducts(fs); });
   $('libUp').onclick=()=>$('fileLib').click(); $('libUpDir').onclick=()=>$('fileLibDir').click();
   $('fileLibDir').onchange=e=>{ const f=[...e.target.files]; e.target.value=''; addLibFiles(f); };
 
-  $('libOpen').onclick=openLibModal; $('fontOpen').onclick=openFontModal; syncFontMiss();
+  $('figmaBtn').onclick=openFigmaModal; $('libOpen').onclick=openLibModal; $('fontOpen').onclick=openFontModal; syncFontMiss();
   $('refPin').onclick=openRefModal;
   { const tm=$('tplMode'), sync=()=>tm.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===tplMode())); sync();
     tm.onclick=e=>{ const b=e.target.closest('button'); if(!b) return; try{ localStorage.setItem('banner-studio-tplmode',b.dataset.v); }catch(err){} sync(); toast(b.dataset.v==='decor'?'이제 템플릿을 누르면 꾸밈 요소만 골라 넣어요':'이제 템플릿을 누르면 템플릿 전체로 바뀌어요'); }; }
@@ -2484,7 +2511,7 @@ function renderInspector(){
     const st=$('p-stext'); if(st) st.oninput=()=>{ sh.text=st.value; if(sh.imported) sh.label=st.value.replace(/\n/g,' ').slice(0,24); changed(true); };
     if($('p-sc')) bindRange('p-sc',v=>{sh.sc=v/100;}); bindRange('p-op',v=>{sh.opacity=v/100;});
     if(sh.type==='text'){ bindRange('p-sfs',v=>{ sh.size=v; });
-      const tr=fontTrial(()=>[sh]); fontPicker($('p-sfont'), ()=>sh.font||'Noto Sans KR', {preview:f=>tr.preview(f), pick:f=>{ tr.pick(f); renderInspector(); }, sample:()=>String(sh.text||'').split('\n')[0].slice(0,12)||'가나다'});
+      const tr=fontTrial(()=>[sh]); fontPicker($('p-sfont'), ()=>sh.font||'Gmarket Sans', {preview:f=>tr.preview(f), pick:f=>{ tr.pick(f); renderInspector(); }, sample:()=>String(sh.text||'').split('\n')[0].slice(0,12)||'가나다'});
       $('p-salign').onclick=e=>{ const b=e.target.closest('button'); if(!b) return; const bx=shapeBox(sh), a=b.dataset.v; sh.align=a; sh.x=(a==='left'?bx.x:a==='right'?bx.x+bx.w:bx.x+bx.w/2)-(sh.tx||0); changed(true); renderInspector(); }; }
     if(sh.type==='rect'){ const cx=()=>sh.x+sh.w/2, cy=()=>sh.y+sh.h/2;
       bindRange('p-sw',v=>{ const c=cx(); sh.w=v; sh.x=c-v/2; }); bindRange('p-sh',v=>{ const c=cy(); sh.h=v; sh.y=c-v/2; }); bindRange('p-srad',v=>{ sh.radius=v; });
@@ -2722,18 +2749,18 @@ function bindAddTools(){ document.querySelectorAll('[data-add]').forEach(b=>b.on
 function addShape(kind){
   checkpoint(); const w=W(), h=H(), m=SM(), id=kind+'-'+Date.now().toString(36);
   let sh;
-  if(kind==='text') sh={type:'text',id,label:'새 문구',text:'새 문구',x:w/2,y:h/2,size:Math.round(m*.07),font:'Noto Sans KR',weight:900,color:ink(effBg()),layer:'top'};
+  if(kind==='text') sh={type:'text',id,label:'새 문구',text:'새 문구',x:w/2,y:h/2,size:Math.round(m*.07),font:'Gmarket Sans',weight:900,color:ink(effBg()),layer:'top'};
   else if(kind==='cover') sh={type:'rect',id,label:'가림 상자',x:w*.3,y:h*.45,w:w*.4,h:h*.1,radius:0,fill:'#ffffff',layer:'top'};
   else sh={type:'rect',id,label:'둥근 라벨',x:w*.32,y:h*.46,w:w*.36,h:m*.09,radius:m*.045,fill:S.accent||'#E5322D',layer:'top'};
   S.shapes.push(sh); const i=S.shapes.length-1;
   if(kind==='cover') sh.fill=surroundColor(sh);
-  if(kind==='pill'){ S.shapes.push({type:'text',id:id+'-t',label:'라벨 문구',text:'라벨 문구',x:w/2,y:h*.46+m*.045,size:Math.round(m*.045),font:'Noto Sans KR',weight:700,color:'#FFFFFF',layer:'top'}); }
+  if(kind==='pill'){ S.shapes.push({type:'text',id:id+'-t',label:'라벨 문구',text:'라벨 문구',x:w/2,y:h*.46+m*.045,size:Math.round(m*.045),font:'Gmarket Sans',weight:700,color:'#FFFFFF',layer:'top'}); }
   sel={type:'shape',i:kind==='pill'?S.shapes.length-1:i}; changed(true); renderInspector();
   toast(kind==='cover'?'가림 상자를 놓았어요 · 바꿀 부분 위로 끌어서 크기를 맞추세요':kind==='pill'?'라벨을 놓았어요 · 문구를 고쳐 쓰세요':'문구를 놓았어요 · 오른쪽에서 문구를 고쳐 쓰세요');
 }
 /* ---------- 템플릿 꾸밈만 가져오기: 템플릿의 장식만 투명 캔버스에 그려 덩어리별로 잘라 이미지 레이어로 넣어요 ---------- */
 const tplMode = () => { try{ return localStorage.getItem('banner-studio-tplmode')==='decor'?'decor':'all'; }catch(e){ return 'all'; } };
-const freeMode = () => !!S.els && (S.flat || !ORDER.some(k=>S.els[k]&&S.els[k].on));
+const freeMode = () => !!S.els && (S.flat || (!S.blank && !ORDER.some(k=>S.els[k]&&S.els[k].on)));
 function decorPieces(tid){
   // 장식을 그리는 명령을 기록한 뒤, 한 덩어리(save~restore 블록 · 경로 하나)씩 따로 다시 그려서 요소별로 나눠요
   const w=W(), h=H(), keep={tid:S.tid,els:S.els,decorOn:S.decorOn,decorMain:S.decorMain,decorSoft:S.decorSoft,bgMode:S.bgMode}, kb=bgImg;
@@ -3584,6 +3611,41 @@ async function importSvg(text, title){
     captureRef(title); askName('copy', title?title+' 수정':''); reportMissingFonts();
   } finally { host.remove(); }
 }
+/* 피그마 불러오기: SVG 파일(여러 개면 골라서) · 피그마 ‘SVG로 복사’ 후 붙여넣기 */
+function openFigmaModal(){
+  const m=openModal(`<div class="head"><h3>🧩 피그마 불러오기</h3><button class="btn small" data-close type="button">닫기</button></div>
+    <p class="hint" style="margin:0">피그마에서 만든 기획안·소재를 <b>레이어가 나뉜 채로</b>열어요. 글자는 바로 고칠 수 있어요.</p>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+      <div style="border:1px solid var(--line);border-radius:10px;padding:12px;display:flex;flex-direction:column;gap:6px"><b style="font-size:13px">① SVG 파일로 불러오기</b>
+        <span class="hint" style="font-size:12px">피그마에서 프레임 선택 → 오른쪽 아래 <b>내보내기</b> → 형식 <b>SVG</b> → 내보내기. 프레임 여러 개를 한 번에 골라도 돼요.</span>
+        <button class="btn primary" type="button" id="fgFile">SVG 파일 고르기</button><input type="file" id="fgIn" accept=".svg,image/svg+xml,image/png,image/jpeg,.zip" multiple hidden></div>
+      <div style="border:1px solid var(--line);border-radius:10px;padding:12px;display:flex;flex-direction:column;gap:6px"><b style="font-size:13px">② 복사해서 붙여넣기</b>
+        <span class="hint" style="font-size:12px">피그마에서 프레임 <b>우클릭 → 복사/붙여넣기 → SVG로 복사</b> 후, 이 창이 열린 상태에서 <b>Ctrl+V</b>.</span>
+        <div id="fgPaste" tabindex="0" style="flex:1;min-height:56px;border:2px dashed var(--line);border-radius:8px;display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:12.5px;outline:none">여기를 누르고 Ctrl+V</div></div></div>
+    <p class="hint" style="margin:0;font-size:11.5px">✓ 내보내기 설정: <b>‘텍스트 윤곽선’은 끄고</b>, <b>‘id 속성 포함’은 켜 주세요</b>. 윤곽선을 켜면 글자가 도형이 돼서 고칠 수 없어요. 파일을 이 창에 끌어다 놓아도 돼요.</p>`);
+  m.querySelector('.box').style.width='min(720px,100%)';
+  const inp=m.querySelector('#fgIn'); m.querySelector('#fgFile').onclick=()=>inp.click();
+  inp.onchange=async e=>{ const f=[...e.target.files]; e.target.value=''; pickFigmaFiles(f); };
+  const box=m.querySelector('.box'); box.addEventListener('dragover',e=>{ e.preventDefault(); box.style.outline='3px dashed var(--accent)'; }); box.addEventListener('dragleave',()=>{ box.style.outline=''; });
+  box.addEventListener('drop',async e=>{ e.preventDefault(); box.style.outline=''; pickFigmaFiles(await filesFromDrop(e.dataTransfer)); });
+  const pz=m.querySelector('#fgPaste'); setTimeout(()=>pz.focus(),60);
+  m.addEventListener('paste',async e=>{ const t=e.clipboardData&&e.clipboardData.getData('text/plain')||''; if(/<svg[\s>]/i.test(t)){ e.preventDefault(); e.stopPropagation(); closeModal(); await importSvg(t,'피그마 붙여넣기'); return; }
+    const fs=[...(e.clipboardData&&e.clipboardData.files||[])]; if(fs.length){ e.preventDefault(); e.stopPropagation(); pickFigmaFiles(fs); return; }
+    e.preventDefault(); e.stopPropagation(); pz.textContent='SVG를 찾지 못했어요. 피그마에서 ‘SVG로 복사’를 했는지 확인해 주세요'; }, true);
+}
+async function pickFigmaFiles(raw){
+  let files=[]; for(const f of raw||[]){ if(/\.zip$/i.test(f.name)){ try{ files.push(...await unzipFonts(f,/\.(svg|png|jpe?g)$/i)); }catch(e){ toast(`‘${f.name}’ 압축을 풀지 못했어요`); } } else if(/\.(svg|png|jpe?g)$/i.test(f.name)||/^image\//.test(f.type)) files.push(f); }
+  files=files.map(f=>/\.svg$/i.test(f.name)&&f.type!=='image/svg+xml'?new File([f],f.name,{type:'image/svg+xml'}):f);
+  if(!files.length){ toast('SVG·PNG·JPG 파일을 골라주세요'); return; }
+  if(files.length===1){ closeModal(); openLocalFile(files[0]); return; }
+  files.sort((a,b)=>a.name.localeCompare(b.name,'ko'));
+  const urls=files.map(f=>URL.createObjectURL(f));
+  const m=openModal(`<div class="head"><h3>어느 프레임을 열까요? <span class="hint">${files.length}개</span></h3><button class="btn small" data-close type="button">닫기</button></div>
+    <p class="hint" style="margin:0">하나를 고르면 편집기에 열려요. 다른 프레임은 ‘피그마 불러오기’로 다시 고르면 돼요.</p>
+    <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;max-height:60vh;overflow:auto">${files.map((f,i)=>`<button type="button" class="btn" data-fi="${i}" style="flex-direction:column;align-items:stretch;padding:6px;gap:4px;white-space:normal"><img src="${urls[i]}" alt="" style="width:100%;aspect-ratio:1;object-fit:contain;background:var(--check);border-radius:6px"><span style="font-size:12px;text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(f.name.replace(/\.[^.]+$/,''))}</span></button>`).join('')}</div>`);
+  m.querySelector('.box').style.width='min(820px,100%)';
+  m.addEventListener('click',e=>{ const b=e.target.closest('[data-fi]'); if(!b) return; closeModal(); openLocalFile(files[+b.dataset.fi]); });
+}
 async function openLocalFile(f){
   if(!f) return; const base=f.name.replace(/\.[^.]+$/,'');
   try{
@@ -4051,6 +4113,20 @@ if(document.fonts){ document.fonts.ready.then(()=>{ if(!had){ /* re-measure with
 (async()=>{ try{ if(window.claude&&window.claude.use){ downloads=await window.claude.use('downloads'); } }catch(e){} })();
 initAI();
 liveInit();
+/* 왼쪽 항목 접기·펼치기: 처음엔 모두 접혀 있고, 제목을 누르면 펼쳐져요 (펼친 상태는 이 브라우저에 기억) */
+(function(){
+  let st={}; try{ st=JSON.parse(localStorage.getItem('bs-fold')||'{}')||{}; }catch(e){}
+  const key=sec=>{ const h=sec.querySelector(':scope>h2'); return h?(h.childNodes[0]&&h.childNodes[0].textContent||h.textContent).replace(/\s+/g,' ').trim().slice(0,20):''; };
+  document.querySelectorAll('aside.panel:not(.insp)>.sec').forEach(sec=>{ const k=key(sec); if(!k) return; sec.classList.toggle('fold',!st[k]);
+    const h=sec.querySelector(':scope>h2'); h.setAttribute('role','button'); h.setAttribute('tabindex','0'); h.setAttribute('aria-expanded',String(!!st[k]));
+    const tog=open=>{ sec.classList.toggle('fold',!open); h.setAttribute('aria-expanded',String(open)); st[k]=open; try{ localStorage.setItem('bs-fold',JSON.stringify(st)); }catch(e){} };
+    h.addEventListener('click',e=>{ if(e.target.closest('button,input,select,label,a')){ if(sec.classList.contains('fold')) tog(true); return; } tog(sec.classList.contains('fold')); });
+    h.addEventListener('keydown',e=>{ if((e.key==='Enter'||e.key===' ')&&e.target===h){ e.preventDefault(); tog(sec.classList.contains('fold')); } });
+    sec._open=()=>{ if(sec.classList.contains('fold')) tog(true); };
+  });
+  // 드래그로 파일을 넣거나 그 칸의 기능을 쓸 때는 알아서 펼쳐요
+  document.querySelectorAll('aside.panel:not(.insp)>.sec').forEach(sec=>sec.addEventListener('dragenter',()=>sec._open&&sec._open()));
+})();
 loadTeamFonts();
 (async()=>{ if(await teamLoad()){ loadLogoImgs(); logoListKey=''; syncLeft(); } await loadLib(); })();
 $('undoBtn').onclick=undo; $('redoBtn').onclick=redo;
