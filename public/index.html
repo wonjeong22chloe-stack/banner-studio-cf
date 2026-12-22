@@ -361,6 +361,7 @@ input[type=range]{width:100%;accent-color:var(--accent)}
           <input type="text" id="libSearch" placeholder="이름으로 찾기" style="flex:1;min-width:0">
           <button type="button" class="btn small" id="libOpen" title="라이브러리를 큰 창에서 봐요">🗂️ 라이브러리 열기</button>
         </div>
+        <div class="row" style="margin:-2px 0 8px"><button type="button" class="btn small" id="fontOpen" style="flex:1" title="피그마에서 쓴 글꼴 파일을 팀에 올려 두면, 불러온 소재 글자가 같은 글꼴로 보여요">🔤 팀 폰트 <span id="fontMiss" class="hint"></span></button></div>
         <div class="field" id="teamPwRow" hidden style="margin-bottom:8px"><label for="teamPw">팀 비밀번호 <span class="hint">올리기·지우기에 필요해요</span></label><input type="password" id="teamPw" autocomplete="off"></div>
         <div class="libgrid" id="libList"></div>
         <div class="row" id="teamBar" style="margin-top:8px;flex-wrap:wrap"><button type="button" class="btn small" id="libRefresh" hidden>↻ 새로 불러오기</button><button type="button" class="btn small" id="libUp" title="같은 이름의 이미지는 건너뛰어요">＋ 라이브러리에 올리기</button><button type="button" class="btn small" id="libMigrate" hidden></button></div>
@@ -726,6 +727,76 @@ const loaded = new Set();
 function ensureFont(f, text){
   const k = f+'|'+text; if(loaded.has(k) || !document.fonts) return; loaded.add(k);
   document.fonts.load(f, text || 'A').then(r => { if(r && r.length) { scheduleRender(); scheduleThumbs(); } }).catch(()=>{});
+}
+
+/* ---------- 팀 폰트: 피그마에서 쓴 글꼴 파일(OTF·TTF·WOFF)을 올려 두면 같은 이름으로 불러 써요 ---------- */
+var TEAMFONTS=[], IMPORT_FONTS=new Set(), SHAPECLIP=null; const SHAPEMARK='banner-studio:shape';
+const fontKnown=fam=>{ const f=String(fam||'').toLowerCase(); return FONTS.some(x=>x.v.toLowerCase()===f) || TEAMFONTS.some(t=>t.names.includes(f)); };
+function noteFont(fam){ if(fam) IMPORT_FONTS.add(fam); }
+function missStore(){ try{ return JSON.parse(localStorage.getItem('bs-missing-fonts')||'{}')||{}; }catch(e){ return {}; } }
+function syncFontMiss(){ const m=missStore(), n=Object.keys(m).filter(f=>!fontKnown(f)).length, el=document.getElementById('fontMiss'); if(el) el.textContent=n?`· 없는 글꼴 ${n}개`:(TEAMFONTS.length?`· ${new Set(TEAMFONTS.map(t=>t.family)).size}종`:''); }
+function reportMissingFonts(){
+  const miss=[...IMPORT_FONTS].filter(f=>!fontKnown(f)); IMPORT_FONTS=new Set(); if(!miss.length) return;
+  const m=missStore(); miss.forEach(f=>{ m[f]=(m[f]||0)+1; }); try{ localStorage.setItem('bs-missing-fonts',JSON.stringify(m)); }catch(e){} syncFontMiss();
+  setTimeout(()=>toast(`팀 폰트에 없는 글꼴이라 비슷한 글꼴로 보여요: ${miss.slice(0,3).join(', ')}${miss.length>3?` 외 ${miss.length-3}개`:''} · 왼쪽 ‘🔤 팀 폰트’에서 올리면 반영돼요`),2600);
+}
+async function loadTeamFonts(){
+  try{ const r=await fetch('/api/fonts',{cache:'no-store'}); if(!r.ok) return; const j=await r.json(); if(!j||!j.ok) return;
+    TEAMFONTS=(j.items||[]).map(it=>({...it,names:[it.family,...String(it.alias||'').split('|')].map(x=>x.trim()).filter(Boolean).map(x=>x.toLowerCase())}));
+    const fams=new Map();
+    TEAMFONTS.forEach(it=>{ const fmt={woff2:'woff2',woff:'woff',ttf:'truetype',otf:'opentype'}[it.fmt]||'opentype';
+      [...new Set([it.family,...String(it.alias||'').split('|').map(x=>x.trim()).filter(Boolean)])].forEach(name=>{
+        try{ const ff=new FontFace(name,`url(/api/fonts/${encodeURIComponent(it.id)}) format('${fmt}')`,{weight:String(it.weight||400),style:it.style||'normal'}); document.fonts.add(ff); }catch(e){} });
+      if(!fams.has(it.family)) fams.set(it.family,new Set()); fams.get(it.family).add(+it.weight||400); });
+    for(let i=FONTS.length-1;i>=0;i--) if(FONTS[i].team) FONTS.splice(i,1);
+    fams.forEach((w,f)=>{ if(!FONTS.some(x=>x.v===f)) FONTS.push({v:f,n:f,w:[...w].sort((a,b)=>a-b),g:'팀 폰트',team:true}); });
+    loaded.clear(); syncFontMiss(); scheduleRender(); scheduleThumbs();
+  }catch(e){}
+}
+/* 폰트 파일 안의 이름표(name 표)에서 글꼴 이름·굵기를 읽어요 (OTF·TTF) */
+function readFontInfo(buf){
+  const dv=new DataView(buf), tag=o=>String.fromCharCode(dv.getUint8(o),dv.getUint8(o+1),dv.getUint8(o+2),dv.getUint8(o+3));
+  let base=0; const sig=tag(0); if(sig==='ttcf') base=dv.getUint32(12);
+  if(sig==='wOFF'||sig==='wOF2') return null;
+  const n=dv.getUint16(base+4), tables={}; for(let i=0;i<n;i++){ const o=base+12+i*16; tables[tag(o)]={off:dv.getUint32(o+8),len:dv.getUint32(o+12)}; }
+  const names={}; const nt=tables['name'];
+  if(nt){ const cnt=dv.getUint16(nt.off+2), so=nt.off+dv.getUint16(nt.off+4);
+    for(let i=0;i<cnt;i++){ const r=nt.off+6+i*12, pid=dv.getUint16(r), eid=dv.getUint16(r+2), lid=dv.getUint16(r+4), nid=dv.getUint16(r+6), len=dv.getUint16(r+8), off=dv.getUint16(r+10);
+      if(![1,2,4,16,17].includes(nid)) continue; let str='';
+      if(pid===3||pid===0){ for(let k=0;k+1<len;k+=2) str+=String.fromCharCode(dv.getUint16(so+off+k)); }
+      else if(pid===1&&eid===0){ for(let k=0;k<len;k++) str+=String.fromCharCode(dv.getUint8(so+off+k)); } else continue;
+      str=str.replace(/\0/g,'').trim(); if(!str) continue; (names[nid]=names[nid]||[]); const en=(pid===3&&lid===0x409)||pid===1; if(en) names[nid].unshift(str); else names[nid].push(str); } }
+  let weight=400, italic=false; const os=tables['OS/2']; if(os){ weight=dv.getUint16(os.off+4)||400; italic=!!(dv.getUint16(os.off+62)&1); }
+  const fam=(names[16]||names[1]||[])[0]||''; const alias=[...new Set([...(names[16]||[]),...(names[1]||[]),...(names[4]||[])])].filter(x=>x!==fam);
+  return {family:fam,alias,weight,italic,sub:((names[17]||names[2]||[])[0]||'')};
+}
+function openFontModal(){
+  const miss=missStore(), missList=Object.entries(miss).filter(([f])=>!fontKnown(f)).sort((a,b)=>b[1]-a[1]);
+  const groups=new Map(); TEAMFONTS.forEach(t=>{ if(!groups.has(t.family)) groups.set(t.family,[]); groups.get(t.family).push(t); });
+  const m=openModal(`<div class="head"><h3>🔤 팀 폰트</h3><button class="btn small" data-close type="button">닫기</button></div>
+    <p class="hint" style="margin:0">피그마에서 쓴 글꼴 파일(<b>OTF·TTF·WOFF</b>)을 올려 두면, 불러온 소재의 글자가 팀원 모두의 화면에서 <b>같은 글꼴</b>로 보여요. 굵기마다 파일이 따로면 모두 올려 주세요. 글꼴 이름은 파일 안에서 자동으로 읽어요.</p>
+    ${missList.length?`<div><b style="font-size:13px">불러온 소재에 쓰였는데 없는 글꼴</b> <span class="hint">(많이 나온 순 · 이 이름 그대로인 파일을 올리면 돼요)</span>
+      <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px">${missList.map(([f,c])=>`<span class="chip" style="cursor:default">${esc(f)} <small>${c}번</small></span>`).join('')}</div></div>`:''}
+    <div><b style="font-size:13px">올린 글꼴 ${groups.size}종</b>
+      <div id="fontList" style="display:grid;gap:6px;margin-top:6px;max-height:42vh;overflow:auto">${groups.size?[...groups.entries()].map(([f,l])=>`<div class="row" style="justify-content:space-between;border:1px solid var(--line);border-radius:8px;padding:6px 10px">
+        <span style="font-family:'${esc(f).replace(/'/g,'')}';font-size:17px;font-weight:${l[0].weight}">${esc(f)} 가나다 Aa 123</span>
+        <span class="row" style="gap:4px">${l.sort((a,b)=>a.weight-b.weight).map(t=>`<button type="button" class="btn small" data-fdel="${t.id}" title="${esc(t.name||'')} · ${(t.size/1048576).toFixed(1)}MB · 누르면 지워요">${t.weight}${t.style==='italic'?' 기울임':''} ✕</button>`).join('')}</span></div>`).join(''):'<p class="hint" style="margin:0">아직 올린 글꼴이 없어요.</p>'}</div></div>
+    <div class="row" style="justify-content:space-between"><span class="hint" id="fontSt">글꼴 사용권(웹·디지털 광고 사용)이 있는 파일만 올려 주세요.</span>
+      <button type="button" class="btn primary" id="fontUp">글꼴 파일 올리기</button><input type="file" id="fontFile" accept=".otf,.ttf,.woff,.woff2,font/otf,font/ttf,font/woff,font/woff2" multiple hidden></div>`);
+  m.querySelector('.box').style.width='min(760px,100%)';
+  m.querySelector('#fontUp').onclick=()=>m.querySelector('#fontFile').click();
+  m.querySelector('#fontFile').onchange=async e=>{ const files=[...e.target.files]; e.target.value=''; if(!files.length) return; const st=m.querySelector('#fontSt'); let ok=0, bad=[];
+    for(const [i,f] of files.entries()){ st.textContent=`올리는 중… ${i+1} / ${files.length} · ${f.name}`;
+      try{ const buf=await f.arrayBuffer(); const ext=(f.name.match(/\.(otf|ttf|woff2?|ttc)$/i)||[,'otf'])[1].toLowerCase(); let info=null; try{ info=readFontInfo(buf); }catch(err){}
+        if(!info||!info.family){ const base=f.name.replace(/\.[^.]+$/,''); const w=/thin/i.test(base)?100:/extra\s*light|ultralight/i.test(base)?200:/light/i.test(base)?300:/medium/i.test(base)?500:/semi\s*bold/i.test(base)?600:/extra\s*bold/i.test(base)?800:/black|heavy/i.test(base)?900:/bold/i.test(base)?700:400;
+          info={family:base.replace(/[-_ ]?(thin|extra\s*light|ultralight|light|regular|medium|semi\s*bold|extra\s*bold|bold|black|heavy|otf|ttf)$/ig,'').trim()||base,alias:[base],weight:w,italic:/italic/i.test(base)}; }
+        if(TEAMFONTS.some(t=>t.family===info.family&&+t.weight===+info.weight&&(t.style==='italic')===!!info.italic)){ bad.push(`${f.name}(이미 있어요)`); continue; }
+        const q=new URLSearchParams({family:info.family,alias:info.alias.join('|').slice(0,290),weight:info.weight,style:info.italic?'italic':'normal',name:f.name,fmt:ext==='ttc'?'ttf':ext});
+        await teamSend('POST','/api/fonts?'+q,buf,'application/octet-stream'); ok++;
+      }catch(err){ bad.push(f.name+(err&&err.code==='too_large'?'(24MB 넘음)':err&&err.code==='bad_password'?'(팀 비밀번호 필요)':'')); } }
+    await loadTeamFonts(); toast(`글꼴 ${ok}개를 올렸어요${bad.length?` · 못 올린 파일: ${bad.slice(0,3).join(', ')}`:''}`); openFontModal(); };
+  m.querySelector('#fontList').onclick=async e=>{ const b=e.target.closest('[data-fdel]'); if(!b) return; if(!confirm('이 글꼴 파일을 팀 폰트에서 지울까요?')) return;
+    try{ await teamSend('DELETE','/api/fonts/'+encodeURIComponent(b.dataset.fdel)); await loadTeamFonts(); openFontModal(); toast('글꼴을 지웠어요'); }catch(err){ teamErr(err); } };
 }
 
 /* ---------- layout ---------- */
@@ -1961,11 +2032,20 @@ function buildLeft(){
   // 배경 칸 위에 마우스가 있거나 배경 칸을 마지막으로 눌렀으면 붙여넣은 이미지는 배경으로 들어가요
   let bgPaste=false, bgHover=false; db.addEventListener('mouseenter',()=>{ bgHover=true; }); db.addEventListener('mouseleave',()=>{ bgHover=false; });
   document.addEventListener('pointerdown',e=>{ bgPaste=!!e.target.closest('#dropBg'); },true);
-  document.addEventListener('paste',e=>{ const fs=[...(e.clipboardData?.files||[])].filter(f=>f.type.startsWith('image/')); if(!fs.length) return;
+  // 가림 상자·글자·이미지 레이어 복사(Ctrl+C) → 붙여넣기(Ctrl+V)
+  const typing=()=>{ const a=document.activeElement; return a&&(['INPUT','TEXTAREA','SELECT'].includes(a.tagName)||a.isContentEditable); };
+  document.addEventListener('copy',e=>{ if(typing()||!sel||sel.type!=='shape'||!S.shapes[sel.i]) return; if(String(window.getSelection?.()||'')) return;
+    SHAPECLIP={sh:JSON.parse(JSON.stringify(S.shapes[sel.i])),n:0}; e.clipboardData.setData('text/plain',SHAPEMARK); e.preventDefault(); toast('복사했어요 · Ctrl+V로 붙여넣어요'); });
+  document.addEventListener('paste',e=>{
+    if(!typing()&&SHAPECLIP&&(e.clipboardData?.getData('text/plain')||'')===SHAPEMARK){ e.preventDefault(); checkpoint();
+      const c=JSON.parse(JSON.stringify(SHAPECLIP.sh)), d=Math.round(Math.min(W(),H())*.02)*(++SHAPECLIP.n);
+      c.id=(c.type||'sh')+'-'+Date.now().toString(36); c.x=(+c.x||0)+d; c.y=(+c.y||0)+d; delete c.autoCover; delete c.hidden; if(c.label&&!/복사/.test(c.label)) c.label+=' 복사';
+      S.shapes.push(c); sel={type:'shape',i:S.shapes.length-1}; changed(true); renderInspector(); toast('붙여넣었어요 · 끌어서 위치를 맞추세요'); return; }
+    const fs=[...(e.clipboardData?.files||[])].filter(f=>f.type.startsWith('image/')); if(!fs.length) return;
     if(bgHover||bgPaste){ e.preventDefault(); bgPaste=false; S.bgMode='image'; setBgImage(fs[0]); toast('붙여넣은 이미지를 배경으로 넣었어요'); return; }
     if($('aiText') && (document.activeElement===$('aiText') || document.activeElement?.closest?.('#aiPanel'))){ e.preventDefault(); addRefs(fs); } else addProducts(fs); });
   $('libUp').onclick=()=>$('fileLib').click();
-  $('libOpen').onclick=openLibModal;
+  $('libOpen').onclick=openLibModal; $('fontOpen').onclick=openFontModal; syncFontMiss();
   $('refPin').onclick=openRefModal;
   { const tm=$('tplMode'), sync=()=>tm.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===tplMode())); sync();
     tm.onclick=e=>{ const b=e.target.closest('button'); if(!b) return; try{ localStorage.setItem('banner-studio-tplmode',b.dataset.v); }catch(err){} sync(); toast(b.dataset.v==='decor'?'이제 템플릿을 누르면 꾸밈 요소만 골라 넣어요':'이제 템플릿을 누르면 템플릿 전체로 바뀌어요'); }; }
@@ -3251,7 +3331,7 @@ async function importSvg(text, title){
       const fs=parseFloat(cs.fontSize)*Math.hypot(ctm.a,ctm.b)*kx*sc, rot=Math.round(Math.atan2(ctm.b,ctm.a)*180/Math.PI);
       let fill=rgbHex(cs.fill); if(!fill){ const id=(cs.fill.match(/#([^"')]+)/)||[])[1]; const st=id&&live.querySelector('#'+CSS.escape(id)+' stop'); fill=st?rgbHex(getComputedStyle(st).stopColor):'#1C1A22'; }
       const fam=(cs.fontFamily||'').split(',')[0].replace(/["']/g,'').trim()||'Noto Sans KR';
-      const font=(FONTS.find(f=>f.v.toLowerCase()===fam.toLowerCase())||{v:fam}).v;
+      const font=(FONTS.find(f=>f.v.toLowerCase()===fam.toLowerCase())||{v:fam}).v; noteFont(fam);
       const tol=Math.max(2,fs*.15), lefts=lines.map(l=>l.l), rights=lines.map(l=>l.r);
       const align = rot||lines.length<2 ? 'center' : (Math.max(...lefts)-Math.min(...lefts)<tol ? 'left' : Math.max(...rights)-Math.min(...rights)<tol ? 'right' : 'center');
       const x0=(r.left-LR.left)*kx, x1=(r.right-LR.left)*kx, cy=((r.top+r.bottom)/2-LR.top)*ky;
@@ -3300,7 +3380,7 @@ async function importSvg(text, title){
     sel=null; logoListKey=''; textKey=''; syncLeft(); updateProdUI(); renderInspector(); render(); drawThumbs(); save(); updateCopy();
     toast(nText ? `SVG를 레이어 ${shapes.length}개로 나눴어요 · 글자 ${nText}개는 눌러서 바로 고칠 수 있어요`
                 : `레이어 ${shapes.length}개로 나눴어요 · 이 SVG는 글자가 윤곽선(도형)이라 글자 수정은 안 돼요 — 피그마에서 ‘텍스트 윤곽선’을 끄고 내보내 주세요`);
-    captureRef(title); askName('copy', title?title+' 수정':'');
+    captureRef(title); askName('copy', title?title+' 수정':''); reportMissingFonts();
   } finally { host.remove(); }
 }
 async function openLocalFile(f){
@@ -3757,6 +3837,7 @@ if(document.fonts){ document.fonts.ready.then(()=>{ if(!had){ /* re-measure with
 (async()=>{ try{ if(window.claude&&window.claude.use){ downloads=await window.claude.use('downloads'); } }catch(e){} })();
 initAI();
 liveInit();
+loadTeamFonts();
 (async()=>{ if(await teamLoad()){ loadLogoImgs(); logoListKey=''; syncLeft(); } await loadLib(); })();
 $('undoBtn').onclick=undo; $('redoBtn').onclick=redo;
 document.addEventListener('keydown',e=>{ if(!(e.metaKey||e.ctrlKey)) return; const k=e.key.toLowerCase(); const tag=document.activeElement?.tagName;

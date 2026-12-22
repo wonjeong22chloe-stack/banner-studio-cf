@@ -16,6 +16,7 @@
 //   POST   /api/live                 작업 상태 보내기   ?ping=1 작업 중 신호   ?event=1 소재 저장 기록   ?fav=1 하트·메모·숨기기
 //   PUT    /api/live/:eid/full       저장한 소재의 큰 이미지 올리기     PUT /api/live/:eid/svg  올린 SVG 원본 (?svg=1 로 받기)
 //   (소재 갤러리에서 기존 소재를 올릴 때도 ?event=1 에 type:"upload", made(제작일) 로 기록해요)
+//   GET    /api/fonts                팀 폰트 목록   GET /api/fonts/:id 파일   POST /api/fonts?family=&weight=&style=&name= (본문 = 폰트 파일)   DELETE /api/fonts/:id
 //   GET    /api/meta/data · POST /api/meta/refresh · GET /api/meta/img/:adId   Meta 성과 (아래 meta() 참고)
 
 const KEEP_DAYS = 30;
@@ -37,6 +38,32 @@ function jpegBytes(d) {
   const s = atob(d.slice(23)), out = new Uint8Array(s.length);
   for (let i = 0; i < s.length; i++) out[i] = s.charCodeAt(i);
   return out;
+}
+
+/* ---------- 팀 폰트: 피그마에서 쓴 글꼴 파일을 올려 두면 편집기가 같은 이름으로 불러 써요 ---------- */
+const MAX_FONT = 24 * 1024 * 1024;
+async function fonts(req, env, id, password) {
+  const db = env.DB;
+  if (req.method === "GET" && !id) return json({ ok: true, needsPassword: Boolean(password), items: await listMeta(db, "font") });
+  if (req.method === "GET") return okId(id) ? file(env, "font/" + id) : notFound();
+  if (password && req.headers.get("x-team-password") !== password) return json({ code: "bad_password" }, 401);
+  if (req.method === "POST" && !id) {
+    const url = new URL(req.url), data = await req.arrayBuffer();
+    if (!data.byteLength) return json({ code: "empty" }, 400);
+    if (data.byteLength > MAX_FONT) return json({ code: "too_large" }, 413);
+    const family = clip(url.searchParams.get("family"), 80).trim();
+    if (!family) return json({ code: "bad_request" }, 400);
+    const fmt = /^(woff2|woff|ttf|otf)$/.test(url.searchParams.get("fmt") || "") ? url.searchParams.get("fmt") : "otf";
+    const type = { woff2: "font/woff2", woff: "font/woff", ttf: "font/ttf", otf: "font/otf" }[fmt];
+    const nid = newId(), now = Date.now();
+    const item = { family, alias: clip(url.searchParams.get("alias"), 300), weight: Math.max(100, Math.min(950, parseInt(url.searchParams.get("weight")) || 400)),
+      style: url.searchParams.get("style") === "italic" ? "italic" : "normal", name: clip(url.searchParams.get("name"), 80), fmt, size: data.byteLength, t: now };
+    await env.FILES.put("font/" + nid, data, { metadata: { type } });
+    await put(db, "font", nid, now, item);
+    return json({ ok: true, item: { id: nid, ...item } });
+  }
+  if (req.method === "DELETE" && okId(id)) { await env.FILES.delete("font/" + id); await del(db, "font", id); return json({ ok: true }); }
+  return json({ code: "bad_request" }, 400);
 }
 
 /* ---------- storage ---------- */
@@ -320,6 +347,7 @@ export async function onRequest({ request, env, params }) {
   const password = env.TEAM_PASSWORD || "";
   try {
     if (area === "library") return await library(request, env, id, password);
+    if (area === "fonts") return await fonts(request, env, id, password);
     if (area === "works") return await works(request, env, id, password);
     if (area === "live") return await live(request, env, id, sub, password);
     if (area === "wimg" || area === "limg") {
