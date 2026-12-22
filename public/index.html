@@ -378,11 +378,11 @@ input[type=range]{width:100%;accent-color:var(--accent)}
       <div class="tpls" id="tpls"></div>
     </section>
     <section class="sec">
-      <h2>사이즈</h2>
+      <h2>2 · 사이즈</h2>
       <div class="chips" id="sizes"></div>
     </section>
     <section class="sec">
-      <h2>2 · 상품 이미지 <span class="row" style="gap:6px"><button class="btn small" id="arrangeBtn" type="button">자동 정렬</button><button class="btn small" id="sampleBtn" type="button">샘플로</button></span></h2>
+      <h2>3 · 상품 이미지 <span class="row" style="gap:6px"><button class="btn small" id="arrangeBtn" type="button">자동 정렬</button><button class="btn small" id="sampleBtn" type="button">샘플로</button></span></h2>
       <div class="prows" id="prodList"></div>
       <label class="drop" id="dropProduct" for="fileProduct">
         <div><b id="prodName">상품 이미지 추가</b><span>여러 장 한 번에 선택 가능 · 클릭·드래그·붙여넣기 (배경 투명 PNG 추천)</span></div>
@@ -404,7 +404,7 @@ input[type=range]{width:100%;accent-color:var(--accent)}
       </details>
     </section>
     <section class="sec">
-      <h2>3 · 텍스트 <span style="font-weight:400;letter-spacing:0">이 템플릿에서 쓰는 칸</span></h2>
+      <h2>4 · 텍스트 <span style="font-weight:400;letter-spacing:0">이 템플릿에서 쓰는 칸</span></h2>
       <div class="row" style="margin:0 0 10px"><button type="button" class="btn small" id="fontOpen" style="flex:1" title="피그마에서 쓴 글꼴 파일을 팀에 올려 두면, 불러온 소재 글자가 같은 글꼴로 보여요 · 기본 글꼴은 G마켓 산스">🔤 팀 폰트 관리 <span id="fontMiss" class="hint"></span></button></div>
       <div class="quick">
         <div class="field"><span class="lbl">강조 글꼴</span><div id="qFont"></div></div>
@@ -415,7 +415,7 @@ input[type=range]{width:100%;accent-color:var(--accent)}
       <details class="more" id="textOffWrap"><summary>다른 문구 칸 추가하기</summary><div id="textOff"></div></details>
     </section>
     <section class="sec">
-      <h2>4 · 배경 <span class="seg" id="bgMode"><button type="button" data-v="color">컬러</button><button type="button" data-v="image">이미지</button></span></h2>
+      <h2>5 · 배경 <span class="seg" id="bgMode"><button type="button" data-v="color">컬러</button><button type="button" data-v="image">이미지</button></span></h2>
       <div id="bgImageBox" hidden>
         <label class="drop" id="dropBg" for="fileBg" style="margin-bottom:10px"><img id="bgThumb" alt="" hidden style="width:56px;height:56px;object-fit:cover;border-radius:6px;flex:none"><div><b id="bgName">배경 이미지 올리기</b><span>클릭·드래그·붙여넣기(이 칸에 마우스를 올리고 Ctrl+V) · 배너 비율에 맞게 꽉 채워요 · PSD·PDF·AI·TIFF도 돼요</span></div></label>
         <input type="file" id="fileBg" accept="image/*,.psd,.psb,.pdf,.ai,.tif,.tiff,.heic,.heif,.svg" hidden>
@@ -452,7 +452,7 @@ input[type=range]{width:100%;accent-color:var(--accent)}
       <div class="row" style="margin-top:8px"><input type="color" id="acPick" aria-label="포인트 컬러 직접 지정"><span class="lbl">직접 지정</span></div>
     </section>
     <section class="sec">
-      <h2>5 · 로고</h2>
+      <h2>6 · 로고</h2>
       <div class="logos" id="logoList" aria-label="로고 선택"></div>
       <input type="file" id="fileLogo" accept="image/*" multiple hidden>
       <div class="row" style="margin:10px 0 12px">
@@ -477,7 +477,7 @@ input[type=range]{width:100%;accent-color:var(--accent)}
       </div>
     </section>
     <section class="sec">
-      <h2>6 · 오브제 효과 <button class="btn small" id="reseed" type="button">다시 뿌리기</button></h2>
+      <h2>7 · 오브제 효과 <button class="btn small" id="reseed" type="button">다시 뿌리기</button></h2>
       <div class="chips" id="effects"></div>
       <div style="display:grid;gap:8px;margin-top:12px">
         <div class="field" style="margin:0"><label for="fxCount">개수 <code id="fxCountV"></code></label><input type="range" id="fxCount" min="2" max="40" step="1"></div>
@@ -1816,8 +1816,17 @@ function rebuild(keepObjects, newTemplate){
 }
 
 function setSize(v){
-  const ow=W(), oh=H(); S.size=v; const rx=W()/ow, ry=H()/oh, k=Math.min(rx,ry);
-  S.shapes.forEach(sh=>{ const b=shapeBox(sh), cx=b.x+b.w/2, cy=b.y+b.h/2; sh.tx=(sh.tx||0)+cx*rx-cx; sh.ty=(sh.ty||0)+cy*ry-cy; sh.sc=(sh.sc||1)*k; });
+  // 레이어 전체를 한 덩어리로 새 사이즈 안에 맞춰요: 위치·크기를 같은 비율로 줄이거나 늘려 가운데에 놓고, 캔버스를 덮는 배경 레이어는 새 화면을 꽉 채워요.
+  // 처음 사이즈를 기준으로 계산해서, 사이즈를 여러 번 바꿨다 돌아와도 원래 크기 그대로예요
+  const ow=W(), oh=H(); S.size=v; const nw=W(), nh=H();
+  S.shapes.forEach(sh=>{
+    const same=sh._b&&sh._b.last&&sh._b.last.tx===(sh.tx||0)&&sh._b.last.ty===(sh.ty||0)&&sh._b.last.sc===(sh.sc||1);
+    const B=same?sh._b:{w:ow,h:oh,tx:sh.tx||0,ty:sh.ty||0,sc:sh.sc||1};
+    sh.tx=B.tx; sh.ty=B.ty; sh.sc=B.sc; let b; try{ b=shapeBox(sh); }catch(e){ return; }
+    const rx=nw/B.w, ry=nh/B.h, k=Math.min(rx,ry), kc=Math.max(rx,ry), bcx=b.x+b.w/2, bcy=b.y+b.h/2;
+    const cover=b.w*b.h>=B.w*B.h*.8, kk=cover?kc:k, ncx=nw/2+(bcx-B.w/2)*kk, ncy=nh/2+(bcy-B.h/2)*kk;
+    sh.tx=B.tx+(ncx-bcx); sh.ty=B.ty+(ncy-bcy); sh.sc=B.sc*kk;
+    sh._b={w:B.w,h:B.h,tx:B.tx,ty:B.ty,sc:B.sc,last:{tx:sh.tx,ty:sh.ty,sc:sh.sc}}; });
 }
 
 /* ---------- undo ---------- */
@@ -2198,7 +2207,9 @@ function buildLeft(){
     return head+`<button type="button" class="tpl" data-id="${t.id}" aria-pressed="false"><canvas></canvas><span>${t.n}</span></button>`; }).join('');
   $('tpls').onclick=e=>{ const b=e.target.closest('.tpl'); if(!b) return; if(tplMode()==='decor'){ showDecorPicker(b.dataset.id,freeMode()); return; } if(freeMode()){ convertImport(b.dataset.id); return; } if(b.dataset.id===S.tid&&!S.blank) return; checkpoint(); if(S.blank){ delete S.blank; if(!useBgImg()){ S.decorOn=true; S.bg=S_START.bg; S.bgStyle=S_START.bgStyle; } } S.tid=b.dataset.id; rebuild(false,true); };
   $('sizes').innerHTML=Object.entries(SIZES).map(([k,v])=>`<button type="button" class="chip" data-v="${k}" aria-pressed="false">${v.n}<small>${v.d}</small></button>`).join('');
-  $('sizes').onclick=e=>{ const b=e.target.closest('.chip'); if(!b||b.dataset.v===S.size) return; checkpoint(); setSize(b.dataset.v); rebuild(); };
+  $('sizes').onclick=e=>{ const b=e.target.closest('.chip'); if(!b||b.dataset.v===S.size) return; checkpoint(); const was={}; Object.keys(S.els||{}).forEach(k=>{ was[k]=!!(S.els[k]&&S.els[k].on); }); const fl=S.flat, bl=S.blank; setSize(b.dataset.v); rebuild();
+    // 불러온 소재·빈 화면에서 꺼 둔 칸(템플릿 예시 문구·샘플 상품)이 사이즈를 바꿨다고 다시 켜지지 않게 해요
+    Object.keys(was).forEach(k=>{ if(!was[k]&&S.els[k]){ S.els[k].on=false; } }); S.flat=fl; if(bl) S.blank=bl; syncLeft(); renderInspector(); scheduleRender(); scheduleThumbs(); save(); };
   $('bgSw').innerHTML=BG_SW.map(c=>`<button type="button" class="sw" data-c="${c}" style="background:${c}" aria-label="배경 ${c}"></button>`).join('');
   $('acSw').innerHTML=AC_SW.map(c=>`<button type="button" class="sw" data-c="${c}" style="background:${c}" aria-label="포인트 ${c}"></button>`).join('');
   // 배경색을 바꿨는데 위에 덮인 배경(피그마 배경 레이어·배경 이미지)에 가려 안 보이면, 그걸 치워서 색이 보이게 해요
