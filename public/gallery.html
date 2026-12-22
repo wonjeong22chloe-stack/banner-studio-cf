@@ -129,7 +129,7 @@ h1{font-size:19px;font-weight:700;margin:0;letter-spacing:-.01em}
 .upitem .sub{font-size:11.5px;color:var(--muted);margin-top:3px}
 .upitem .hb{width:34px;height:34px;border-radius:50%;border:1px solid var(--line);background:var(--panel);cursor:pointer;color:var(--muted);font-size:16px}
 .upitem .hb[aria-pressed="true"]{background:var(--heart);border-color:var(--heart);color:#fff}
-.upitem .st{font-size:12px;color:var(--muted);min-width:44px;text-align:right}
+.upitem .st{font-size:12px;color:var(--muted);min-width:44px;max-width:180px;text-align:right;word-break:keep-all}
 .upitem .st.ok{color:var(--accent);font-weight:600} .upitem .st.err{color:var(--heart)} .upitem .st.skip{color:var(--muted);font-weight:600}
 .drophint{border:2px dashed var(--line);border-radius:10px;padding:18px;text-align:center;color:var(--muted);cursor:pointer}
 .drophint:hover,.drophint.on{border-color:var(--accent);color:var(--fg);background:var(--accent-soft)}
@@ -574,13 +574,13 @@ async function doUpload(){
       const cid=newCid();
       const r=await fetch('/api/live?event=1',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({sid:browserId()+'-up',cid,name:who||'이름 없음',type:'upload',thumb,tid:'',tname:'직접 올린 소재',size:`${img.naturalWidth}x${img.naturalHeight}`,headline:'',title:(it.title||'').trim().slice(0,40),cid,made:it.made,
         ...(meta&&meta.state?{state:meta.state,imgs:meta.imgs||null,tid:meta.tid||'',tname:meta.tname||'직접 올린 소재'}:{})})});
-      if(!r.ok) throw new Error('소재 등록 '+r.status); const j=await r.json();
-      const r2=await fetch('/api/live/'+encodeURIComponent(j.id)+'/full',{method:'PUT',headers:{'content-type':'image/jpeg'},body:full}); if(!r2.ok) throw new Error('큰 이미지 '+r2.status);
+      if(!r.ok){ let m=''; try{ const j0=await r.json(); m=j0.message||j0.code||''; }catch(_){} throw new Error('소재 등록 '+r.status+(m?' · '+m:'')); } const j=await r.json();
+      const r2=await fetch('/api/live/'+encodeURIComponent(j.id)+'/full',{method:'PUT',headers:{'content-type':'image/jpeg'},body:full}); if(!r2.ok){ let m=''; try{ const j0=await r2.json(); m=j0.message||j0.code||''; }catch(_){} throw new Error('큰 이미지 '+r2.status+(m?' · '+m:'')); }
       if(isSvg(it.file)&&!(meta&&meta.state)){ const res=await putSvg(j.id,src).catch(()=>'fail'); if(res!=='ok') it.noLayer=true; }
       if(n.length>=2) seen.set(n,{key:cid,title:it.title,latest:{id:j.id,type:'upload'},events:[{id:j.id,svg:!it.noLayer&&isSvg(it.file)}]});
       if(it.fav) await fetch('/api/live?fav=1',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({key:cid,fav:true,name:who})});
       it.done=true; ok++; st.className='st ok'; st.textContent=it.noLayer?'완료 (레이어 없이)':'완료'; if(it.noLayer) st.title='SVG가 너무 커서 이미지로만 올렸어요. 사진 크기를 줄여 다시 내보내 주세요';
-    }catch(e){ fail++; st.className='st err'; const msg=String(e&&e.message||e||''); st.textContent=msg==='too_large'?'실패 (SVG가 너무 커요)':'실패'; st.title=msg==='too_large'?'피그마에서 이미지 크기를 줄여 다시 내보내 주세요':`어디서 멈췄는지: ${step||'?'}${msg?' · '+msg:''}`; st.style.cursor='help'; }
+    }catch(e){ fail++; st.className='st err'; const msg=String(e&&e.message||e||''); st.textContent=msg==='too_large'?'실패 (SVG가 너무 커요)':`실패 · ${step||''}${msg?' ('+msg.slice(0,90)+')':''}`; try{ console.warn('upload fail',it.file&&it.file.name,step,e); }catch(_){} st.title=msg==='too_large'?'피그마에서 이미지 크기를 줄여 다시 내보내 주세요':`어디서 멈췄는지: ${step||'?'}${msg?' · '+msg:''}`; st.style.cursor='help'; }
     upModal.querySelector('#upSt').textContent=`${ok+skip+fail} / ${todo.length}`;
   }
   uploading=false; syncUp(); await load(true);

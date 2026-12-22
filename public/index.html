@@ -286,6 +286,17 @@ input[type=range]{width:100%;accent-color:var(--accent)}
 .overlay img{max-width:100%;max-height:60vh;display:block;margin:auto}
 .prods{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:8px}
 .prods:empty{display:none}
+.prows{display:grid;gap:6px;margin-bottom:8px}.prows:empty{display:none}
+.prow{display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:10px;padding:5px 8px;background:var(--panel)}
+.prow[aria-current="true"]{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+.prow .pt{width:40px;height:40px;flex:none;aspect-ratio:auto}
+.prow .pm{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}.prow .pc{display:flex;align-items:center;gap:4px}
+.prow .pn{min-width:0;font-size:12.5px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;cursor:pointer}
+.prow .qty{display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;flex:none}
+.prow .qty button{border:0;background:transparent;padding:3px 8px;font:600 11.5px var(--sans,inherit);color:var(--muted);cursor:pointer}
+.prow .qty button[aria-pressed="true"]{background:var(--fg);color:var(--panel)}
+.prow .pa{border:0;background:transparent;cursor:pointer;font-size:12px;color:var(--muted);padding:2px 4px}
+.prow .pa.del{color:#c0392b}
 .pt,.lg{position:relative;border:1.5px solid var(--line);border-radius:8px;background:var(--check);cursor:pointer;padding:0;overflow:hidden}
 .pt{aspect-ratio:1/1}
 .pt img{width:100%;height:100%;object-fit:contain;display:block}
@@ -350,11 +361,13 @@ input[type=range]{width:100%;accent-color:var(--accent)}
     </section>
     <section class="sec">
       <h2>2 · 상품 이미지 <span class="row" style="gap:6px"><button class="btn small" id="arrangeBtn" type="button">자동 정렬</button><button class="btn small" id="sampleBtn" type="button">샘플로</button></span></h2>
-      <div class="prods" id="prodList"></div>
+      <div class="prows" id="prodList"></div>
       <label class="drop" id="dropProduct" for="fileProduct">
         <div><b id="prodName">상품 이미지 추가</b><span>여러 장 한 번에 선택 가능 · 클릭·드래그·붙여넣기 (배경 투명 PNG 추천)</span></div>
       </label>
       <input type="file" id="fileProduct" accept="image/*" multiple hidden>
+      <label class="vis" style="display:flex;gap:6px;align-items:center;margin:-2px 0 4px;font-size:12.5px"><input type="checkbox" id="autoKnock"> 흰 배경 자동 지우기 <span class="hint">흰 배경 상품컷은 누끼로 들어가요 · 투명 PNG는 그대로</span></label>
+      <label class="vis" style="display:flex;gap:6px;align-items:center;margin:0 0 10px;font-size:12.5px"><input type="checkbox" id="plusSep"> 서로 다른 상품 사이에 + 표시</label>
       <details class="lib" id="libWrap" open>
         <summary>상품컷 라이브러리 <span id="libCount"></span></summary>
         <div class="row" style="margin:8px 0">
@@ -384,6 +397,8 @@ input[type=range]{width:100%;accent-color:var(--accent)}
       <div id="bgImageBox" hidden>
         <label class="drop" id="dropBg" for="fileBg" style="margin-bottom:10px"><img id="bgThumb" alt="" hidden style="width:56px;height:56px;object-fit:cover;border-radius:6px;flex:none"><div><b id="bgName">배경 이미지 올리기</b><span>클릭·드래그·붙여넣기(이 칸에 마우스를 올리고 Ctrl+V) · 배너 비율에 맞게 꽉 채워요</span></div></label>
         <input type="file" id="fileBg" accept="image/*" hidden>
+        <div class="field"><label for="bgZoom">확대 <code id="bgZoomV"></code></label><input type="range" id="bgZoom" min="1" max="4" step="0.05"></div>
+        <div class="row" style="margin:-2px 0 10px;gap:6px"><button class="btn small" id="bgPan" type="button" aria-pressed="false" title="켜면 캔버스를 끌어서 배경 이미지만 움직여요">✥ 배경 위치 맞추기</button><button class="btn small" id="bgReset" type="button">가운데로</button><span class="hint" style="flex:1">빈 곳을 끌어도 배경이 움직여요</span></div>
         <div class="field"><label for="bgDim">어둡게 <code id="bgDimV"></code></label><input type="range" id="bgDim" min="0" max="0.7" step="0.05"></div>
         <div class="field"><label for="bgLight">밝게 <code id="bgLightV"></code></label><input type="range" id="bgLight" min="0" max="0.7" step="0.05"></div>
         <div class="row" style="margin-bottom:12px"><button class="btn small" id="bgClear" type="button" style="margin-left:auto">이미지 지우기</button></div>
@@ -1099,10 +1114,12 @@ function textBlock(el,key){
     for(const ch of t) tw += /[0-9]/.test(ch) ? sz*.86 : mctx.measureText(ch).width+sz*.12;
     return {m, bw:tw, bh:sz*1.4, padX:0};
   }
-  if(el.full) return {m, bw:W(), bh:m.h+sz*1.2, padX:sz*.8};
+  if(el.full) return {m, bw:W()-2*barInset(el), bh:m.h+sz*1.2, padX:sz*.8};
   if(el.pill) return {m, bw:m.w+sz*1.5, bh:m.h+sz*.62, padX:sz*.75};
   return {m, bw:m.w, bh:m.h, padX:0};
 }
+const barInset=el=>W()*Math.max(0,Math.min(25,+el.barIn||0))/100;
+const barRad=(el,bh)=>Math.max(0,Math.min(100,+el.barR||0))/100*bh/2;
 function boxOf(key, els){
   const el=(els||S.els)[key];
   if(key==='product'){ const r=productRect(el); return r; }
@@ -1112,7 +1129,7 @@ function boxOf(key, els){
   if(key==='days'){ const hh=el.size*2.3; return {x:el.x-el.w/2,y:el.y-hh/2,w:el.w,h:hh}; }
   if(STYLED.includes(key)){
     const b=textBlock(el,key);
-    if(el.full) return {x:0,y:el.y-b.bh/2,w:W(),h:b.bh};
+    if(el.full) return {x:barInset(el),y:el.y-b.bh/2,w:b.bw,h:b.bh};
     const x = el.align==='left'? el.x : el.align==='right'? el.x-b.bw : el.x-b.bw/2;
     return {x,y:el.y-b.bh/2,w:b.bw,h:b.bh};
   }
@@ -1159,6 +1176,12 @@ function objBox(o){ const r=o.s*(o.kind==='cloud'?.85:1.05); return {x:o.x-r,y:o
 /* background image (kept in memory + this browser) */
 let bgImg=null, bgAvg=null;
 const useBgImg = () => S.bgMode==='image' && bgImg;
+/* 배경 이미지 위치·확대: 확대(bgZoom 1~4)와 좌우·상하 위치(bgX·bgY -1~1, 0이 가운데) */
+function bgRect(w,h){ const z=Math.max(1,Math.min(4,+S.bgZoom||1)), k=Math.max(w/bgImg.width,h/bgImg.height)*z, dw=bgImg.width*k, dh=bgImg.height*k;
+  const ox=dw-w, oy=dh-h, fx=Math.max(-1,Math.min(1,+S.bgX||0)), fy=Math.max(-1,Math.min(1,+S.bgY||0));
+  return {x:-ox*(1+fx)/2, y:-oy*(1+fy)/2, w:dw, h:dh, ox, oy}; }
+const bgCanMove=()=>{ if(!useBgImg()) return false; const r=bgRect(W(),H()); return r.ox>1||r.oy>1; };
+let BGPAN=false;
 function effBg(){ if(!useBgImg()) return S.bg; let c=bgAvg||S.bg; if(S.bgDim) c=mix(c,'#000000',S.bgDim); if(S.bgLight) c=mix(c,'#FFFFFF',S.bgLight); return c; }
 let decorOnly=false; // true: draw only the template's decorations on a transparent canvas (꾸밈만 가져오기)
 function drawBg(c,tid,els,w,h){
@@ -1170,8 +1193,7 @@ function drawBg(c,tid,els,w,h){
   } else c.fillStyle=S.bg;
   c.fillRect(0,0,w,h);
   if(useBgImg()){
-    const k=Math.max(w/bgImg.width,h/bgImg.height), dw=bgImg.width*k, dh=bgImg.height*k;
-    c.drawImage(bgImg,(w-dw)/2,(h-dh)/2,dw,dh);
+    const r=bgRect(w,h); c.drawImage(bgImg,r.x,r.y,r.w,r.h);
     if(S.bgDim){ c.fillStyle=`rgba(0,0,0,${S.bgDim})`; c.fillRect(0,0,w,h); }
     if(S.bgLight){ c.fillStyle=`rgba(255,255,255,${S.bgLight})`; c.fillRect(0,0,w,h); }
   }
@@ -1281,9 +1303,9 @@ function drawText(c,el,key){
   const t=S.texts[key]||''; if(!t.trim()) return;
   const b=textBlock(el,key), m=b.m, sz=el.size, f=fontStr(el,sz); ensureFont(f,t);
   c.save(); c.translate(el.x,el.y); if(el.rot) c.rotate(el.rot*Math.PI/180);
-  let bx = el.full ? -el.x : el.align==='left'? 0 : el.align==='right'? -b.bw : -b.bw/2;
+  let bx = el.full ? -el.x+barInset(el) : el.align==='left'? 0 : el.align==='right'? -b.bw : -b.bw/2;
   const by=-b.bh/2, col=el.color||autoInk(el);
-  if(el.pill||el.full){ c.fillStyle=pillColor(el); c.beginPath(); c.roundRect(bx,by,b.bw,b.bh,el.full?0:Math.min(b.bh/2,sz*.9)); c.fill(); }
+  if(el.pill||el.full){ c.fillStyle=pillColor(el); c.beginPath(); c.roundRect(bx,by,b.bw,b.bh,el.full?barRad(el,b.bh):Math.min(b.bh/2,sz*.9)); c.fill(); }
   c.font=f; c.textBaseline='middle';
   if(el.style==='digits'){
     let x=bx; c.textAlign='center';
@@ -1295,7 +1317,7 @@ function drawText(c,el,key){
     }
     c.restore(); return;
   }
-  const lh=sz*LH, top=-m.h/2, al=el.full?'center':el.align, tx = el.full? 0 : al==='left'? bx+b.padX : al==='right'? bx+b.bw-b.padX : bx+b.bw/2;
+  const lh=sz*LH, top=-m.h/2, al=el.full?'center':el.align, tx = el.full? bx+b.bw/2 : al==='left'? bx+b.padX : al==='right'? bx+b.bw-b.padX : bx+b.bw/2;
   c.textAlign=al; c.lineJoin='round'; c.lineCap='round';
   if(!el.color && el.alpha && fxOf(el)==='none') c.globalAlpha=el.alpha;
   renderTextFx(c, el, m.lines, tx, i=>top+lh*(i+.5)+sz*.04, col, {bx,by,bw:b.bw,bh:b.bh});
@@ -1470,6 +1492,17 @@ function drawLogo(c,el){
   });
   c.restore();
 }
+/* 서로 다른 상품 사이 + 표시 (같은 줄에 나란히 있을 때) */
+function drawPlusSeps(c,el,items){
+  const vis=items.map((it,i)=>({it,i})).filter(o=>o.it&&!o.it.hidden&&prodImgs[o.i]&&!prodImgs[o.i].sample).map(o=>({...o,r:itemRect(o.i,el,items)})).sort((a,b)=>(a.r.x+a.r.w/2)-(b.r.x+b.r.w/2));
+  let dark=false; try{ const [r,g,b]=hex2rgb(toHex(effBg())); dark=(r*299+g*587+b*114)/1000<140; }catch(e){}
+  for(let k=0;k+1<vis.length;k++){ const A=vis[k], B=vis[k+1]; if((prodImgs[A.i].gid||A.i)===(prodImgs[B.i].gid||B.i)) continue;
+    const ov=Math.min(A.r.y+A.r.h,B.r.y+B.r.h)-Math.max(A.r.y,B.r.y); if(ov<Math.min(A.r.h,B.r.h)*.3) continue;
+    const ax=A.r.x+A.r.w, bx=B.r.x, x=ax<bx?(ax+bx)/2:(A.r.x+A.r.w/2+B.r.x+B.r.w/2)/2, y=(Math.max(A.r.y,B.r.y)+Math.min(A.r.y+A.r.h,B.r.y+B.r.h))/2;
+    const sz=Math.min(A.r.h,B.r.h)*.12, lw=sz*.28;
+    c.save(); c.lineCap='round'; c.lineWidth=lw; c.strokeStyle=dark?'#FFFFFF':'#1D2433'; c.shadowColor=dark?'rgba(0,0,0,.35)':'rgba(255,255,255,.6)'; c.shadowBlur=lw;
+    c.beginPath(); c.moveTo(x-sz/2,y); c.lineTo(x+sz/2,y); c.moveTo(x,y-sz/2); c.lineTo(x,y+sz/2); c.stroke(); c.restore(); }
+}
 function drawProduct(c,el,items){
   if(!items){ if(S.items.length!==prodImgs.length) arrangeItems(); items=S.items; }
   const Sm=SM();
@@ -1616,12 +1649,13 @@ function drawScene(c,k,tid,els,objects,overlay,shapes,items){
   if(els.cards&&els.cards.on) drawCards(c,els.cards);
   if(els.days&&els.days.on) drawDays(c,els.days);
   drawShapes(c,shapes,'under');
-  if(els.product.on) drawProduct(c,els.product,items);
+  let its=null; if(els.product.on){ its=items||((S.items.length!==prodImgs.length&&arrangeItems()),S.items); drawProduct(c,els.product,its.map(it=>it&&it.over?Object.assign({},it,{hidden:true}):it)); if(S.plusSep) drawPlusSeps(c,els.product,its); }
   if(layer==='front') objects.forEach(o=>drawObj(c,o));
   drawShapes(c,shapes,'over');
   ['headline','sub','date','time','percent','benefit','bar'].forEach(kk=>{ if(els[kk]&&els[kk].on) drawText(c,els[kk],kk); });
   if(els.cta.on) drawCta(c,els.cta);
   if(els.badge.on) drawBadge(c,els.badge);
+  if(its&&its.some(it=>it&&it.over)) drawProduct(c,els.product,its.map(it=>it&&!it.over?Object.assign({},it,{hidden:true}):it)); // ‘맨 앞으로’ 한 상품은 글자·띠 위에
   drawTopDecor(c,tid,w,h);
   if(els.logo.on) drawLogo(c,els.logo);
   drawShapes(c,shapes,'top');
@@ -1786,25 +1820,72 @@ function makeSample(){
 function useSample(){
   const img=makeSample(); img.onload=()=>{ prodImgs=[{img,name:'샘플',sample:true}]; arrangeItems(); if(sel&&sel.type==='prod') sel=null; updateProdUI(); renderInspector(); scheduleRender(); scheduleThumbs(); save(); };
 }
+/* 상품 묶음(gid): ×2·×3은 같은 상품을 여러 개 놓아요 (같은 gid의 복사본) */
+let GIDN=0; const newGid=()=>'g'+Date.now().toString(36)+(GIDN++);
+function ensureGids(){ prodImgs.forEach(p=>{ if(p&&!p.gid) p.gid=newGid(); }); }
+function prodGroups(){ ensureGids(); const out=[]; prodImgs.forEach((p,i)=>{ const g=out.find(x=>x.gid===p.gid); if(g) g.idx.push(i); else out.push({gid:p.gid,idx:[i],p}); }); return out; }
+function setQty(gid,n){
+  const idx=prodImgs.map((p,i)=>p.gid===gid?i:-1).filter(i=>i>=0); if(!idx.length) return; checkpoint();
+  const base=prodImgs[idx[0]];
+  if(n>idx.length){ const at=idx[idx.length-1]+1; const add=[]; for(let k=idx.length;k<n;k++) add.push({img:base.img,name:base.name,libId:base.libId,gid,copy:true}); prodImgs.splice(at,0,...add); }
+  else if(n<idx.length){ idx.slice(n).reverse().forEach(i=>prodImgs.splice(i,1)); }
+  // 같은 상품끼리 붙어 있게 정렬해요
+  const order=[]; prodGroups().forEach(g=>g.idx.forEach(i=>order.push(prodImgs[i]))); prodImgs=order;
+  arrangeItems(); if(sel&&sel.type==='prod') sel=null; updateProdUI(); renderInspector(); changed(true);
+}
+function removeGroup(gid){ checkpoint(); const keep=prodImgs.filter(p=>p.gid!==gid); prodImgs=keep.length?keep:[]; if(!prodImgs.length){ useSample(); return; } arrangeItems(); sel=null; updateProdUI(); renderInspector(); changed(true); }
 function updateProdUI(){
-  const box=$('prodList');
-  box.innerHTML=prodImgs.map((p,i)=>`<button type="button" class="pt" data-i="${i}" aria-pressed="${!!(sel&&sel.type==='prod'&&sel.i===i)}" aria-label="상품 ${i+1} 선택"><img alt=""><span class="no">${p.sample?'샘플':i+1}</span>${p.sample?`<span class="x" role="button" data-x="${i}" aria-label="샘플 숨기기" title="샘플 숨기기">✕</span>`:''}${p.sample?'':`<span class="x" role="button" data-x="${i}" aria-label="상품 ${i+1} 빼기">✕</span><span class="star" role="button" data-star="${i}" title="${p.libId?'라이브러리에 저장됨':'라이브러리에 저장'}" aria-label="상품 ${i+1} 라이브러리에 저장">${p.libId?'★':'☆'}</span>`}</button>`).join('');
-  box.querySelectorAll('.pt').forEach((b,i)=>{ b.querySelector('img').src=prodImgs[i].img.src; });
+  const box=$('prodList'), gs=prodGroups();
+  box.innerHTML=gs.map(g=>{ const p=g.p, i=g.idx[0], cur=!!(sel&&sel.type==='prod'&&g.idx.includes(sel.i));
+    return `<div class="prow" data-g="${g.gid}" aria-current="${cur}"><button type="button" class="pt" data-i="${i}" aria-label="상품 ${i+1} 선택"><img alt=""></button>
+      <span class="pm"><span class="pn" data-i="${i}" title="${esc(p.name||'')}">${p.sample?'샘플':esc(String(p.name||'상품').replace(/\.[a-z0-9]+$/i,''))}</span><span class="pc">
+      ${p.sample?'':`<span class="qty" role="group" aria-label="개수">${[1,2,3,4].map(n=>`<button type="button" data-q="${n}" aria-pressed="${g.idx.length===n}">×${n}</button>`).join('')}</span>
+      <button type="button" class="pa" data-star="${i}" title="${p.libId?'라이브러리에 저장됨':'라이브러리에 저장'}">${p.libId?'★':'☆'}</button>`}
+      <button type="button" class="pa del" data-del="${g.gid}" title="${p.sample?'샘플 숨기기':'빼기'}" style="margin-left:auto">${p.sample?'숨기기':'빼기'}</button></span></span></div>`; }).join('');
+  box.querySelectorAll('.prow').forEach(r=>{ const g=gs.find(x=>x.gid===r.dataset.g); if(g) r.querySelector('img').src=g.p.img.src; });
   box.onclick=e=>{
-    const x=e.target.closest('[data-x]'); if(x){ e.stopPropagation(); sel={type:'prod',i:+x.dataset.x}; delSel(); return; }
-    const st=e.target.closest('[data-star]'); if(st){ e.stopPropagation(); saveToLib(prodImgs[+st.dataset.star]); return; }
-    const b=e.target.closest('.pt'); if(!b) return; if(!S.els.product.on){ S.els.product.on=true; S.els.product._userOn=true; }
+    const q=e.target.closest('[data-q]'); if(q){ setQty(q.closest('.prow').dataset.g,+q.dataset.q); return; }
+    const d=e.target.closest('[data-del]'); if(d){ const g=gs.find(x=>x.gid===d.dataset.del); if(g&&g.p.sample){ sel={type:'prod',i:g.idx[0]}; delSel(); } else removeGroup(d.dataset.del); return; }
+    const st=e.target.closest('[data-star]'); if(st){ saveToLib(prodImgs[+st.dataset.star]); return; }
+    const b=e.target.closest('[data-i]'); if(!b) return; if(!S.els.product.on){ S.els.product.on=true; S.els.product._userOn=true; }
     sel={type:'prod',i:+b.dataset.i}; updateProdUI(); renderInspector(); scheduleRender();
   };
   $('prodName').textContent = productIsSample() ? '상품 이미지 올리기' : '상품 이미지 더 추가';
   $('sampleBtn').hidden=productIsSample(); $('arrangeBtn').hidden=prodImgs.length<2;
+  const ak=$('autoKnock'); if(ak) ak.checked=S.autoKnock!==false; const ps=$('plusSep'); if(ps) ps.checked=!!S.plusSep;
 }
+/* 흰 배경 상품컷 → 누끼: 가장자리에서 이어진 흰색만 투명하게 지우고, 남은 부분만 잘라내요 */
+function knockWhite(img){
+  try{
+    const mx=1600, k=Math.min(1,mx/Math.max(img.naturalWidth||img.width,img.naturalHeight||img.height)), w=Math.max(1,Math.round((img.naturalWidth||img.width)*k)), h=Math.max(1,Math.round((img.naturalHeight||img.height)*k));
+    const c=document.createElement('canvas'); c.width=w; c.height=h; const g=c.getContext('2d',{willReadFrequently:true}); g.drawImage(img,0,0,w,h);
+    const id=g.getImageData(0,0,w,h), d=id.data;
+    let tot=0, white=0, clear=0; const edge=(x,y)=>{ const i=(y*w+x)*4; tot++; if(d[i+3]<250){ clear++; return; } const mn=Math.min(d[i],d[i+1],d[i+2]), mxv=Math.max(d[i],d[i+1],d[i+2]); if(mn>=236&&mxv-mn<=18) white++; };
+    for(let x=0;x<w;x+=2){ edge(x,0); edge(x,h-1); } for(let y=0;y<h;y+=2){ edge(0,y); edge(w-1,y); }
+    if(clear/tot>.05||white/tot<.6) return null;
+    const bgp=i=>{ const mn=Math.min(d[i],d[i+1],d[i+2]), mxv=Math.max(d[i],d[i+1],d[i+2]); return d[i+3]>0&&mn>=226&&mxv-mn<=24; };
+    const seen=new Uint8Array(w*h), q=new Int32Array(w*h); let qh=0, qt=0;
+    const push=(x,y)=>{ const p=y*w+x; if(seen[p]) return; seen[p]=1; if(bgp(p*4)) q[qt++]=p; };
+    for(let x=0;x<w;x++){ push(x,0); push(x,h-1); } for(let y=0;y<h;y++){ push(0,y); push(w-1,y); }
+    while(qh<qt){ const p=q[qh++], x=p%w, y=(p/w)|0; d[p*4+3]=0;
+      if(x>0) push(x-1,y); if(x<w-1) push(x+1,y); if(y>0) push(x,y-1); if(y<h-1) push(x,y+1); }
+    // 가장자리 부드럽게: 지운 곳과 맞닿은 밝은 픽셀은 조금 투명하게
+    for(let p=0;p<w*h;p++){ const i=p*4; if(!d[i+3]) continue; const x=p%w, y=(p/w)|0;
+      const nb=(x>0&&!d[i-1])||(x<w-1&&!d[i+7])||(y>0&&!d[i-w*4+3])||(y<h-1&&!d[i+w*4+3]); if(!nb) continue;
+      const mn=Math.min(d[i],d[i+1],d[i+2]); if(mn>200) d[i+3]=Math.round(d[i+3]*Math.max(.25,(255-mn)/55)); }
+    let x0=w, y0=h, x1=-1, y1=-1; for(let y=0;y<h;y++) for(let x=0;x<w;x++){ if(d[(y*w+x)*4+3]>8){ if(x<x0)x0=x; if(x>x1)x1=x; if(y<y0)y0=y; if(y>y1)y1=y; } }
+    if(x1<0||(x1-x0+1)*(y1-y0+1)<w*h*.02) return null;
+    g.putImageData(id,0,0); const o=document.createElement('canvas'); o.width=x1-x0+1; o.height=y1-y0+1; o.getContext('2d').drawImage(c,x0,y0,o.width,o.height,0,0,o.width,o.height);
+    return new Promise(res=>{ const im=new Image(); im.onload=()=>res(im); im.onerror=()=>res(null); im.src=o.toDataURL('image/png'); });
+  }catch(e){ return null; }
+}
+async function prepProd(img){ if(S.autoKnock===false||!img) return img; const k=await knockWhite(img); return k||img; }
 function loadFile(file,cb,fail){
   if(!file||!file.type.startsWith('image/')){ toast('이미지 파일만 올릴 수 있어요'); fail&&fail(); return; }
   const fr=new FileReader(); fr.onload=()=>{ const img=new Image(); img.onload=()=>cb(img); img.onerror=()=>{ toast('이미지를 읽지 못했어요. 다른 파일로 시도해 주세요'); fail&&fail(); }; img.src=fr.result; }; fr.readAsDataURL(file);
 }
 function pickFile(cb){ const inp=document.createElement('input'); inp.type='file'; inp.accept='image/*'; inp.onchange=()=>{ if(inp.files[0]) cb(inp.files[0]); }; inp.click(); }
-function replaceProduct(i,file){ loadFile(file,img=>{ checkpoint(); const wasSample=prodImgs[i]&&prodImgs[i].sample; prodImgs[i]={img,name:file.name};
+function replaceProduct(i,file){ loadFile(file,async img=>{ img=await prepProd(img); checkpoint(); const wasSample=prodImgs[i]&&prodImgs[i].sample; prodImgs[i]={img,name:file.name};
   if(wasSample&&prodImgs.length===1) arrangeItems(); updateProdUI(); changed(true); renderInspector(); toast(`상품 ${i+1} 이미지를 바꿨어요`); }); }
 function setCardPic(i,file){ loadFile(file,img=>{ checkpoint(); cardPics[i]={img,name:file.name}; const t=cardTarget(i); delete t.s; delete t.dx; delete t.dy; changed(true); renderInspector(); toast(`카드 ${i+1} 이미지를 넣었어요`); }); }
 /* ---------- product-shot library (this browser, IndexedDB) ---------- */
@@ -1957,7 +2038,7 @@ function openLibModal(){
 function libImage(item){ return new Promise((res,rej)=>{ const im=new Image(); im.onload=()=>res(im); im.onerror=rej; im.src=item.url; }); }
 async function useLib(id){
   const item=lib.find(l=>l.id===id); if(!item) return;
-  const img=await libImage(item); checkpoint();
+  const img=await prepProd(await libImage(item)); checkpoint();
   if(productIsSample()) prodImgs=[];
   prodImgs.push({img,name:item.name,libId:item.id}); arrangeItems();
   if(!S.els.product.on){ S.els.product.on=true; S.els.product._userOn=true; }
@@ -1985,7 +2066,7 @@ function bindLibPicker(id, cb){ const box=$(id); if(!box) return; box.querySelec
 function addProducts(files){
   files=[...(files||[])].filter(f=>f&&f.type&&f.type.startsWith('image/'));
   if(!files.length){ toast('이미지 파일만 올릴 수 있어요'); return; }
-  Promise.all(files.map(f=>new Promise(res=>loadFile(f,img=>res({img,name:f.name}),()=>res(null))))).then(list=>{
+  Promise.all(files.map(f=>new Promise(res=>loadFile(f,async img=>res({img:await prepProd(img),name:f.name}),()=>res(null))))).then(list=>{
     list=list.filter(Boolean); if(!list.length) return;
     checkpoint();
     if(productIsSample()) prodImgs=[];
@@ -2046,6 +2127,9 @@ function buildLeft(){
   ['dragleave','drop'].forEach(ev=>db.addEventListener(ev,()=>db.classList.remove('over')));
   db.addEventListener('drop',e=>{ e.preventDefault(); e.stopPropagation(); setBgImage(e.dataTransfer.files[0]); });
   $('bgDim').oninput=e=>{ S.bgDim=+e.target.value; changed(true); };
+  $('bgZoom').oninput=e=>{ S.bgZoom=+e.target.value; changed(true); };
+  $('bgPan').onclick=()=>{ BGPAN=!BGPAN; $('bgPan').setAttribute('aria-pressed',BGPAN); canvas.style.cursor=BGPAN?'move':''; if(BGPAN){ sel=null; renderInspector(); scheduleRender(); toast('캔버스를 끌어 배경 위치를 맞추세요 · 다시 누르면 꺼져요'); } };
+  $('bgReset').onclick=()=>{ checkpoint(); S.bgX=0; S.bgY=0; S.bgZoom=1; changed(true); };
   $('bgLight').oninput=e=>{ S.bgLight=+e.target.value; changed(true); };
   $('bgDecor').onchange=e=>{ S.decorOn=e.target.checked; changed(true); };
   $('decMain').oninput=e=>{ S.decorMain=e.target.value; changed(true); };
@@ -2053,6 +2137,8 @@ function buildLeft(){
   $('decAuto').onclick=()=>{ S.decorMain=null; S.decorSoft=null; changed(true); };
   $('bgClear').onclick=()=>{ checkpoint(); bgImg=null; bgAvg=null; S.bgMode='color'; try{ localStorage.removeItem('banner-studio-bgimg'); }catch(e){} changed(true); };
   $('fileProduct').onchange=e=>{ addProducts(e.target.files); e.target.value=''; };
+  $('autoKnock').onchange=e=>{ S.autoKnock=e.target.checked; save(); toast(e.target.checked?'이제 흰 배경 상품컷은 누끼로 들어가요 (새로 넣는 상품부터)':'상품컷을 원본 그대로 넣어요'); };
+  $('plusSep').onchange=e=>{ checkpoint(); S.plusSep=e.target.checked; changed(true); };
   $('sampleBtn').onclick=e=>{ e.preventDefault(); checkpoint(); useSample(); };
   $('arrangeBtn').onclick=e=>{ e.preventDefault(); checkpoint(); arrangeItems(); changed(true); renderInspector(); toast('상품을 자동으로 다시 배치했어요'); };
   const dp=$('dropProduct');
@@ -2138,6 +2224,7 @@ function syncLeft(){
   document.querySelectorAll('#bgMode button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===S.bgMode));
   $('bgImageBox').hidden = S.bgMode!=='image';
   $('bgDim').value=S.bgDim; $('bgDimV').textContent=Math.round(S.bgDim*100)+'%';
+  $('bgZoom').value=+S.bgZoom||1; $('bgZoomV').textContent=Math.round((+S.bgZoom||1)*100)+'%';
   $('bgLight').value=S.bgLight; $('bgLightV').textContent=Math.round(S.bgLight*100)+'%';
   $('bgDecor').checked=S.decorOn!==false; $('decorColors').style.opacity=S.decorOn===false?.4:1;
   $('decMain').value=toHex(DM()); $('decSoft').value=toHex(DS()); $('decAuto').disabled=!S.decorMain&&!S.decorSoft;
@@ -2354,7 +2441,7 @@ function renderInspector(){
         <p class="hint" style="margin:4px 0 0">캔버스의 이 상품 위로 파일을 끌어다 놓아도 바뀌어요</p>${libPicker('p-libpick')}</div>
       ${rangeF('p-s','크기 (%)',it.s*100,10,250,1)}
       ${rangeF('p-irot','회전',it.rot||0,-45,45,1)}
-      <div class="field"><span class="lbl">겹침 순서</span><div class="row"><button type="button" class="btn small" id="p-front" ${(it.z||0)===top?'disabled':''}>맨 앞으로</button><button type="button" class="btn small" id="p-backz" ${(it.z||0)===bot?'disabled':''}>맨 뒤로</button></div></div>
+      <div class="field"><span class="lbl">겹침 순서</span><div class="row"><button type="button" class="btn small" id="p-front" ${(it.z||0)===top&&it.over?'disabled':''} title="글자·하단띠·버튼보다도 앞으로 와요">맨 앞으로</button><button type="button" class="btn small" id="p-backz" ${(it.z||0)===bot?'disabled':''}>맨 뒤로</button></div></div>
       <div class="row"><button type="button" class="btn small" id="p-group">전체 묶음 선택</button><button type="button" class="btn small" id="p-del">${pi.sample?'샘플 숨기기':'이 이미지 빼기'}</button></div>
     </section>${backBtn()}`;
     box.innerHTML=h; $('p-thumb').src=pi.img.src;
@@ -2362,9 +2449,9 @@ function renderInspector(){
     bindRange('p-irot',v=>{ it.rot=v; });
     $('p-replace').onclick=()=>pickFile(f=>replaceProduct(sel.i,f));
     const pl=$('p-lib'); if(pl) pl.onclick=()=>saveToLib(pi);
-    { const i=sel.i; bindLibPicker('p-libpick',(img,l)=>{ checkpoint(); prodImgs[i]={img,name:l.name,libId:l.id}; updateProdUI(); changed(true); renderInspector(); }); }
-    $('p-front').onclick=()=>{ checkpoint(); it.z=top+1; changed(true); renderInspector(); };
-    $('p-backz').onclick=()=>{ checkpoint(); it.z=bot-1; changed(true); renderInspector(); };
+    { const i=sel.i; bindLibPicker('p-libpick',async (img,l)=>{ img=await prepProd(img); checkpoint(); prodImgs[i]={img,name:l.name,libId:l.id}; updateProdUI(); changed(true); renderInspector(); }); }
+    $('p-front').onclick=()=>{ checkpoint(); it.z=top+1; it.over=true; changed(true); renderInspector(); toast('맨 앞으로 왔어요 · 글자·하단띠보다 위에 보여요'); };
+    $('p-backz').onclick=()=>{ checkpoint(); it.z=bot-1; it.over=false; changed(true); renderInspector(); };
     $('p-group').onclick=()=>{ sel={type:'el',key:'product'}; updateProdUI(); renderInspector(); scheduleRender(); };
     const pd=$('p-del'); if(pd) pd.onclick=delSel;
     bindBack(); return;
@@ -2468,6 +2555,7 @@ function renderInspector(){
     h+=`<div class="field"><span class="lbl">스타일</span><div class="row">
       <label class="vis"><input type="checkbox" id="p-pill" ${el.pill||el.full?'checked':''}> 배경 박스</label>
       ${el.pill||el.full?`<input type="color" id="p-pbg" value="${toHex(pillColor(el))}" aria-label="박스 색">`:''}
+      ${el.full?`</div></div>${rangeF('p-barr','띠 모서리 둥글게',+el.barR||0,0,100,1,'%')}${rangeF('p-bari','띠 좌우 여백',+el.barIn||0,0,25,.5,'%')}<div class="field"><div class="row">`:''}
       ${['outline','drop','legacy'].includes(fxOf(el))?`<label class="vis">외곽선 색 <input type="color" id="p-strokec" value="${toHex(el.stroke||'#FFFFFF')}" aria-label="외곽선 색"></label>`:''}</div></div>
       <div class="field"><span class="lbl">글자 효과</span><div class="chips" id="p-fx">${TFX.map(f=>`<button type="button" class="chip" data-v="${f.id}" aria-pressed="${fxOf(el)===f.id||(fxOf(el)==='legacy'&&f.id==='drop')}">${f.n}</button>`).join('')}</div></div>`;
     h+=rangeF('p-rot','회전',el.rot||0,-30,30,1);
@@ -2510,6 +2598,7 @@ function renderInspector(){
       row.querySelector('[data-del]').onclick=()=>{ el.spans.splice(+row.dataset.j,1); changed(true); renderInspector(); }; });
   }
   const pcs=$('p-cstyle'); if(pcs) pcs.onclick=e=>{ const b=e.target.closest('button'); if(b){ checkpoint(); el.style=b.dataset.v; changed(true); renderInspector(); } };
+  if($('p-barr')) bindRange('p-barr',v=>{ el.barR=v; }); if($('p-bari')) bindRange('p-bari',v=>{ el.barIn=v; });
   const pp=$('p-pill'); if(pp) pp.onchange=e=>{ checkpoint(); if(el.full&&!e.target.checked){ el.full=false; } else el.pill=e.target.checked; if(el.pill&&!el.pillBg) el.pillBg='accent'; changed(true); renderInspector(); };
   const ppb=$('p-pbg'); if(ppb) ppb.oninput=e=>{ el.bg=e.target.value; changed(true); };
   const pstc=$('p-strokec'); if(pstc) pstc.oninput=e=>{ el.stroke=e.target.value; changed(true); };
@@ -2731,10 +2820,11 @@ function hitTest(p){
   const order=[];
   const shp = L => { for(let i=S.shapes.length-1;i>=0;i--) if((S.shapes[i].layer||'over')===L && !S.shapes[i].hidden) order.push({type:'shape',i}); };
   shp('top');
+  if(S.els.product.on) zOrder().reverse().forEach(i=>{ if(S.items[i]&&!S.items[i].hidden&&S.items[i].over) order.push({type:'prod',i}); });
   ['logo','badge','cta','bar','benefit','percent','time','date','sub','headline'].forEach(k=>order.push({type:'el',key:k}));
   shp('over');
   if(front) for(let i=S.objects.length-1;i>=0;i--) order.push({type:'obj',i});
-  if(S.els.product.on) zOrder().reverse().forEach(i=>{ if(!S.items[i].hidden) order.push({type:'prod',i}); });
+  if(S.els.product.on) zOrder().reverse().forEach(i=>{ if(!S.items[i].hidden&&!S.items[i].over) order.push({type:'prod',i}); });
   shp('under');
   ['days','cards'].forEach(k=>order.push({type:'el',key:k}));
   if(!front) for(let i=S.objects.length-1;i>=0;i--) order.push({type:'obj',i});
@@ -2755,9 +2845,10 @@ canvas.addEventListener('pointerdown',e=>{ if(PICK){ e.preventDefault(); const r
   const p=toCanvas(e), ds=dispScale(), b=curBox();
   if(b){ const pad=6/ds, hx=b.x+b.w+pad, hy=b.y+b.h+pad;
     if(Math.abs(p.x-hx)<12/ds && Math.abs(p.y-hy)<12/ds){ startDrag(e,p,'resize'); return; } }
-  const hit=hitTest(p);
+  const hit=BGPAN?null:hitTest(p);
   sel=hit; renderInspector(); scheduleRender();
   if(hit) startDrag(e,p,'move');
+  else if(bgCanMove()){ checkpoint(); const r=bgRect(W(),H()); drag={mode:'bgpan',sx:p.x,sy:p.y,bx:+S.bgX||0,by:+S.bgY||0,ox:r.ox,oy:r.oy,moved:false}; canvas.setPointerCapture(e.pointerId); }
 });
 function cardTarget(i){ if(!Array.isArray(S.cardOpts)) S.cardOpts=[]; for(let j=0;j<=i;j++) if(!S.cardOpts[j]) S.cardOpts[j]={}; return S.cardOpts[i]; }
 function target(){ return sel.type==='obj'? S.objects[sel.i] : sel.type==='shape'? S.shapes[sel.i] : sel.type==='prod'? S.items[sel.i] : sel.type==='card'? cardTarget(sel.i) : S.els[sel.key]; }
@@ -2776,6 +2867,7 @@ function startDrag(e,p,mode){
 }
 canvas.addEventListener('pointermove',e=>{
   const p=toCanvas(e);
+  if(drag&&drag.mode==='bgpan'){ drag.moved=true; if(drag.ox>1) S.bgX=Math.max(-1,Math.min(1,drag.bx-2*(p.x-drag.sx)/drag.ox)); if(drag.oy>1) S.bgY=Math.max(-1,Math.min(1,drag.by-2*(p.y-drag.sy)/drag.oy)); scheduleRender(); return; }
   if(!drag){ const ds=dispScale(), b=curBox();
     if(b){ const pad=6/ds; if(Math.abs(p.x-(b.x+b.w+pad))<12/ds && Math.abs(p.y-(b.y+b.h+pad))<12/ds){ canvas.style.cursor='nwse-resize'; canvas.title=sel&&sel.type==='shape'&&S.shapes[sel.i]&&S.shapes[sel.i].type==='image'?'Shift를 누른 채 끌면 비율 없이 늘어나요':''; return; } }
     canvas.title=''; canvas.style.cursor=hitTest(p)?'move':'default'; return; }
@@ -2920,7 +3012,7 @@ function blobToImg(b){ return new Promise((res,rej)=>{ const im=new Image(); im.
 function sampleImgP(){ return new Promise(res=>{ const im=makeSample(); im.onload=()=>res(im); }); }
 function workThumb(){ const c=document.createElement('canvas'), k=260/Math.max(W(),H()); c.width=Math.round(W()*k); c.height=Math.round(H()*k); drawScene(c.getContext('2d'),k,S.tid,S.els,S.objects,false,S.shapes); return c.toDataURL('image/jpeg',.82); }
 async function packWork(name,id){
-  const prods=[]; for(const p of prodImgs) prods.push(p.sample?{sample:true}:{name:p.name||'',libId:p.libId||null,blob:await blobOf(p.img)});
+  const prods=[]; for(const p of prodImgs) prods.push(p.sample?{sample:true}:{name:p.name||'',libId:p.libId||null,gid:p.gid||null,blob:await blobOf(p.img)});
   const cards=[]; for(let i=0;i<cardPics.length;i++){ const c=cardPics[i]; if(!c||!c.img){ cards[i]=null; continue; }
     const j=prodImgs.findIndex(p=>p.img===c.img); cards[i]= j>=0?{prod:j}:{name:c.name||'',blob:await blobOf(c.img)}; }
   return {id:id||('w'+Date.now().toString(36)+Math.random().toString(36).slice(2,5)), name, updated:Date.now(), thumb:workThumb(), state:snapshot(), prods, cards, bg: bgImg? await blobOf(bgImg):null};
@@ -2930,7 +3022,7 @@ async function openWork(w, quiet){
   const d=JSON.parse(w.state); S.flat=false; Object.keys(d).forEach(k=>S[k]=d[k]);
   if(!Array.isArray(S.shapes)) S.shapes=[]; if(!S.edited) S.edited={}; if(!Array.isArray(S.cardOpts)) S.cardOpts=[];
   S.els=Object.assign(fillMissing({},W(),H()),S.els);
-  const list=[]; for(const p of (w.prods||[])) list.push(p.sample?{img:await sampleImgP(),name:'샘플',sample:true}:{img:await blobToImg(p.blob),name:p.name,libId:p.libId||undefined});
+  const list=[], byG={}; for(const p of (w.prods||[])){ if(p.sample){ list.push({img:await sampleImgP(),name:'샘플',sample:true}); continue; } const im=p.gid&&byG[p.gid]?byG[p.gid]:await blobToImg(p.blob); if(p.gid) byG[p.gid]=im; list.push({img:im,name:p.name,libId:p.libId||undefined,gid:p.gid||undefined}); }
   prodImgs=list.length?list:[{img:await sampleImgP(),name:'샘플',sample:true}];
   cardPics=[]; for(let i=0;i<(w.cards||[]).length;i++){ const c=w.cards[i]; if(!c) continue; cardPics[i]= c.prod!=null ? prodImgs[c.prod] : {img:await blobToImg(c.blob),name:c.name}; }
   if(w.bg){ bgImg=await blobToImg(w.bg); bgAvg=avgColor(bgImg); } else if(w.id!=='__auto'){ bgImg=null; bgAvg=null; }
@@ -3082,10 +3174,10 @@ async function buildSVG(withMeta){
     return runs.map(rn=>rn.sp?`<tspan${rn.sp.color?` fill="${rn.sp.color}"`:''}${rn.sp.scale&&rn.sp.scale!==1?` font-size="${r(sz*rn.sp.scale)}"`:''}${rn.sp.bold?' font-weight="900"':''}>${x2(rn.t)}</tspan>`:x2(rn.t)).join(''); };
   const native=el=>['none','outline','soft'].includes(fxOf(el)) && el.style!=='digits';
   const svgText=(k,el)=>{ const b=textBlock(el,k), m=b.m, sz=el.size, lh=sz*LH, col=el.color||autoInk(el);
-    const bx = el.full? -el.x : el.align==='left'?0 : el.align==='right'? -b.bw : -b.bw/2, by=-b.bh/2, al=el.full?'center':el.align;
-    const tx = el.full? 0 : al==='left'? bx+b.padX : al==='right'? bx+b.bw-b.padX : bx+b.bw/2;
+    const bx = el.full? -el.x+barInset(el) : el.align==='left'?0 : el.align==='right'? -b.bw : -b.bw/2, by=-b.bh/2, al=el.full?'center':el.align;
+    const tx = el.full? bx+b.bw/2 : al==='left'? bx+b.padX : al==='right'? bx+b.bw-b.padX : bx+b.bw/2;
     let o=`<g id="${idn(LABEL[k])}" transform="translate(${r(el.x)} ${r(el.y)})${el.rot?` rotate(${el.rot})`:''}">`;
-    if(el.pill||el.full) o+=`<rect x="${r(bx)}" y="${r(by)}" width="${r(b.bw)}" height="${r(b.bh)}" rx="${el.full?0:r(Math.min(b.bh/2,sz*.9))}" fill="${pillColor(el)}"/>`;
+    if(el.pill||el.full) o+=`<rect x="${r(bx)}" y="${r(by)}" width="${r(b.bw)}" height="${r(b.bh)}" rx="${el.full?r(barRad(el,b.bh)):r(Math.min(b.bh/2,sz*.9))}" fill="${pillColor(el)}"/>`;
     const st=fxOf(el)==='outline'?` stroke="${el.stroke||'#FFFFFF'}" stroke-width="${r(sz*(el.strokeW||.08)*2)}" stroke-linejoin="round" paint-order="stroke"`:'';
     o+=`<text font-family="${x2(el.font)}, Noto Sans KR, sans-serif" font-size="${r(sz)}" font-weight="${el.weight||400}" fill="${col}" text-anchor="${al==='left'?'start':al==='right'?'end':'middle'}"${st}>`;
     m.lines.forEach((l,i)=>{ if(!l) return; o+=`<tspan x="${r(tx)}" y="${r(-m.h/2+lh*(i+.5)+sz*.04+sz*.36)}">${runsSVG(el,l,sz)}</tspan>`; });
@@ -3163,7 +3255,7 @@ function sceneJpeg(max,q){ const c=document.createElement('canvas'), k=Math.min(
 function sceneBlob(max,q){ const c=document.createElement('canvas'), k=Math.min(1,max/Math.max(W(),H())); c.width=Math.round(W()*k); c.height=Math.round(H()*k);
   const g=c.getContext('2d'); g.fillStyle='#fff'; g.fillRect(0,0,c.width,c.height); drawScene(g,k,S.tid,S.els,S.objects,false,S.shapes); return new Promise(r=>c.toBlob(r,'image/jpeg',q)); }
 async function liveImgs(){
-  const prods=[]; for(const p of prodImgs) prods.push(p.sample?{sample:true}:{name:p.name||'',hash:await liveHash(p.img)});
+  const prods=[]; for(const p of prodImgs) prods.push(p.sample?{sample:true}:{name:p.name||'',gid:p.gid||null,hash:await liveHash(p.img)});
   const cards=[]; for(let i=0;i<cardPics.length;i++){ const c=cardPics[i]; if(!c||!c.img){ cards[i]=null; continue; } const j=prodImgs.findIndex(p=>p.img===c.img); cards[i]= j>=0?{prod:j}:{hash:await liveHash(c.img)}; }
   return {prods,cards,bg:bgImg&&S.bgMode==='image'?await liveHash(bgImg):null};
 }
@@ -3247,7 +3339,7 @@ const foreignImgCache={};
 function foreignImg(h){ return foreignImgCache[h] || (foreignImgCache[h]=new Promise((res,rej)=>{ const im=new Image(); im.onload=()=>res(im); im.onerror=rej; im.src='/api/limg/'+h; })); }
 async function foreignParts(data){
   const sample=await sampleImgP(), I=data.imgs||{};
-  const prods=await Promise.all((I.prods||[]).map(async p=>p.sample||!p.hash?{img:sample,name:'샘플',sample:true}:{img:await foreignImg(p.hash),name:p.name||''}));
+  const prods=await Promise.all((I.prods||[]).map(async p=>p.sample||!p.hash?{img:sample,name:'샘플',sample:true}:{img:await foreignImg(p.hash),name:p.name||'',gid:p.gid||undefined}));
   const cards=[]; for(let i=0;i<(I.cards||[]).length;i++){ const c=I.cards[i]; if(!c) continue; cards[i]= c.prod!=null ? prods[c.prod] : {img:await foreignImg(c.hash),name:''}; }
   const bg=I.bg?await foreignImg(I.bg):null;
   return {st:JSON.parse(data.state), prods:prods.length?prods:[{img:sample,name:'샘플',sample:true}], cards, bg};
@@ -3455,9 +3547,21 @@ async function importPlan(text){
   if(vars.length===1) return applyPlanVariant(plan,vars[0]);
   const m=openModal(`<div class="head"><h3>기획 템플릿 고르기</h3><button class="btn small" data-close type="button">닫기</button></div>
     <p class="hint" style="margin:0">${esc(plan.title||'')}${plan.summary?' · '+esc(plan.summary):''}</p>
-    <div style="display:flex;flex-direction:column;gap:8px">${vars.map((v,i)=>{ const rs=planRefSrc(plan,v); return `<button type="button" class="btn" data-pv="${i}" style="justify-content:flex-start;align-items:center;text-align:left;white-space:normal;display:flex;gap:12px;padding:10px 12px">${rs?`<img class="pvref" alt="레퍼런스" src="${esc(rs)}" onerror="this.style.visibility='hidden'">`:''}<span><b>${esc(v.name||('안 '+(i+1)))}</b>${v.why?`<br><span class="hint">${esc(v.why)}</span>`:''}${v.ref&&v.ref.metrics?`<br><span class="hint">📊 ${esc(v.ref.metrics)}</span>`:''}</span></button>`; }).join('')}</div>
+    <div style="display:flex;flex-direction:column;gap:8px">${vars.map((v,i)=>{ const rs=planRefSrc(plan,v); return `<button type="button" class="btn" data-pv="${i}" style="justify-content:flex-start;align-items:center;text-align:left;white-space:normal;display:flex;gap:12px;padding:10px 12px"><img class="pvref" alt="레퍼런스" ${rs?`src="${esc(rs)}"`:'data-find="1" style="visibility:hidden"'} onerror="this.style.visibility='hidden'"><span><b>${esc(v.name||('안 '+(i+1)))}</b>${v.why?`<br><span class="hint">${esc(v.why)}</span>`:''}${v.ref&&v.ref.metrics?`<br><span class="hint">📊 ${esc(v.ref.metrics)}</span>`:''}</span></button>`; }).join('')}</div>
     <p class="hint" style="margin:0">하나를 고르면 편집기에 열려요. 다른 안은 이 파일을 다시 열어 고를 수 있어요.</p>`);
   m.addEventListener('click',e=>{ const b=e.target.closest('[data-pv]'); if(!b) return; closeModal(); applyPlanVariant(plan,vars[+b.dataset.pv]); });
+  // 파일에 레퍼런스 광고 ID가 없으면, 근거 문구 속 광고 이름으로 성과 데이터에서 찾아 보여줘요
+  m.querySelectorAll('img[data-find]').forEach(async im=>{ const i=+im.closest('[data-pv]').dataset.pv; const ad=await findRefAd(plan,vars[i]); if(ad){ vars[i].ref=Object.assign({},vars[i].ref||{},{ad}); im.src='/api/meta/img/'+ad; im.style.visibility=''; } else im.remove(); });
+}
+let META_NAMES=null;
+async function findRefAd(plan,v){
+  const r=v.ref||plan.ref||{}; const cands=[r.name, ...String(v.why||'').match(/[0-9A-Za-z가-힣]+(?:[_\-][0-9A-Za-z가-힣%+.]+){2,}/g)||[]].filter(Boolean);
+  if(!cands.length) return null;
+  try{ if(!META_NAMES){ META_NAMES=(async()=>{ const rr=await fetch('/api/meta/data'); if(!rr.ok) return []; const d=await rr.json(); return Object.entries(d.ads||{}).map(([id,a])=>[id,String(a&&a.name||'')]); })(); }
+    const list=await META_NAMES; const nz=x=>x.toLowerCase().replace(/[\s_\-]/g,'');
+    for(const c of cands){ const n=nz(c); if(n.length<6) continue; const hit=list.find(([,nm])=>nz(nm)===n)||list.find(([,nm])=>nz(nm).includes(n)); if(hit) return hit[0]; }
+  }catch(e){}
+  return null;
 }
 /* 레퍼런스 이미지: 근거가 된 Meta 광고 썸네일 → 없으면 근거 스튜디오 소재 */
 function planRefSrc(plan,v){ const r=v.ref||plan.ref||{}; if(r.ad&&/^\d{1,30}$/.test(String(r.ad))) return '/api/meta/img/'+r.ad; const b=v.base||plan.base; return b?'/api/live/'+encodeURIComponent(b)+'?thumb=1':''; }
@@ -3561,7 +3665,7 @@ async function applyPlanVariant(plan,v){
   const filled=[];
   if(prodPh.length){
     const used=new Set();
-    const imgs=await Promise.all(prodPh.map(async p=>{ const li=guessLibItem(p.product||p.label,used); if(li){ used.add(li.id); try{ const im=await libImage(li); filled.push({label:p.label,name:li.name}); return {img:im,name:li.name,libId:li.id}; }catch(e){} }
+    const imgs=await Promise.all(prodPh.map(async p=>{ const li=guessLibItem(p.product||p.label,used); if(li){ used.add(li.id); try{ const im=await prepProd(await libImage(li)); filled.push({label:p.label,name:li.name}); return {img:im,name:li.name,libId:li.id}; }catch(e){} }
       return {img:await makePlaceholder(p.label),name:p.label,sample:true,placeholder:true}; }));
     const same=prodImgs.length===imgs.length;
     prodImgs=imgs;
@@ -3574,7 +3678,8 @@ async function applyPlanVariant(plan,v){
   const lg=guessLogos(plan,v);
   if(lg.parts.length){ S.logoIds=lg.parts; S.logoId=lg.parts[0]; S.logoMulti=lg.parts.length>1; S.els.logo.on=true; S.els.logo._userOn=true; fitLogo(S.els); placeLogo(S.els,S.tid); }
   for(const x of lg.extra) await addImageLayer(x.src,x.name);
-  { const rs=planRefSrc(plan,v), r=v.ref||plan.ref||{}; PLANREF=rs?{src:rs,name:r.name||v.name||'',metrics:r.metrics||'',why:v.why||''}:null; showRefPin(); }
+  { let rs=planRefSrc(plan,v); const r=v.ref||plan.ref||{}; if(!rs){ const ad=await findRefAd(plan,v); if(ad) rs='/api/meta/img/'+ad; }
+    const nm=r.name||(String(v.why||'').match(/[0-9A-Za-z가-힣]+(?:[_\-][0-9A-Za-z가-힣%+.]+){2,}/)||[])[0]||v.name||''; PLANREF=rs?{src:rs,name:nm,metrics:r.metrics||(String(v.why||'').match(/ROAS[^)—]*/)||[''])[0].trim(),why:v.why||''}:null; showRefPin(); }
   let cov={covers:0,hidden:0}; try{ cov=await autoCoverBaked(); }catch(e){}
   S.workId=null; S.teamWorkId=null; S.workName=null; S.cid=newCid();
   const title=String(v.title||plan.title||'').trim(); if(title){ setCname(title); const f=$('cName'); if(f) f.value=S.cname; }
