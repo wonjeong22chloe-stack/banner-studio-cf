@@ -369,6 +369,8 @@
       }
       ST.list = [...byTitle.values()].sort((a, b) => b.n.length - a.n.length);
       ST.all = [...by.values()].filter((g) => !hidden.has(g.key)).map((g) => ({ ...g, mark: (j.marks || {})[g.key] || null }));
+      ST.byKey = new Map(ST.all.map((g) => [g.key, g]));
+      galleryHashes();
       ST.cache.clear();
     } catch (e) {}
   }
@@ -387,13 +389,49 @@
     ST.cache.set(name, hit);
     return hit;
   }
+  /* ── 그림으로 맞추기: 광고 이름에 소재명이 없어도, 썸네일이 같은 그림이면 같은 소재로 봐요 ── */
+  const IM = { match: {}, gh: {}, done: new Set(), ready: null, t: 0 };
+  try { IM.match = JSON.parse(localStorage.getItem('bs-imatch-v1') || '{}') || {}; IM.gh = JSON.parse(localStorage.getItem('bs-ghash-v1') || '{}') || {}; } catch (e) {}
+  const loadImgEl = (src) => new Promise((res, rej) => { const i = new Image(); i.decoding = 'async'; i.onload = () => res(i); i.onerror = rej; i.src = src; });
+  function dhash(img) {
+    const c = document.createElement('canvas'); c.width = 17; c.height = 16; const g = c.getContext('2d', { willReadFrequently: true });
+    g.drawImage(img, 0, 0, 17, 16); const d = g.getImageData(0, 0, 17, 16).data; let out = '';
+    for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x += 4) { let n = 0; for (let b = 0; b < 4; b++) { const i = (y * 17 + x + b) * 4, j = i + 4; n = n * 2 + ((d[i] * .3 + d[i + 1] * .59 + d[i + 2] * .11) > (d[j] * .3 + d[j + 1] * .59 + d[j + 2] * .11) ? 1 : 0); } out += n.toString(16); }
+    return out + '|' + (img.naturalWidth / img.naturalHeight).toFixed(3);
+  }
+  const POP = [0, 1, 1, 2, 1, 2, 2, 3, 1, 2, 2, 3, 2, 3, 3, 4];
+  function hdist(a, b) { const [ha, ra] = a.split('|'), [hb, rb] = b.split('|'); if (Math.abs(Math.log(+ra / +rb)) > 0.05) return 999; let d = 0; for (let i = 0; i < ha.length; i++) d += POP[parseInt(ha[i], 16) ^ parseInt(hb[i], 16)]; return d; }
+  function galleryHashes() {
+    const todo = (ST.all || []).filter((g) => !IM.gh[g.latest.id]);
+    IM.ready = (async () => {
+      let i = 0;
+      const worker = async () => { while (i < todo.length) { const g = todo[i++]; try { IM.gh[g.latest.id] = dhash(await loadImgEl('/api/live/' + encodeURIComponent(g.latest.id) + '?thumb=1')); } catch (e) { IM.gh[g.latest.id] = 'x'; } } };
+      await Promise.all([worker(), worker(), worker(), worker()]);
+      try { localStorage.setItem('bs-ghash-v1', JSON.stringify(IM.gh)); } catch (e) {}
+    })();
+  }
+  async function imgMatch(adId, img) {
+    if (IM.done.has(adId) || IM.match[adId]) return; IM.done.add(adId);
+    await studioP; if (IM.ready) await IM.ready;
+    let h; try { h = dhash(img); } catch (e) { return; }
+    { const ones = [...h.split('|')[0]].reduce((t, c) => t + POP[parseInt(c, 16)], 0); if (ones < 20 || ones > 236) return; } // 단색에 가까운 그림은 비교하지 않아요
+    const cands = (ST.all || []).map((g) => ({ g, d: IM.gh[g.latest.id] && IM.gh[g.latest.id] !== 'x' ? hdist(h, IM.gh[g.latest.id]) : 999 })).filter((x) => x.d <= 18);
+    if (!cands.length) return;
+    cands.sort((x, y) => (rank(y.g) - rank(x.g)) || (x.d - y.d) || (y.g.latest.time - x.g.latest.time));
+    IM.match[adId] = cands[0].g.key;
+    try { localStorage.setItem('bs-imatch-v1', JSON.stringify(IM.match)); } catch (e) {}
+    clearTimeout(IM.t); IM.t = setTimeout(() => { try { render(); } catch (e) {} }, 700);
+  }
   const refQ = (a) => '&ref=' + encodeURIComponent(a.rep) + '&rname=' + encodeURIComponent(a.name || '') + '&rm=' + encodeURIComponent('ROAS ' + fmtRoas(a.roas) + ' · CTR ' + fmtPct(a.ctr));
   const editUrl = (a) => (a.studio ? '/?open=' + encodeURIComponent(openId(a.studio)) : '/?meta=' + encodeURIComponent(a.rep) + '&name=' + encodeURIComponent(a.name || '')) + refQ(a);
   const openEdit = (a) => window.open(editUrl(a), '_blank', 'noopener');
   function editTileBtn(a) { const b = el('button', 'tedit', '✎ 이 소재로 편집'); b.type = 'button'; b.title = { studio: '스튜디오 원본을 문구·배치 그대로 열어요', layer: '피그마 SVG로 레이어를 나눠 열어요' }[kindOf(a.studio)] || '광고 이미지를 배경으로 열고 그 위에 고쳐요'; b.addEventListener('click', (e) => { e.stopPropagation(); openEdit(a); }); b.addEventListener('keydown', (e) => e.stopPropagation()); return b; }
   function studioOfAgg(a) {
+    a.studioBy = '';
     const rep = studioOf(a.name); if (rep) return rep;
     for (const id of a.ads.keys()) { const s = studioOf((S.data.ads[id] || {}).name); if (s) return s; }
+    // 이름이 달라도 썸네일 그림이 같은 갤러리 소재가 있으면 연결해요
+    for (const id of [a.rep, ...a.ads.keys()]) { const k = IM.match[id]; const g = k && ST.byKey && ST.byKey.get(k); if (g) { a.studioBy = 'image'; return g; } }
     return null;
   }
   function showSetup(mismatch) {
@@ -552,6 +590,7 @@
   function thumb(adId, ad, cls, withCopy) {
     const box = el('div', cls);
     const img = new Image(); img.loading = 'lazy'; img.decoding = 'async'; img.alt = ad.name || ''; img.src = '/api/meta/img/' + encodeURIComponent(adId);
+    img.onload = () => { imgMatch(adId, img); };
     img.onerror = () => { img.remove(); if (withCopy) box.prepend(el('div', 'copy', [ad.title, ad.body].filter(Boolean).join('\n\n') || ad.name || '(이미지 없음)')); };
     box.append(img);
     return box;
@@ -678,7 +717,7 @@
     er.append(eb, el('p', 'sub', kindOf(a.studio) === 'studio'
       ? `배너 스튜디오에서 만든 소재(‘${a.studio.title}’)라 문구·상품·배치까지 그대로 열려요. 새 소재명으로 저장돼서 원본은 그대로 남아요.`
       : kindOf(a.studio) === 'layer'
-      ? `소재 갤러리의 ‘${a.studio.title}’에 붙은 피그마 SVG로 열어요. 문구·이미지가 레이어로 나뉘어 바로 고칠 수 있어요.`
+      ? `${a.studioBy === 'image' ? '이름은 다르지만 그림이 같은 ' : ''}소재 갤러리의 ‘${a.studio.title}’에 붙은 피그마 SVG로 열어요. 문구·이미지가 레이어로 나뉘어 바로 고칠 수 있어요.`
       : kindOf(a.studio) === 'image'
       ? `소재 갤러리의 ‘${a.studio.title}’ 이미지를 배경으로 열어요. 소재 갤러리에서 이 소재에 ‘🧩 피그마 SVG 붙이기’를 해 두면 다음부터 레이어로 열려요.`
       : 'Meta 광고 원본 이미지를 배경으로 열어요. 오른쪽 ‘덧붙여 고치기’의 가림 상자로 바꿀 부분을 덮고 새 문구를 올리면 돼요. (영상 소재는 대표 장면)'));

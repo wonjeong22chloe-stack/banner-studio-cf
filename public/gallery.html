@@ -151,6 +151,7 @@ body.dragging::after{content:"여기에 놓으면 소재로 올라가요";positi
     <p>팀이 배너 스튜디오에서 저장한 소재와 직접 올린 기존 소재가 모두 모여요. Meta 광고 이름에 소재명이 들어 있으면 실제 성과가 카드에 함께 보여요.</p>
   </div>
   <div style="display:flex;gap:8px;align-items:center">
+    <button class="btn" type="button" id="dupBtn" hidden title="같은 이름으로 여러 번 올라간 소재를 하나만 남기고 지워요">중복 정리</button>
     <button class="btn primary" type="button" id="upBtn">＋ 기존 소재 올리기</button>
     <input type="file" id="upFile" accept="image/png,image/jpeg,image/webp,image/gif,image/svg+xml,.svg" multiple hidden>
   </div>
@@ -286,6 +287,7 @@ function filtered(){
   return list.sort(by[st.sort]||by.new);
 }
 function render(){
+  try{ syncDupBtn(); }catch(e){}
   try{ sessionStorage.setItem('gallery-view',JSON.stringify(st)); }catch(e){}
   const nh=groups.filter(isHidden).length, hb=$('showHidden');
   hb.hidden=!nh && !showHidden; hb.textContent=showHidden?'← 갤러리로 돌아가기':`숨긴 소재 ${nh}개`; hb.setAttribute('aria-pressed',showHidden);
@@ -314,6 +316,48 @@ async function mark(key, patch){
   }catch(e){ marks[key]=prev; render(); toast('저장하지 못했어요. 잠시 뒤 다시 해주세요'); return false; }
 }
 function toggleFav(key){ const on=!(marks[key]&&marks[key].fav); mark(key,{fav:on}).then(ok=>{ if(ok) toast(on?'♥ 성과 좋은 소재로 표시했어요':'하트를 뺐어요'); }); return on; }
+
+/* 중복 정리: 직접 올린 소재 중 소재명·크기가 같은 카드는 하나만 남겨요 (SVG 붙은 것 > ♥ > 버전 많은 것 > 최근 순) */
+function dupSets(){
+  const by=new Map();
+  groups.filter(g=>g.latest.type==='upload'&&norm(g.title).length>=2).forEach(g=>{ const k=norm(g.title)+'|'+(g.sizes[0]||''); if(!by.has(k)) by.set(k,[]); by.get(k).push(g); });
+  const score=g=>[g.events.some(e=>e.svg)?1:0, isFav(g)?1:0, g.versions.length, g.time];
+  const cmpS=(a,b)=>{ const x=score(a), y=score(b); for(let i=0;i<x.length;i++) if(x[i]!==y[i]) return y[i]-x[i]; return 0; };
+  return [...by.values()].filter(l=>l.length>1).map(l=>{ l.sort(cmpS); return {keep:l[0],drop:l.slice(1)}; });
+}
+function syncDupBtn(){ const b=$('dupBtn'); if(!b) return; const n=dupSets().reduce((t,x)=>t+x.drop.length,0); b.hidden=!n; b.textContent=`중복 정리 ${n}개`; }
+function openDupClean(){
+  const sets=dupSets(); if(!sets.length){ toast('중복된 소재가 없어요'); return; }
+  closeDetail(); modal=document.createElement('div'); modal.className='modal'; modal.addEventListener('click',e=>{ if(e.target===modal&&!modal._busy) closeDetail(); });
+  const th=g=>`<img src="/api/live/${encodeURIComponent(g.latest.id)}?thumb=1" alt="" style="width:56px;height:56px;object-fit:cover;border-radius:6px;background:var(--bg)">`;
+  const total=sets.reduce((t,x)=>t+x.drop.length,0); let pw=''; try{ pw=localStorage.getItem('banner-studio-teampw')||''; }catch(e){}
+  modal.innerHTML=`<div class="up" role="dialog" aria-modal="true" aria-label="중복 정리">
+    <div class="row"><h2>중복 정리</h2><button class="btn small" type="button" data-dx style="margin-left:auto">닫기</button></div>
+    <p class="status" style="margin:0">직접 올린 소재 중 <b>소재명과 크기가 같은 카드</b>를 찾았어요. 피그마 SVG가 붙은 카드 → ♥ 표시한 카드 → 최근 카드 순으로 하나만 남기고, 나머지 <b>${total}개</b>를 지워요. ♥는 남기는 카드로 옮겨요. 지운 카드는 되돌릴 수 없어요.</p>
+    <div style="display:grid;gap:8px">${sets.map(x=>`<div style="display:flex;gap:10px;align-items:center;border:1px solid var(--line);border-radius:10px;padding:8px">
+      <div style="text-align:center;font-size:11px">${th(x.keep)}<div style="color:#16a34a;font-weight:700">남김${x.keep.events.some(e=>e.svg)?' · 🧩':''}</div></div>
+      <div style="flex:1;min-width:0"><b style="display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(x.keep.title)}</b><span class="status">${esc(x.keep.sizes[0]||'')} · 지울 카드 ${x.drop.length}개</span></div>
+      <div style="display:flex;gap:6px">${x.drop.map(g=>`<div style="text-align:center;font-size:11px;opacity:.75">${th(g)}<div style="color:#c0392b">지움${g.events.some(e=>e.svg)?' · 🧩':''}</div></div>`).join('')}</div></div>`).join('')}</div>
+    <div class="row"><input type="password" id="dupPw" placeholder="팀 비밀번호" autocomplete="off" value="${esc(pw)}" style="flex:1;border:1px solid var(--line);background:var(--panel);border-radius:8px;padding:6px 9px"><span class="status" id="dupSt"></span><button class="btn" type="button" data-dx>취소</button><button class="btn danger" type="button" id="dupGo">${total}개 지우기</button></div></div>`;
+  document.body.appendChild(modal); document.addEventListener('keydown',onKey);
+  modal.querySelectorAll('[data-dx]').forEach(b=>b.onclick=()=>{ if(!modal._busy) closeDetail(); });
+  modal.querySelector('#dupGo').onclick=async()=>{
+    const pw2=modal.querySelector('#dupPw').value; try{ localStorage.setItem('banner-studio-teampw',pw2); }catch(e){}
+    const stEl=modal.querySelector('#dupSt'), go=modal.querySelector('#dupGo'); modal._busy=true; go.disabled=true; let done=0, bad=0;
+    for(const x of sets){
+      if(x.drop.some(isFav)&&!isFav(x.keep)) await mark(x.keep.key,{fav:true});
+      for(const g of x.drop){
+        try{ const r=await fetch('/api/live/'+encodeURIComponent(g.key),{method:'DELETE',headers:pw2?{'x-team-password':pw2}:{}});
+          if(r.status===401){ modal._busy=false; go.disabled=false; stEl.textContent=pw2?'팀 비밀번호가 맞지 않아요':'팀 비밀번호를 적어주세요'; modal.querySelector('#dupPw').focus(); if(done) load(true); return; }
+          if(!r.ok) throw 0; done++; groups=groups.filter(y=>y!==g); delete marks[g.key];
+        }catch(e){ bad++; }
+        stEl.textContent=`${done+bad} / ${total}`;
+      }
+    }
+    modal._busy=false; closeDetail(); render(); load(true); toast(bad?`${done}개 지웠어요 · ${bad}개는 실패했어요`:`중복 ${done}개를 지웠어요`);
+  };
+}
+$('dupBtn').onclick=openDupClean;
 
 /* detail view */
 let modal=null;
@@ -427,24 +471,28 @@ async function readSvg(f){
 const readSvgText=f=>f.text();
 /* 피그마 SVG 안의 큰 사진을 줄여서 서버 한도(20MB) 안에 맞춰요 — 레이어 구조와 글자는 그대로예요 */
 const SVG_MAX=20*1024*1024;
-async function shrinkSvg(file){
+async function shrinkSvg(file,maxPx=2000){
   if(file.size<=6*1024*1024) return file;
+  if(file._shrunk) return file;
   const doc=new DOMParser().parseFromString(await file.text(),'image/svg+xml');
   const imgs=[...doc.getElementsByTagName('image')];
   for(const el of imgs){
     const href=el.getAttribute('href')||el.getAttributeNS('http://www.w3.org/1999/xlink','href')||'';
     if(!href.startsWith('data:image/')||href.length<200*1024) continue;
-    try{ const im=await imgFrom(href); const k=Math.min(1,2000/Math.max(im.naturalWidth,im.naturalHeight));
+    try{ const im=await imgFrom(href); const k=Math.min(1,maxPx/Math.max(im.naturalWidth,im.naturalHeight));
       const c=document.createElement('canvas'); c.width=Math.max(1,Math.round(im.naturalWidth*k)); c.height=Math.max(1,Math.round(im.naturalHeight*k)); c.getContext('2d').drawImage(im,0,0,c.width,c.height);
       const alpha=!/^data:image\/jpe?g/.test(href), out=c.toDataURL(alpha?'image/webp':'image/jpeg',alpha?.9:.86);
       if(out.length<href.length){ if(el.hasAttribute('href')) el.setAttribute('href',out); if(el.hasAttributeNS('http://www.w3.org/1999/xlink','href')) el.setAttributeNS('http://www.w3.org/1999/xlink','xlink:href',out); }
     }catch(e){}
   }
-  return new Blob([new XMLSerializer().serializeToString(doc)],{type:'image/svg+xml'});
+  const out=new Blob([new XMLSerializer().serializeToString(doc)],{type:'image/svg+xml'});
+  if(out.size>SVG_MAX&&maxPx>1200) return shrinkSvg(file,maxPx===2000?1600:1200);
+  out._shrunk=true; return out;
 }
 async function putSvg(eid,file){
   const blob=await shrinkSvg(file); if(blob.size>SVG_MAX) return 'too_large';
-  const r=await fetch('/api/live/'+encodeURIComponent(eid)+'/svg',{method:'PUT',headers:{'content-type':'image/svg+xml'},body:blob}); return r.ok?'ok':'fail';
+  for(let i=0;i<2;i++){ try{ const r=await fetch('/api/live/'+encodeURIComponent(eid)+'/svg',{method:'PUT',headers:{'content-type':'image/svg+xml'},body:blob}); if(r.ok) return 'ok'; if(r.status===413) return 'too_large'; }catch(e){} }
+  return 'fail';
 }
 const loadImg=async f=>isSvg(f)?readSvg(f):{img:await imgFrom(URL.createObjectURL(f))};
 function render2(img,max){ const k=Math.min(1,max/Math.max(img.naturalWidth,img.naturalHeight)), c=document.createElement('canvas'); c.width=Math.round(img.naturalWidth*k); c.height=Math.round(img.naturalHeight*k);
@@ -459,7 +507,7 @@ function openUpload(files){
     upModal=document.createElement('div'); upModal.className='modal';
     upModal.innerHTML=`<div class="up" role="dialog" aria-modal="true" aria-label="기존 소재 올리기">
       <div class="row"><h2>기존 소재 올리기</h2><button class="btn small" type="button" data-upx style="margin-left:auto">닫기</button></div>
-      <p class="status" style="margin:0">소재명과 제작일을 확인하고 올려주세요. 성과가 좋았던 소재는 ♥를 눌러두면 바로 ‘성과 좋은 소재’에 들어가요. 이미 있는 소재명으로 피그마 SVG를 올리면 새 카드를 만들지 않고 그 카드에 붙어요.</p>
+      <p class="status" style="margin:0">소재명과 제작일을 확인하고 올려주세요. 성과가 좋았던 소재는 ♥를 눌러두면 바로 ‘성과 좋은 소재’에 들어가요. 이미 있는 소재명은 건너뛰고, 피그마 SVG라면 새 카드 대신 그 카드에 붙어요.</p>
       <div class="row"><label for="upWho" style="font-weight:600">만든 사람</label><input type="text" id="upWho" maxlength="30" placeholder="이름"></div>
       <div class="uplist" id="upList"></div>
       <div class="drophint" id="upMore" tabindex="0" role="button">＋ 이미지 더 추가 (여기에 끌어다 놓아도 돼요)</div>
@@ -496,14 +544,17 @@ async function doUpload(){
   const who=upModal.querySelector('#upWho').value.trim();
   if(who){ try{ localStorage.setItem('banner-studio-author',who); }catch(e){} }
   const todo=upItems.filter(i=>!i.removed&&!i.done); if(!todo.length) return;
-  uploading=true; syncUp(); let ok=0, fail=0;
+  uploading=true; syncUp(); let ok=0, fail=0; const seen=new Map();
   for(const it of todo){
-    const st=it.row.querySelector('.st'); st.className='st'; st.textContent='올리는 중…';
+    const st=it.row.querySelector('.st'); st.className='st'; st.textContent='올리는 중…'; let step='';
     try{
-      const {img,meta}=await loadImg(it.file);
+      step='SVG 줄이기'; let src=it.file; if(isSvg(it.file)&&it.file.size>6*1024*1024){ const sh=await shrinkSvg(it.file); src=sh instanceof File?sh:new File([sh],it.file.name,{type:'image/svg+xml'}); }
+      step='미리보기 만들기'; const {img,meta}=await loadImg(src); step='저장';
       // 같은 소재명 카드가 이미 있으면(직접 올린 완성 이미지) 새 카드를 만들지 않고 그 카드에 피그마 SVG를 붙이거나 바꿔요
-      if(isSvg(it.file)&&!(meta&&meta.state)){ const n=norm(it.title); const same=n.length>=2&&groups.find(g=>norm(g.title)===n&&g.latest.type==='upload');
-        if(same){ const tgt=(same.events.find(e=>e.svg)||same.latest).id, had=same.events.some(e=>e.svg); const res=await putSvg(tgt,it.file).catch(()=>'fail');
+      const n=norm(it.title); const same=n.length>=2?(groups.find(g=>norm(g.title)===n)||seen.get(n)):null;
+      if(same&&!(isSvg(it.file)&&!(meta&&meta.state)&&same.latest.type==='upload')){ it.done=true; ok++; st.className='st ok'; st.textContent='이미 있어서 건너뛰었어요'; st.title='같은 소재명의 카드가 이미 있어요. 따로 올리려면 소재명을 바꿔 주세요'; upModal.querySelector('#upSt').textContent=`${ok+fail} / ${todo.length}`; continue; }
+      if(isSvg(it.file)&&!(meta&&meta.state)){
+        if(same){ const tgt=(same.events.find(e=>e.svg)||same.latest).id, had=same.events.some(e=>e.svg); const res=await putSvg(tgt,src).catch(()=>'fail');
           if(res==='ok'){ if(it.fav) await fetch('/api/live?fav=1',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({key:same.key,fav:true,name:who})});
             it.done=true; ok++; st.className='st ok'; st.textContent=had?'기존 카드의 SVG를 바꿨어요':'기존 카드에 SVG를 붙였어요'; st.title='같은 이름의 카드가 있어서 새 카드를 만들지 않았어요'; upModal.querySelector('#upSt').textContent=`${ok+fail} / ${todo.length}`; continue; }
           if(res==='too_large') throw new Error('too_large'); } }
@@ -512,12 +563,13 @@ async function doUpload(){
       const cid=newCid();
       const r=await fetch('/api/live?event=1',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({sid:browserId()+'-up',cid,name:who||'이름 없음',type:'upload',thumb,tid:'',tname:'직접 올린 소재',size:`${img.naturalWidth}x${img.naturalHeight}`,headline:'',title:(it.title||'').trim().slice(0,40),cid,made:it.made,
         ...(meta&&meta.state?{state:meta.state,imgs:meta.imgs||null,tid:meta.tid||'',tname:meta.tname||'직접 올린 소재'}:{})})});
-      if(!r.ok) throw new Error(r.status); const j=await r.json();
-      const r2=await fetch('/api/live/'+encodeURIComponent(j.id)+'/full',{method:'PUT',headers:{'content-type':'image/jpeg'},body:full}); if(!r2.ok) throw new Error(r2.status);
-      if(isSvg(it.file)&&!(meta&&meta.state)){ const res=await putSvg(j.id,it.file).catch(()=>'fail'); if(res!=='ok') it.noLayer=true; }
+      if(!r.ok) throw new Error('소재 등록 '+r.status); const j=await r.json();
+      const r2=await fetch('/api/live/'+encodeURIComponent(j.id)+'/full',{method:'PUT',headers:{'content-type':'image/jpeg'},body:full}); if(!r2.ok) throw new Error('큰 이미지 '+r2.status);
+      if(isSvg(it.file)&&!(meta&&meta.state)){ const res=await putSvg(j.id,src).catch(()=>'fail'); if(res!=='ok') it.noLayer=true; }
+      if(n.length>=2) seen.set(n,{key:cid,title:it.title,latest:{id:j.id,type:'upload'},events:[{id:j.id,svg:!it.noLayer&&isSvg(it.file)}]});
       if(it.fav) await fetch('/api/live?fav=1',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({key:cid,fav:true,name:who})});
       it.done=true; ok++; st.className='st ok'; st.textContent=it.noLayer?'완료 (레이어 없이)':'완료'; if(it.noLayer) st.title='SVG가 너무 커서 이미지로만 올렸어요. 사진 크기를 줄여 다시 내보내 주세요';
-    }catch(e){ fail++; st.className='st err'; st.textContent=e&&e.message==='too_large'?'실패 (SVG가 너무 커요)':'실패'; }
+    }catch(e){ fail++; st.className='st err'; const msg=String(e&&e.message||e||''); st.textContent=msg==='too_large'?'실패 (SVG가 너무 커요)':'실패'; st.title=msg==='too_large'?'피그마에서 이미지 크기를 줄여 다시 내보내 주세요':`어디서 멈췄는지: ${step||'?'}${msg?' · '+msg:''}`; st.style.cursor='help'; }
     upModal.querySelector('#upSt').textContent=`${ok+fail} / ${todo.length}`;
   }
   uploading=false; syncUp(); await load(true);

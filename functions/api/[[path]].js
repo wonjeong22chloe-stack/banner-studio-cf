@@ -214,7 +214,7 @@ async function live(req, env, id, sub, password) {
   if (req.method === "PUT" && id && sub === "svg") {
     const m = await metaOf(db, "ev", id);
     if (!m) return json({ code: "not_found" }, 404);
-    if (m.svg) return json({ ok: true });
+    // 이미 SVG가 있어도 새로 올린 것으로 바꿔요
     const data = await req.arrayBuffer();
     if (!data.byteLength || data.byteLength > 20 * 1024 * 1024) return json({ code: "too_large" }, 413);
     await env.FILES.put("esvg/" + id, data, { metadata: { type: "image/svg+xml" } });

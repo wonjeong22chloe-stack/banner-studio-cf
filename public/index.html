@@ -341,7 +341,7 @@ input[type=range]{width:100%;accent-color:var(--accent)}
   <aside class="panel" aria-label="템플릿과 옵션">
     <section class="sec">
       <h2 style="display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap">1 · 템플릿 <span class="seg tplmode" id="tplMode" title="템플릿을 눌렀을 때 할 일"><button type="button" data-v="all" aria-pressed="true">전체 바꾸기</button><button type="button" data-v="decor" aria-pressed="false">꾸밈만 고르기</button></span></h2>
-      <p class="hint" id="tplNote" hidden style="margin:0 0 8px;padding:8px 10px;border-radius:8px;background:var(--accent-soft);color:var(--fg)">불러온 소재는 <b>템플릿 없이</b> 열려요. 템플릿을 누르면 <b>꾸밈 요소만 골라 넣거나</b> 템플릿 전체로 바꿀 수 있어요.</p>
+      <p class="hint" id="tplNote" hidden style="margin:0 0 8px;padding:8px 10px;border-radius:8px;background:var(--accent-soft);color:var(--fg)">불러온 소재는 <b>템플릿 없이</b> 열려요. 아래 미리보기는 <b>불러온 문구·상품을 각 템플릿에 넣어 본 모습</b>이에요. 누르면 그 템플릿으로 바뀌고, 원본은 하단 <b>레퍼런스</b>로 남아요. (‘꾸밈만 고르기’를 켜면 장식만 가져와요)</p>
       <div class="tpls" id="tpls"></div>
     </section>
     <section class="sec">
@@ -1639,15 +1639,18 @@ function redo(){ histCommit(); if(!future.length) return; hist.push(histBase); h
 let thumbT=0;
 function scheduleThumbs(){ clearTimeout(thumbT); thumbT=setTimeout(drawThumbs,220); }
 function drawThumbs(){
+  const free=freeMode(), X=free?(IMPORTX=importContent()):null;
   TPL.forEach(t=>{
     const cv=document.querySelector(`.tpl[data-id="${t.id}"] canvas`); if(!cv) return;
     const k=220/Math.max(W(),H()); cv.width=Math.round(W()*k); cv.height=Math.round(H()*k);
-    if(t.id===S.tid){ drawScene(cv.getContext('2d'),k,t.id,S.els,[],false,S.shapes); return; }
-    const saved=S.texts; S.texts=textsFor(t.id);
+    if(t.id===S.tid&&!free){ drawScene(cv.getContext('2d'),k,t.id,S.els,[],false,S.shapes); return; }
+    const saved=S.texts, sv={bgMode:S.bgMode,bg:S.bg,decorOn:S.decorOn,flat:S.flat,bgDim:S.bgDim,bgLight:S.bgLight,logoIds:S.logoIds,logoId:S.logoId,logoMulti:S.logoMulti}, savedP=prodImgs; S.texts=textsFor(t.id);
     try{
-      const els=buildLayout(t.id,W(),H()); els.logo.on=S.els.logo.on; fitLogo(els); placeLogo(els,t.id);
+      // 불러온 소재를 열어 둔 동안에는, 그 소재의 글자·상품을 이 템플릿에 넣어 본 모습으로 보여줘요
+      if(free){ Object.assign(S.texts,X.texts); if(X.prods.length) prodImgs=X.prods; Object.assign(S,{bgMode:'color',bg:X.bg||S.bg,decorOn:true,flat:false,bgDim:0,bgLight:0}); applyImportLogo(X); }
+      const els=buildLayout(t.id,W(),H()); els.logo.on=free?!!(X.logo&&X.logo.parts.length):S.els.logo.on; fitLogo(els); placeLogo(els,t.id); if(free) fitImported(els,Object.keys(X.texts));
       drawScene(cv.getContext('2d'),k,t.id,els,[],false,[],layoutFor(Math.max(1,prodImgs.length),els.product.mode));
-    } finally { S.texts=saved; }
+    } finally { S.texts=saved; prodImgs=savedP; Object.assign(S,sv); }
   });
 }
 
@@ -1886,7 +1889,7 @@ function addProducts(files){
 function buildLeft(){
   let g0=''; $('tpls').innerHTML=TPL.map(t=>{ const head = t.g!==g0 ? `<div class="tplgroup">${t.g}</div>` : ''; g0=t.g;
     return head+`<button type="button" class="tpl" data-id="${t.id}" aria-pressed="false"><canvas></canvas><span>${t.n}</span></button>`; }).join('');
-  $('tpls').onclick=e=>{ const b=e.target.closest('.tpl'); if(!b) return; if(freeMode()||tplMode()==='decor'){ showDecorPicker(b.dataset.id,true); return; } if(b.dataset.id===S.tid) return; checkpoint(); S.tid=b.dataset.id; rebuild(false,true); };
+  $('tpls').onclick=e=>{ const b=e.target.closest('.tpl'); if(!b) return; if(tplMode()==='decor'){ showDecorPicker(b.dataset.id,freeMode()); return; } if(freeMode()){ convertImport(b.dataset.id); return; } if(b.dataset.id===S.tid) return; checkpoint(); S.tid=b.dataset.id; rebuild(false,true); };
   $('sizes').innerHTML=Object.entries(SIZES).map(([k,v])=>`<button type="button" class="chip" data-v="${k}" aria-pressed="false">${v.n}<small>${v.d}</small></button>`).join('');
   $('sizes').onclick=e=>{ const b=e.target.closest('.chip'); if(!b||b.dataset.v===S.size) return; checkpoint(); setSize(b.dataset.v); rebuild(); };
   $('bgSw').innerHTML=BG_SW.map(c=>`<button type="button" class="sw" data-c="${c}" style="background:${c}" aria-label="배경 ${c}"></button>`).join('');
@@ -2543,7 +2546,7 @@ function showDecorPicker(tid, offerSwitch){
       <button class="btn" data-close type="button">취소</button>${pieces.length?'<button class="btn primary" type="button" id="dpAdd" disabled>고른 꾸밈 넣기</button>':''}</div>`);
   const sync=()=>{ const n=m.querySelectorAll('.dp input:checked').length, b=m.querySelector('#dpAdd'); if(b){ b.disabled=!n; b.textContent=n?`고른 꾸밈 ${n}개 넣기`:'고른 꾸밈 넣기'; } };
   m.addEventListener('change',sync);
-  const sw=m.querySelector('#dpSwitch'); if(sw) sw.onclick=()=>{ closeModal(); checkpoint(); S.tid=tid; S.flat=false; rebuild(false,true); };
+  const sw=m.querySelector('#dpSwitch'); if(sw) sw.onclick=()=>{ closeModal(); convertImport(tid); };
   const add=m.querySelector('#dpAdd'); if(add) add.onclick=async()=>{
     add.disabled=true; add.textContent='넣는 중…';
     const chosen=[...m.querySelectorAll('.dp input:checked')].map(x=>pieces[+x.dataset.i]);
@@ -3071,7 +3074,7 @@ async function liveInit(){
   $('teamBtn').onclick=showTeam;
   liveSoon(); livePing();
   { const q=new URLSearchParams(location.search), ra=q.get('ref'); // 성과 대시보드 ‘이 소재로 편집하기’로 열면 그 광고를 레퍼런스로 보여줘요
-    if(ra&&/^\d{1,30}$/.test(ra)){ PLANREF={src:'/api/meta/img/'+ra,name:String(q.get('rname')||'').slice(0,80),metrics:String(q.get('rm')||'').slice(0,80),why:'성과 대시보드에서 고른 소재'}; showRefPin(); } }
+    if(ra&&/^\d{1,30}$/.test(ra)){ PLANREF={src:'/api/meta/img/'+ra,name:String(q.get('rname')||'').slice(0,80),metrics:String(q.get('rm')||'').slice(0,80),why:'성과 대시보드에서 고른 소재',_url:true}; showRefPin(); } }
   const openId=new URLSearchParams(location.search).get('open'); if(openId) openFromGallery(openId);
   const metaQ=new URLSearchParams(location.search), metaId=metaQ.get('meta'); if(!openId && metaId && /^\d{1,30}$/.test(metaId)) openFromMeta(metaId, metaQ.get('name')||'');
   else if(!S.cname) setTimeout(()=>{ if(!document.querySelector('.modal')&&!S.cname) askName('new'); },900);
@@ -3148,7 +3151,7 @@ async function openFromGallery(id, title){
   let d=null;
   try{ const r=await fetch('/api/live/'+encodeURIComponent(id)+'?ev=1',{cache:'no-store'}); if(r.ok){ d=await r.json(); if(!d||!d.state) d=null; } }catch(e){}
   try{
-    if(d){ const cur=await foreignParts(d); takeForeign(cur); toast('갤러리의 소재를 불러왔어요 · 이어서 수정하세요'); askName('copy', (cur.st.cname||(d.meta&&d.meta.title)||title||'')+' 변형'); return; }
+    if(d){ const cur=await foreignParts(d); takeForeign(cur); captureRef((d.meta&&d.meta.title)||title||cur.st.cname||'', '/api/live/'+encodeURIComponent(id)+'?full=1'); toast('갤러리의 소재를 불러왔어요 · 이어서 수정하세요'); askName('copy', (cur.st.cname||(d.meta&&d.meta.title)||title||'')+' 변형'); return; }
     const meta=title?{title}:await fetch('/api/live?gallery=1',{cache:'no-store'}).then(r=>r.json()).then(j=>(j.events||[]).find(e=>e.id===id)).catch(()=>null);
     // an uploaded 피그마 SVG: split it into layers again
     if(!meta||meta.svg!==false){ let txt=null; try{ const r=await fetch('/api/live/'+encodeURIComponent(id)+'?svg=1',{cache:'no-store'}); if(r.ok) txt=await r.text(); }catch(e){}
@@ -3179,8 +3182,8 @@ async function startFromImage(url, title){
   S.effect='none'; S.objects=[]; S.shapes=[]; S.workId=null; S.teamWorkId=null; S.workName=null; S.cid=newCid(); S.flat=true;
   try{ localStorage.setItem('banner-studio-bgimg',dataUrl); }catch(e){}
   sel=null; logoListKey=''; textKey=''; syncLeft(); updateProdUI(); renderInspector(); render(); drawThumbs(); save(); updateCopy();
-  toast('완성 이미지를 불러왔어요 · 오른쪽 ‘덧붙여 고치기’로 바꿀 부분을 덮고 새 문구를 올리세요');
-  askName('copy', title?title+' 수정':'');
+  toast('완성 이미지를 불러왔어요 · 왼쪽 템플릿을 누르면 우리 템플릿으로 바꿔 볼 수 있어요');
+  captureRef(title); askName('copy', title?title+' 수정':'');
 }
 /* ---------- SVG 불러오기: a 피그마 SVG becomes separate layers — texts stay editable, everything else becomes movable image layers ---------- */
 function svgMeta(text){ const m=text.match(/<metadata id="banner-studio"><!\[CDATA\[([\s\S]*?)\]\]><\/metadata>/); if(!m) return null; try{ const j=JSON.parse(m[1]); return j&&j.state?j:null; }catch(e){ return null; } }
@@ -3199,6 +3202,19 @@ async function importSvg(text, title){
   try{
     toast('SVG를 레이어로 나누는 중…');
     const LR=live.getBoundingClientRect(), kx=sw/(LR.width||sw), ky=sh/(LR.height||sh);
+    // 피그마는 한 줄 안에서 자간·색이 다른 글자를 따로 떼어 <text>를 여러 개 만들기도 해요: 같은 묶음 안에서 기준선이 같고 바로 이어지면 한 덩어리로 합쳐요
+    try{ const TXT_ATTR=['fill','font-family','font-size','font-weight','font-style','letter-spacing','opacity','fill-opacity','style'];
+      live.querySelectorAll('text').forEach(T=>{ if(!T.isConnected||T._merged) return; let prev=T, nx=T.nextElementSibling;
+        while(nx&&nx.localName==='text'&&nx.getAttribute('transform')===T.getAttribute('transform')){
+          let pa, pb; try{ const n1=prev.getNumberOfChars(); pa=prev.getEndPositionOfChar(n1-1); pb=nx.getStartPositionOfChar(0); }catch(e){ break; }
+          const fs1=parseFloat(getComputedStyle(prev).fontSize)||16, fs2=parseFloat(getComputedStyle(nx).fontSize)||16;
+          if(Math.abs(pa.y-pb.y)>Math.min(fs1,fs2)*.3||pb.x<pa.x-fs1*.3||pb.x-pa.x>Math.max(fs1,fs2)*.9||Math.max(fs1,fs2)/Math.min(fs1,fs2)>1.6) break;
+          // nx의 글자 모양을 tspan에 옮겨 두고 T 안으로 옮겨요
+          const kidsN=nx.querySelector('tspan')?[...nx.childNodes]:[nx.ownerDocument.createElementNS('http://www.w3.org/2000/svg','tspan')];
+          if(!nx.querySelector('tspan')){ kidsN[0].textContent=nx.textContent; kidsN[0].setAttribute('x',pb.x); kidsN[0].setAttribute('y',pb.y); }
+          const cs=nx.getAttribute.bind(nx); kidsN.forEach(k=>{ if(k.nodeType!==1) return; TXT_ATTR.forEach(at=>{ const v=cs(at); if(v!=null&&!k.hasAttribute(at)) k.setAttribute(at,v); }); T.appendChild(k); });
+          const after=nx.nextElementSibling; nx.remove(); nx._merged=true; prev=T; nx=after; }
+      }); }catch(e){}
     const SKIP=new Set(['defs','style','title','desc','metadata','clipPath','mask','pattern','linearGradient','radialGradient','filter','symbol','script']);
     const kids=el=>[...el.children].filter(c=>!SKIP.has(c.localName));
     // 그림자·마스크·투명도가 걸린 그룹도 안쪽 레이어로 나눠요 (각 레이어를 그릴 때 부모 그룹의 효과를 그대로 함께 적용해요)
@@ -3218,8 +3234,18 @@ async function importSvg(text, title){
     const ser=new XMLSerializer(), shapes=[]; let n=0, nText=0;
     const textShape=T=>{
       const tsp=[...T.querySelectorAll('tspan')].filter(t=>!t.querySelector('tspan')), parts=tsp.length?tsp:[T];
-      const lines=[]; parts.forEach(t=>{ const r=t.getBoundingClientRect(), txt=t.textContent; if(!txt) return; const top=Math.round((r.top+r.height/2)/4);
-        const L=lines.find(l=>Math.abs(l.key-top)<=1); if(L){ L.t+=txt; L.l=Math.min(L.l,r.left); L.r=Math.max(L.r,r.right); } else lines.push({key:top,t:txt,l:r.left,r:r.right}); });
+      // 피그마는 글자 모양(자간·색 등)이 다른 부분을 따로 쪼개 내보내요: 같은 줄(같은 기준선)이면 다시 한 줄로 합쳐요
+      const ufs=parseFloat(getComputedStyle(parts[0]).fontSize)||16, lines=[];
+      parts.forEach((t,i)=>{ const r=t.getBoundingClientRect(), txt=t.textContent; if(!txt) return;
+        let bx=NaN, by=NaN; try{ const p=t.getStartPositionOfChar(0); bx=p.x; by=p.y; }catch(e){}
+        if(!isFinite(by)){ by=parseFloat(t.getAttribute('y')); bx=parseFloat(t.getAttribute('x')); }
+        if(!isFinite(by)){ by=(r.top+r.height/2); bx=r.left; }
+        const L=lines.find(l=>Math.abs(l.by-by)<=ufs*.45);
+        const chunk={x:isFinite(bx)?bx:i, i, t:txt};
+        if(L){ L.c.push(chunk); if(r.width){ L.l=Math.min(L.l,r.left); L.r=Math.max(L.r,r.right); } }
+        else lines.push({by,c:[chunk],l:r.width?r.left:Infinity,r:r.width?r.right:-Infinity}); });
+      lines.sort((a,b)=>a.by-b.by);
+      lines.forEach(l=>{ l.c.sort((a,b)=>(a.x-b.x)||(a.i-b.i)); l.t=l.c.map(c=>c.t).join(''); if(!isFinite(l.l)){ l.l=0; l.r=0; } });
       const str=lines.map(l=>l.t.replace(/\s+$/,'')).join('\n'); if(!str.trim()) return null;
       const r=T.getBoundingClientRect(), cs=getComputedStyle(parts[0]), ctm=T.getCTM()||{a:1,b:0};
       const fs=parseFloat(cs.fontSize)*Math.hypot(ctm.a,ctm.b)*kx*sc, rot=Math.round(Math.atan2(ctm.b,ctm.a)*180/Math.PI);
@@ -3274,7 +3300,7 @@ async function importSvg(text, title){
     sel=null; logoListKey=''; textKey=''; syncLeft(); updateProdUI(); renderInspector(); render(); drawThumbs(); save(); updateCopy();
     toast(nText ? `SVG를 레이어 ${shapes.length}개로 나눴어요 · 글자 ${nText}개는 눌러서 바로 고칠 수 있어요`
                 : `레이어 ${shapes.length}개로 나눴어요 · 이 SVG는 글자가 윤곽선(도형)이라 글자 수정은 안 돼요 — 피그마에서 ‘텍스트 윤곽선’을 끄고 내보내 주세요`);
-    askName('copy', title?title+' 수정':'');
+    captureRef(title); askName('copy', title?title+' 수정':'');
   } finally { host.remove(); }
 }
 async function openLocalFile(f){
@@ -3316,6 +3342,59 @@ async function importPlan(text){
 /* 레퍼런스 이미지: 근거가 된 Meta 광고 썸네일 → 없으면 근거 스튜디오 소재 */
 function planRefSrc(plan,v){ const r=v.ref||plan.ref||{}; if(r.ad&&/^\d{1,30}$/.test(String(r.ad))) return '/api/meta/img/'+r.ad; const b=v.base||plan.base; return b?'/api/live/'+encodeURIComponent(b)+'?thumb=1':''; }
 let PLANREF=null;
+/* 불러온 소재의 원본을 하단 레퍼런스로 남겨요 (성과 대시보드에서 넘어온 레퍼런스가 있으면 그걸 그대로 써요) */
+async function captureRef(title, src){
+  IMPORTX=null;
+  if(PLANREF&&PLANREF._url){ PLANREF._url=false; return; }
+  if(src){ PLANREF={src,name:title||S.cname||'불러온 소재',metrics:'',why:'불러온 원본'}; showRefPin(); return; }
+  try{ await waitShapeImgs(4000); const k=Math.min(1,700/Math.max(W(),H())), c=document.createElement('canvas'); c.width=Math.round(W()*k); c.height=Math.round(H()*k);
+    drawScene(c.getContext('2d'),k,S.tid,S.els,S.objects,false,S.shapes);
+    PLANREF={src:c.toDataURL('image/jpeg',.85),name:title||S.cname||'불러온 소재',metrics:'',why:'불러온 원본'}; showRefPin(); }catch(e){}
+}
+/* 불러온 소재 → 우리 템플릿: 글자·상품컷을 뽑아 템플릿 칸에 나눠 넣어요 */
+var IMPORTX=null;
+const DECOR_NAME=/배경|bg|background|트리|tree|별|star|눈|snow|리본|ribbon|장식|deco|패턴|pattern|쿠키|진저|cookie|산타|모자|선물|gift|로고|logo|텍스트|text|title|타이틀|bar|버튼|button|btn|frame|프레임|사각형|rect|ellipse|타원|vector|벡터|line|라인|shape|도형|union|subtract|mask|blur|shadow|그림자|polygon|confetti|sticker|스티커|icon|아이콘|화살표|arrow|원형|circle/i;
+function importContent(){
+  const w=W(), h=H(), area=w*h, sh=(S.shapes||[]).filter(x=>x.imported&&!x.autoCover);
+  const T=sh.filter(x=>x.type==='text'&&String(x.text||'').trim()).map(x=>({x,t:String(x.text).replace(/[ \t]+\n/g,'\n').trim(),fs:+x.size||0,y:+x.y||0}));
+  const texts={}, used=new Set(), take=(k,f)=>{ if(texts[k]) return; const c=T.filter(o=>!used.has(o)&&f(o)).sort((a,b)=>b.fs-a.fs)[0]; if(c){ texts[k]=c.t; used.add(c); } };
+  take('percent',o=>o.t.length<=14&&/\d/.test(o.t)&&/%|원|만원|할인|off/i.test(o.t)&&o.fs>=h*.05);
+  take('cta',o=>o.t.length<=24&&/하기|바로\s*가기|구매|보러|›|>|GO|SHOP/i.test(o.t));
+  take('date',o=>o.t.length<=30&&/\d{1,2}\s*[./]\s*\d{1,2}|\d{1,2}\s*월|\d{1,2}\s*일|[(（][월화수목금토일][)）]|~/.test(o.t)&&o.fs<h*.06);
+  take('benefit',o=>o.t.length<=40&&/코드|쿠폰|증정|적립|무료|배송|사은품|최저가|특가|1\+1/.test(o.t));
+  take('headline',o=>o.t.length>=2);
+  take('sub',o=>o.t.length>=2&&o.fs>=h*.022);
+  take('bar',o=>o.t.length>=2&&o.y>h*.72);
+  let pending=false;
+  const prods=sh.filter(x=>x.type==='image'&&x.w*x.h>area*.012&&x.w*x.h<area*.35&&x.w/x.h<2.2&&x.h/x.w<4&&!DECOR_NAME.test(String(x.label||'')))
+    .sort((a,b)=>b.w*b.h-a.w*a.h).slice(0,6).map(x=>{ const e=SHAPE_IMG.get(x.src); if(!e||!e.ok){ pending=true; return null; } return {img:e.im,name:x.label||'불러온 상품'}; }).filter(Boolean);
+  let bg=null; try{ const k=Math.min(1,160/Math.max(w,h)), c=document.createElement('canvas'); c.width=Math.round(w*k); c.height=Math.round(h*k); const g=c.getContext('2d',{willReadFrequently:true});
+    const off={}; Object.keys(S.els).forEach(kk=>{ off[kk]=Object.assign({},S.els[kk],{on:false}); }); drawScene(g,k,S.tid,off,[],false,(S.shapes||[]).filter(x=>(x.layer||'over')==='bg'&&!x.hidden));
+    const d=g.getImageData(0,0,c.width,c.height).data, bins=new Map(); for(let i=0;i<d.length;i+=4){ const key=(d[i]>>4)<<8|(d[i+1]>>4)<<4|(d[i+2]>>4); let v=bins.get(key); if(!v) bins.set(key,v=[0,0,0,0]); v[0]+=d[i]; v[1]+=d[i+1]; v[2]+=d[i+2]; v[3]++; }
+    let b=null; bins.forEach(v=>{ if(!b||v[3]>b[3]) b=v; }); if(b){ const hx=v=>Math.round(v/b[3]).toString(16).padStart(2,'0'); bg=`#${hx(b[0])}${hx(b[1])}${hx(b[2])}`; } }catch(e){}
+  // 불러온 소재에 없던 문구 칸은 비워서, 템플릿 예시 문구(LIVE·날짜 등)가 섞이지 않게 해요
+  ['headline','sub','date','time','percent','benefit','bar','cta','badge'].forEach(k=>{ if(!(k in texts)) texts[k]=''; });
+  if(prods.length) texts.cards=prods.map(p=>String(p.name||'상품').replace(/[|\n]/g,' ').slice(0,20)).join('\n');
+  let logo=null; try{ const sv={bg:S.bg,bgMode:S.bgMode}; S.bg=bg||S.bg; S.bgMode='color'; logo=guessLogos({title:T.map(o=>o.t).join(' ')+' '+(S.cname||'')},{}); Object.assign(S,sv); }catch(e){}
+  return {texts,prods,bg:bg||S.bg,logo,pending};
+}
+/* 불러온 긴 문구(예: 2,000원~)가 템플릿 칸보다 넓으면 글자 크기를 줄여 화면 안에 들어오게 해요 */
+function fitImported(els,keys){ keys.forEach(k=>{ const el=els[k]; if(!el||!el.on||!(S.texts[k]||'').trim()) return;
+  for(let i=0;i<3;i++){ let b; try{ b=textBlock(el,k); }catch(e){ return; } const room=el.align==='left'?W()-el.x-W()*.04:el.align==='right'?el.x-W()*.04:Math.min(el.x,W()-el.x)*2-W()*.04;
+    if(!(b&&b.bw>room&&room>0)) break; el.size=Math.max(10,el.size*room/b.bw*.98); } }); }
+function applyImportLogo(X){ if(X&&X.logo&&X.logo.parts.length){ S.logoIds=X.logo.parts; S.logoId=X.logo.parts[0]; S.logoMulti=X.logo.parts.length>1; } }
+function getImportX(){ if(IMPORTX&&!IMPORTX.pending) return IMPORTX; IMPORTX=importContent(); return IMPORTX; }
+/* 불러온 소재를 고른 템플릿으로 통째로 바꿔요: 원본은 하단 레퍼런스로 남고, 불러온 레이어는 숨겨요(레이어 목록에서 다시 켤 수 있어요) */
+async function convertImport(tid){
+  if(!PLANREF) await captureRef(S.cname||'불러온 소재');
+  const X=getImportX(); checkpoint();
+  (S.shapes||[]).forEach(x=>{ if(x.imported) x.hidden=true; }); S.shapes=(S.shapes||[]).filter(x=>!x.autoCover);
+  S.tid=tid; S.flat=false; S.bgMode='color'; if(X.bg) S.bg=X.bg; S.decorOn=true; S.bgDim=0; S.bgLight=0;
+  if(!S.edited) S.edited={}; Object.entries(X.texts).forEach(([k,v])=>{ S.texts[k]=v; S.edited[k]=true; });
+  if(X.prods.length) prodImgs=X.prods.map(p=>({img:p.img,name:p.name}));
+  applyImportLogo(X); rebuild(false,true); fitImported(S.els,Object.keys(X.texts)); if(X.logo&&X.logo.parts.length){ S.els.logo.on=true; fitLogo(S.els); placeLogo(S.els,S.tid); } updateProdUI(); updateCopy(); scheduleRender();
+  toast(`‘${(TPL.find(t=>t.id===tid)||{n:tid}).n}’ 템플릿으로 바꿨어요 · 원본은 아래 레퍼런스에 있어요 · 다른 템플릿을 눌러 비교해 보세요`);
+}
 function showRefPin(){ const c=$('copyRef'); if(c){ c.hidden=!PLANREF; if(PLANREF){ c.querySelector('img').src=PLANREF.src; c.querySelector('.nm').textContent=PLANREF.name||''; c.querySelector('.mt').textContent=PLANREF.metrics||''; c.onclick=openRefModal; } }
   const b=$('refPin'); if(!b) return; if(!PLANREF){ b.hidden=true; return; } b.hidden=false; b.querySelector('img').src=PLANREF.src; b.querySelector('span').textContent='레퍼런스'+(PLANREF.name?' · '+PLANREF.name:''); }
 function openRefModal(){ if(!PLANREF) return;
