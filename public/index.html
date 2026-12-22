@@ -178,6 +178,7 @@ header.top p{margin:2px 0 0;color:var(--muted);font-size:12px}
 .gp-card .meta b{color:var(--fg);font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .gp-card .fav{position:absolute;top:6px;right:6px;background:#E0245E;color:#fff;border-radius:999px;font-size:11px;padding:1px 7px;font-weight:600}
 .gp-card .kind{position:absolute;top:6px;left:6px;background:rgba(0,0,0,.6);color:#fff;border-radius:999px;font-size:10.5px;padding:1px 7px}
+.gp-card .kind.lay{background:#7C3AED;font-weight:700}
 .tm-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
 .tm-card{border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--bg);display:grid}
 .tm-card img{width:100%;aspect-ratio:1/1;object-fit:contain;background:var(--check);display:block}
@@ -3331,7 +3332,9 @@ function guessLogos(plan,v){
   const names=(Array.isArray(v.logos)?v.logos:Array.isArray(plan.logos)?plan.logos:null);
   const text=names?names.join(' '):[plan.title,plan.summary,v.title,v.name].filter(Boolean).join(' ');
   const keys=LOGO_KEYS.filter(([k,r])=>r.test(text)); const parts=[], extra=[];
-  keys.forEach(([k,r])=>{ const lg=allLogos().find(l=>r.test((l.n||'')+' '+(l.id||'')));
+  const darkBg=(()=>{ try{ const [r1,g1,b1]=hex2rgb(effBg?effBg():S.bg); return (r1*299+g1*587+b1*114)/1000<140; }catch(e){ return false; } })();
+  const isWhite=l=>/흰색|white|화이트/i.test((l.n||'')+' '+(l.id||''));
+  keys.forEach(([k,r])=>{ const ms=allLogos().filter(l=>r.test((l.n||'')+' '+(l.id||''))); const lg=ms.find(l=>isWhite(l)===darkBg)||ms[0];
     if(lg){ if(!parts.includes(lg.id)) parts.push(lg.id); }
     else { const li=lib.find(l=>r.test(l.name)&&/logo|로고|bi\b|ci\b/i.test(l.name)); if(li) extra.push({src:li.url,name:li.name}); } });
   return {parts,extra,keys:keys.map(k=>k[0])};
@@ -3354,7 +3357,7 @@ async function applyPlanVariant(plan,v){
       return {img:await makePlaceholder(p.label),name:p.label,sample:true,placeholder:true}; }));
     const same=prodImgs.length===imgs.length;
     prodImgs=imgs;
-    S.els.product.on=true; S.els.product._userOn=true; if(!same||!Array.isArray(S.items)) arrangeItems();
+    if(!(S.els.cards&&S.els.cards.on)){ S.els.product.on=true; S.els.product._userOn=true; } if(!same||!Array.isArray(S.items)) arrangeItems();
   }
   const w=W(), h=H(), m=SM(), n=x=>typeof x==='number'&&isFinite(x);
   ph.filter(p=>p.where==='box').forEach((p,i)=>{ const x=n(p.x)?p.x:w*.3, y=n(p.y)?p.y:h*.4, bw=n(p.w)?p.w:w*.4, bh=n(p.h)?p.h:h*.2, id='ph-'+Date.now().toString(36)+i;
@@ -3364,6 +3367,7 @@ async function applyPlanVariant(plan,v){
   if(lg.parts.length){ S.logoIds=lg.parts; S.logoId=lg.parts[0]; S.logoMulti=lg.parts.length>1; S.els.logo.on=true; S.els.logo._userOn=true; fitLogo(S.els); placeLogo(S.els,S.tid); }
   for(const x of lg.extra) await addImageLayer(x.src,x.name);
   { const rs=planRefSrc(plan,v), r=v.ref||plan.ref||{}; PLANREF=rs?{src:rs,name:r.name||v.name||'',metrics:r.metrics||'',why:v.why||''}:null; showRefPin(); }
+  let cov={covers:0,hidden:0}; try{ cov=await autoCoverBaked(); }catch(e){}
   S.workId=null; S.teamWorkId=null; S.workName=null; S.cid=newCid();
   const title=String(v.title||plan.title||'').trim(); if(title){ setCname(title); const f=$('cName'); if(f) f.value=S.cname; }
   sel=null; syncLeft(); updateProdUI(); renderInspector(); render(); drawThumbs(); save(); updateCopy();
@@ -3372,35 +3376,89 @@ async function applyPlanVariant(plan,v){
     ${PLANREF?`<div style="display:flex;gap:12px;align-items:center"><img class="pvref" alt="레퍼런스" src="${esc(PLANREF.src)}" onerror="this.style.display='none'"><span class="hint">레퍼런스 소재예요${PLANREF.metrics?' · '+esc(PLANREF.metrics):''}. 소재명 옆 ‘레퍼런스’를 누르면 작업하는 동안 다시 볼 수 있어요.</span></div>`:''}
     ${filled.length?`<div><b>라이브러리에서 넣은 상품</b> <span class="hint">파일 이름으로 찾았어요 · 맞는지 확인해 주세요</span><ul class="hint" style="margin:4px 0 0;padding-left:18px;line-height:1.7">${filled.map(f=>`<li>${esc(f.label.replace(/^\[[^\]]*\]\s*/,''))} → <b>${esc(f.name)}</b></li>`).join('')}</ul></div>`:''}
     ${lg.keys.length?`<p class="hint" style="margin:0">로고: ${esc(lg.keys.join(' · '))} ${lg.parts.length||lg.extra.length?'(자동으로 넣었어요)':'— 라이브러리에 맞는 로고가 없어 비워 뒀어요'}</p>`:''}
+    ${cov.covers||cov.hidden?`<p class="hint" style="margin:0">원래 소재와 겹치지 않게 ${[cov.covers?`배경에 붙어 있던 부분은 <b>가림 상자 ${cov.covers}개</b>로 덮었어요`:'',cov.hidden?`겹치던 원래 레이어 <b>${cov.hidden}개</b>는 숨겼어요`:''].filter(Boolean).join(' · ')}. 가림 상자 색은 스포이드로, 숨긴 레이어는 레이어 목록의 ‘숨김’을 눌러 다시 켤 수 있어요.</p>`:''}
     ${base&&!found?'<p class="hint" style="margin:0;color:#c0392b">근거 소재를 소재 갤러리에서 찾지 못해서, 템플릿 기본 모양 위에 문구만 넣었어요.</p>':''}
     ${notes.map(t=>`<p style="margin:0">${esc(t)}</p>`).join('')}
     ${list.length?`<div><b>채워 넣을 이미지</b><ul class="hint" style="margin:4px 0 0;padding-left:18px;line-height:1.7">${list.map(l=>`<li>${esc(l)}</li>`).join('')}</ul></div>
     <p class="hint" style="margin:0">상품 자리는 왼쪽 ‘상품 이미지 올리기’에 누끼컷을 넣으면 바로 바뀌어요. 다른 자리는 표시된 상자를 지우고 이미지를 올려주세요.</p>`:''}
     <div class="row" style="justify-content:flex-end"><button class="btn primary" data-close type="button">수정 시작</button></div>`);
 }
+/* 기획 템플릿을 완성 소재 위에 열 때: 배경에 박혀서 레이어로 못 나누는 부분은 새 문구·상품 자리만큼 주변 색 가림 상자로 덮고,
+   레이어로 나뉜 옛 문구·이미지가 새 자리와 겹치면 숨겨요(레이어 목록 ‘보임’으로 다시 켤 수 있어요) */
+async function waitShapeImgs(ms){ const t0=Date.now(); while(Date.now()-t0<ms){ const pend=(S.shapes||[]).some(sh=>sh.type==='image'&&!sh.hidden&&sh.src&&!(SHAPE_IMG.get(sh.src)||{}).ok); if(!pend) return; await new Promise(r=>setTimeout(r,120)); } }
+async function autoCoverBaked(){
+  const w=W(), h=H(), m=SM(), area=w*h;
+  const isBgPiece=sh=>sh.type==='image'&&sh.imported&&(sh.layer||'over')==='bg'&&sh.w*sh.h>area*.45;
+  const baked=(useBgImg()&&(S.flat||S.bgMode==='image')) || (S.shapes||[]).some(sh=>!sh.hidden&&isBgPiece(sh));
+  const oldParts=(S.shapes||[]).filter(sh=>!sh.hidden&&!sh.autoCover&&!isBgPiece(sh)&&(sh.imported||sh.type==='text'&&!String(sh.id||'').startsWith('ph-')));
+  if(!baked&&!oldParts.length) return {covers:0,hidden:0};
+  S.shapes=(S.shapes||[]).filter(sh=>!sh.autoCover);
+  const keys=ORDER.filter(k=>S.els[k]&&S.els[k].on);
+  let boxes=keys.map(k=>{ try{ const b=boxOf(k); if(!b||!(b.w>0&&b.h>0)) return null; const p=Math.max(m*.012, Math.min(b.w,b.h)*.08);
+    const x=Math.max(0,b.x-p), y=Math.max(0,b.y-p); return {x,y,w:Math.min(w,b.x+b.w+p)-x,h:Math.min(h,b.y+b.h+p)-y}; }catch(e){ return null; } }).filter(Boolean);
+  const hit=(a,b)=>a.x<b.x+b.w&&b.x<a.x+a.w&&a.y<b.y+b.h&&b.y<a.y+a.h;
+  const ov=(a,b)=>Math.max(0,Math.min(a.x+a.w,b.x+b.w)-Math.max(a.x,b.x))*Math.max(0,Math.min(a.y+a.h,b.y+b.h)-Math.max(a.y,b.y));
+  let hidden=0;
+  oldParts.forEach(sh=>{ let b; try{ b=shapeBox(sh); }catch(e){ return; } const a=Math.max(1,b.w*b.h); if(boxes.some(x=>ov(x,b)>a*.25)){ sh.hidden=true; hidden++; } });
+  if(!baked) return {covers:0,hidden};
+  for(let again=true;again;){ again=false; outer: for(let i=0;i<boxes.length;i++) for(let j=i+1;j<boxes.length;j++){ if(hit(boxes[i],boxes[j])){ const a=boxes[i], b=boxes[j], x=Math.min(a.x,b.x), y=Math.min(a.y,b.y);
+    boxes[i]={x,y,w:Math.max(a.x+a.w,b.x+b.w)-x,h:Math.max(a.y+a.h,b.y+b.h)-y}; boxes.splice(j,1); again=true; break outer; } } }
+  boxes=boxes.filter(b=>b.w*b.h<area*.9);
+  if(!boxes.length) return {covers:0,hidden};
+  await waitShapeImgs(4000);
+  const k=Math.min(1,600/Math.max(w,h)), c=document.createElement('canvas'); c.width=Math.round(w*k); c.height=Math.round(h*k);
+  const g=c.getContext('2d',{willReadFrequently:true}); const off={}; Object.keys(S.els).forEach(kk=>{ off[kk]=Object.assign({},S.els[kk],{on:false}); });
+  drawScene(g,k,S.tid,off,[],false,(S.shapes||[]).filter(sh=>(sh.layer||'over')==='bg'&&!sh.hidden));
+  const colorAround=b=>{ const pad=Math.max(2,Math.round(Math.min(b.w,b.h)*k*.06)); const x0=Math.max(0,Math.round(b.x*k)-pad), y0=Math.max(0,Math.round(b.y*k)-pad), x1=Math.min(c.width-1,Math.round((b.x+b.w)*k)+pad), y1=Math.min(c.height-1,Math.round((b.y+b.h)*k)+pad);
+    if(x1<=x0||y1<=y0) return '#ffffff'; let d; try{ d=g.getImageData(x0,y0,x1-x0+1,y1-y0+1).data; }catch(e){ return effBg?effBg():'#ffffff'; }
+    const ww=x1-x0+1, hh=y1-y0+1, bins=new Map(); const add=(x,y)=>{ const i=(y*ww+x)*4, key=(d[i]>>4)<<8|(d[i+1]>>4)<<4|(d[i+2]>>4); let v=bins.get(key); if(!v) bins.set(key,v=[0,0,0,0]); v[0]+=d[i]; v[1]+=d[i+1]; v[2]+=d[i+2]; v[3]++; };
+    for(let x=0;x<ww;x++) for(let t=0;t<Math.min(pad,hh);t++){ add(x,t); add(x,hh-1-t); }
+    for(let y=0;y<hh;y++) for(let t=0;t<Math.min(pad,ww);t++){ add(t,y); add(ww-1-t,y); }
+    let best=null; bins.forEach(v=>{ if(!best||v[3]>best[3]) best=v; }); if(!best) return '#ffffff';
+    const hx=v=>Math.round(v/best[3]).toString(16).padStart(2,'0'); return `#${hx(best[0])}${hx(best[1])}${hx(best[2])}`; };
+  // 새 자리에 걸친 배경 덩어리(옛 글자·띠·상품)는 끝까지 덮이게 상자를 그 덩어리 크기로 넓혀요
+  const all=g.getImageData(0,0,c.width,c.height).data, CW=c.width, CH=c.height;
+  const grow=b=>{ const col=colorAround(b), cr=parseInt(col.slice(1,3),16), cg=parseInt(col.slice(3,5),16), cb=parseInt(col.slice(5,7),16);
+    const diff=(x,y)=>{ const i=(y*CW+x)*4; return Math.abs(all[i]-cr)+Math.abs(all[i+1]-cg)+Math.abs(all[i+2]-cb)>60; };
+    const x0=Math.max(0,Math.floor(b.x*k)), y0=Math.max(0,Math.floor(b.y*k)), x1=Math.min(CW-1,Math.ceil((b.x+b.w)*k)), y1=Math.min(CH-1,Math.ceil((b.y+b.h)*k));
+    const seen=new Uint8Array(CW*CH); let nx0=x0, ny0=y0, nx1=x1, ny1=y1;
+    for(let y=y0;y<=y1;y+=2) for(let x=x0;x<=x1;x+=2){ if(seen[y*CW+x]||!diff(x,y)) continue;
+      const st=[[x,y]]; seen[y*CW+x]=1; let a0=x,b0=y,a1=x,b1=y,cnt=0;
+      while(st.length&&cnt<CW*CH*.5){ const [px,py]=st.pop(); cnt++; if(px<a0)a0=px; if(px>a1)a1=px; if(py<b0)b0=py; if(py>b1)b1=py;
+        for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){ const qx=px+dx, qy=py+dy; if(qx<0||qy<0||qx>=CW||qy>=CH) continue; const qi=qy*CW+qx; if(seen[qi]) continue; seen[qi]=1; if(diff(qx,qy)) st.push([qx,qy]); } }
+      if((a1-a0+1)*(b1-b0+1)<CW*CH*.35){ nx0=Math.min(nx0,a0); ny0=Math.min(ny0,b0); nx1=Math.max(nx1,a1); ny1=Math.max(ny1,b1); } }
+    const p=2; return {x:Math.max(0,(nx0-p)/k), y:Math.max(0,(ny0-p)/k), w:Math.min(w,(nx1+p+1)/k)-Math.max(0,(nx0-p)/k), h:Math.min(h,(ny1+p+1)/k)-Math.max(0,(ny0-p)/k)}; };
+  boxes=boxes.map(b=>{ try{ return grow(b); }catch(e){ return b; } });
+  for(let again=true;again;){ again=false; outer2: for(let i=0;i<boxes.length;i++) for(let j=i+1;j<boxes.length;j++){ if(hit(boxes[i],boxes[j])){ const a=boxes[i], b=boxes[j], x=Math.min(a.x,b.x), y=Math.min(a.y,b.y);
+    boxes[i]={x,y,w:Math.max(a.x+a.w,b.x+b.w)-x,h:Math.max(a.y+a.h,b.y+b.h)-y}; boxes.splice(j,1); again=true; break outer2; } } }
+  boxes=boxes.filter(b=>b.w*b.h<area*.9);
+  boxes.forEach((b,i)=>S.shapes.push({type:'rect',id:'cover-'+Date.now().toString(36)+i,label:'가림 상자 (자동)',autoCover:true,x:b.x,y:b.y,w:b.w,h:b.h,radius:0,fill:colorAround(b),layer:'bg'}));
+  return {covers:boxes.length,hidden};
+}
 /* 소재 갤러리 picker inside the editor */
 async function showGalleryPicker(){
   const m=openModal(`<div class="head"><h3>소재 갤러리에서 불러오기</h3><div class="row"><button class="btn small" id="gpLocal" type="button">내 컴퓨터에서 열기 (SVG·이미지)</button><a class="btn small" href="/gallery.html" target="_blank" rel="noopener">새 탭에서 크게 보기 ↗</a><button class="btn small" data-close type="button">닫기</button></div></div>
     <p class="hint" style="margin:0">고른 소재가 편집기에 열려요. 스튜디오에서 만든 소재는 문구·상품·위치까지 그대로, 직접 올린 완성 이미지는 배경으로 열려서 그 위에 덧붙여 수정할 수 있어요.</p>
-    <div class="gp-bar"><div class="seg" id="gpTab"><button type="button" data-v="all" aria-pressed="true">전체</button><button type="button" data-v="fav" aria-pressed="false">♥ 성과 좋은 소재</button></div><input type="search" id="gpQ" placeholder="소재명·문구로 찾기" aria-label="소재 검색"></div>
+    <div class="gp-bar"><div class="seg" id="gpTab"><button type="button" data-v="all" aria-pressed="true">전체</button><button type="button" data-v="fav" aria-pressed="false">♥ 성과 좋은 소재</button><button type="button" data-v="lay" aria-pressed="false">🧩 피그마 레이어</button></div><input type="search" id="gpQ" placeholder="소재명·문구로 찾기" aria-label="소재 검색"></div>
     <div id="gpList"><p class="hint">불러오는 중…</p></div>`);
   m.querySelector('.box').style.width='min(900px,100%)';
   let groups=[], marks={}, tab='all', q='';
   const draw=()=>{
     let list=groups.filter(g=>!(marks[g.key]||{}).hidden);
     if(tab==='fav') list=list.filter(g=>(marks[g.key]||{}).fav);
+    if(tab==='lay') list=list.filter(g=>g.svg);
     if(q) list=list.filter(g=>[g.title,g.ev.headline,g.ev.name,(marks[g.key]||{}).memo].join(' ').toLowerCase().includes(q));
     m.querySelector('#gpList').innerHTML = list.length ? `<div class="gp-grid">${list.map(g=>`<button type="button" class="gp-card" data-id="${esc(g.ev.id)}" data-title="${esc(g.title)}">
-      <img alt="" loading="lazy" src="/api/live/${encodeURIComponent(g.ev.id)}?thumb=1">${(marks[g.key]||{}).fav?'<span class="fav">♥</span>':''}${g.ev.type==='upload'?'<span class="kind">업로드</span>':''}
+      <img alt="" loading="lazy" src="/api/live/${encodeURIComponent(g.ev.id)}?thumb=1">${(marks[g.key]||{}).fav?'<span class="fav">♥</span>':''}${g.ev.type==='upload'?(g.svg?'<span class="kind lay" title="피그마 SVG가 있어 레이어별로 열려요">🧩 피그마 레이어</span>':'<span class="kind" title="완성 이미지라 배경 한 장으로 열려요">업로드 · 이미지만</span>'):''}
       <span class="meta"><b>${esc(g.title||g.ev.headline||'이름 없는 소재')}</b><span>${esc(g.ev.name||'')} · ${esc((g.ev.size||'').replace('x','×'))}</span></span></button>`).join('')}</div>`
-      : `<p class="hint" style="padding:24px 0;text-align:center">${groups.length?(tab==='fav'?'♥ 표시한 소재가 없어요.':'찾는 소재가 없어요.'):'아직 갤러리에 소재가 없어요. 소재 갤러리에서 기존 소재를 올리거나, 여기서 저장하면 쌓여요.'}</p>`;
+      : `<p class="hint" style="padding:24px 0;text-align:center">${groups.length?(tab==='fav'?'♥ 표시한 소재가 없어요.':tab==='lay'?'피그마 레이어로 열리는 소재가 없어요. 소재 갤러리에서 피그마 SVG를 붙이면 여기 모여요.':'찾는 소재가 없어요.'):'아직 갤러리에 소재가 없어요. 소재 갤러리에서 기존 소재를 올리거나, 여기서 저장하면 쌓여요.'}</p>`;
   };
   m.querySelector('#gpTab').onclick=e=>{ const b=e.target.closest('button'); if(!b) return; tab=b.dataset.v; m.querySelectorAll('#gpTab button').forEach(x=>x.setAttribute('aria-pressed',x===b)); draw(); };
   m.querySelector('#gpLocal').onclick=()=>{ const i=document.createElement('input'); i.type='file'; i.accept='.svg,image/svg+xml,image/png,image/jpeg,image/webp,.json,application/json'; i.onchange=()=>{ closeModal(); openLocalFile(i.files[0]); }; i.click(); };
   m.querySelector('#gpQ').oninput=e=>{ q=e.target.value.trim().toLowerCase(); draw(); };
   m.querySelector('#gpList').onclick=e=>{ const c=e.target.closest('.gp-card'); if(!c) return; closeModal(); openFromGallery(c.dataset.id, c.dataset.title); };
   try{ const j=await fetch('/api/live?gallery=1',{cache:'no-store'}).then(r=>r.json()); marks=j.marks||{};
-    const map=new Map(); (j.events||[]).sort((a,b)=>b.time-a.time).forEach(ev=>{ const key=ev.cid||ev.id; if(!map.has(key)) map.set(key,{key,ev,title:''}); const g=map.get(key); if(!g.title&&ev.title) g.title=ev.title; });
+    const map=new Map(); (j.events||[]).sort((a,b)=>b.time-a.time).forEach(ev=>{ const key=ev.cid||ev.id; if(!map.has(key)) map.set(key,{key,ev,title:''}); const g=map.get(key); if(!g.title&&ev.title) g.title=ev.title; if(ev.svg) g.svg=true; });
     groups=[...map.values()]; draw();
   }catch(e){ m.querySelector('#gpList').innerHTML='<p class="hint">갤러리를 불러오지 못했어요.</p>'; }
 }

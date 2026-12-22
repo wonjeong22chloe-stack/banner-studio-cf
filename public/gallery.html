@@ -301,7 +301,7 @@ function render(){
       <div class="info">
         <div class="title${g.title?'':' none'}">${esc(g.title||l.headline||'이름 없는 소재')}</div>
         <div class="meta">${esc(g.authors.join(', ')||'이름 없음')} · ${l.type==='upload'?'직접 올린 소재':esc(tplName(l))} · ${esc((l.size||'').replace('x','×'))}</div>
-        <div class="meta">${day(g.time)}${g.versions.length>1?`<span class="tag">저장 ${g.versions.length}번</span>`:''}${l.type==='upload'?(g.events.some(e=>e.svg)?'<span class="tag lay" title="피그마 레이어로 열려요">🧩 레이어</span>':'<span class="tag" title="완성 이미지라 배경으로 열려요">이미지만</span>'):''}</div>
+        <div class="meta">${day(g.time)}${g.versions.length>1?`<span class="tag">저장 ${g.versions.length}번</span>`:''}${l.type==='upload'?(g.events.some(e=>e.svg)?'<span class="tag lay" title="피그마 레이어로 열려요">🧩 피그마 레이어</span>':'<span class="tag" title="완성 이미지라 배경으로 열려요">이미지만</span>'):''}</div>
         ${m.memo?`<div class="memo" title="${esc(m.memo)}">📈 ${esc(m.memo)}</div>`:''}
         ${perfLine(g.perf)}
       </div></article>`; }).join('')}</div>`;
