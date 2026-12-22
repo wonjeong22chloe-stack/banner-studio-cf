@@ -406,12 +406,12 @@ input[type=range]{width:100%;accent-color:var(--accent)}
     <section class="sec">
       <h2>4 · 배경 <span class="seg" id="bgMode"><button type="button" data-v="color">컬러</button><button type="button" data-v="image">이미지</button></span></h2>
       <div id="bgImageBox" hidden>
-        <label class="drop" id="dropBg" for="fileBg" style="margin-bottom:10px"><img id="bgThumb" alt="" hidden style="width:56px;height:56px;object-fit:cover;border-radius:6px;flex:none"><div><b id="bgName">배경 이미지 올리기</b><span>클릭·드래그·붙여넣기(이 칸에 마우스를 올리고 Ctrl+V) · 배너 비율에 맞게 꽉 채워요</span></div></label>
-        <input type="file" id="fileBg" accept="image/*" hidden>
+        <label class="drop" id="dropBg" for="fileBg" style="margin-bottom:10px"><img id="bgThumb" alt="" hidden style="width:56px;height:56px;object-fit:cover;border-radius:6px;flex:none"><div><b id="bgName">배경 이미지 올리기</b><span>클릭·드래그·붙여넣기(이 칸에 마우스를 올리고 Ctrl+V) · 배너 비율에 맞게 꽉 채워요 · PSD·PDF·AI·TIFF도 돼요</span></div></label>
+        <input type="file" id="fileBg" accept="image/*,.psd,.psb,.pdf,.ai,.tif,.tiff,.heic,.heif,.svg" hidden>
         <div id="bgLibBox" hidden style="margin:-2px 0 12px">
           <div class="row" style="justify-content:space-between;margin-bottom:6px"><b style="font-size:12.5px">배경 라이브러리 <span class="hint" id="bgLibN"></span></b>
             <span class="row" style="gap:4px"><button class="btn small" id="bgLibUp" type="button" title="지금 쓰는 배경 이미지를 팀 라이브러리에 저장해요">＋ 지금 배경 저장</button><button class="btn small" id="bgLibFile" type="button" title="배경 이미지 파일을 여러 장 한 번에 라이브러리에 올려요">파일</button><button class="btn small" id="bgLibDir" type="button" title="폴더 안 이미지를 모두 올려요">📁 폴더</button></span></div>
-          <input type="file" id="bgLibIn" accept="image/*,.zip,application/zip" multiple hidden><input type="file" id="bgLibDirIn" webkitdirectory multiple hidden>
+          <input type="file" id="bgLibIn" accept="image/*,.psd,.psb,.pdf,.ai,.tif,.tiff,.heic,.heif,.svg,.zip,application/zip" multiple hidden><input type="file" id="bgLibDirIn" webkitdirectory multiple hidden>
           <input type="search" id="bgLibQ" placeholder="이름으로 찾기" style="width:100%;margin-bottom:6px;border:1px solid var(--line);border-radius:8px;padding:5px 8px;font:inherit;font-size:12px" hidden>
           <div id="bgLib" style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px;max-height:210px;overflow:auto"></div>
         </div>
@@ -816,9 +816,9 @@ async function unzipFonts(file,re){
   return out;
 }
 /* 폴더·ZIP·여러 파일에서 이미지만 골라요 (숨김 파일·썸네일 캐시 제외) */
-async function expandImageFiles(list){
-  const out=[]; for(const f of list||[]){ if(/\.zip$/i.test(f.name)){ try{ out.push(...await unzipFonts(f,/\.(png|jpe?g|webp|gif)$/i)); }catch(err){ toast(`‘${f.name}’ 압축을 풀지 못했어요`); } }
-    else if(f.type&&f.type.startsWith('image/')&&!/^\./.test(f.name)&&!/^thumbs\.db$/i.test(f.name)) out.push(f); }
+async function expandImageFiles(list,bg){
+  const out=[]; for(const f of list||[]){ if(/\.zip$/i.test(f.name)){ try{ out.push(...await unzipFonts(f,bg?/\.(png|jpe?g|webp|gif|psd|psb|pdf|ai|tiff?)$/i:/\.(png|jpe?g|webp|gif)$/i)); }catch(err){ toast(`‘${f.name}’ 압축을 풀지 못했어요`); } }
+    else if(((f.type&&f.type.startsWith('image/'))||(bg&&BG_EXT.test(f.name)))&&!/^\./.test(f.name)&&!/^thumbs\.db$/i.test(f.name)) out.push(f); }
   return out;
 }
 async function collectFontFiles(list){
@@ -856,10 +856,11 @@ function openFontModal(){
     <p class="hint" style="margin:0">피그마에서 쓴 글꼴 파일(<b>OTF·TTF·WOFF</b>)을 올려 두면, 불러온 소재의 글자가 팀원 모두의 화면에서 <b>같은 글꼴</b>로 보여요. 굵기마다 파일이 따로면 모두 올려 주세요. 글꼴 이름은 파일 안에서 자동으로 읽어요.</p>
     ${missList.length?`<div><b style="font-size:13px">불러온 소재에 쓰였는데 없는 글꼴</b> <span class="hint">(많이 나온 순 · 이 이름 그대로인 파일을 올리면 돼요)</span>
       <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px">${missList.map(([f,c])=>`<span class="chip" style="cursor:default">${esc(f)} <small>${c}번</small></span>`).join('')}</div></div>`:''}
-    <div><b style="font-size:13px">올린 글꼴 ${groups.size}종</b>
-      <div id="fontList" style="display:grid;gap:6px;margin-top:6px;max-height:42vh;overflow:auto">${groups.size?[...groups.entries()].map(([f,l])=>`<div class="row" style="justify-content:space-between;border:1px solid var(--line);border-radius:8px;padding:6px 10px">
-        <span style="font-family:'${esc(f).replace(/'/g,'')}';font-size:17px;font-weight:${l[0].weight}">${esc(f)} 가나다 Aa 123</span>
-        <span class="row" style="gap:4px;flex-wrap:wrap;justify-content:flex-end"><button type="button" class="btn small" data-fdelfam="${esc(f)}" style="color:#c0392b" title="이 글꼴의 굵기 파일을 모두 지워요">전체 지우기</button>${l.sort((a,b)=>a.weight-b.weight).map(t=>`<button type="button" class="btn small" data-fdel="${t.id}" title="${esc(t.name||'')} · ${(t.size/1048576).toFixed(1)}MB · 누르면 지워요">${t.weight}${t.style==='italic'?' 기울임':''} ✕</button>`).join('')}</span></div>`).join(''):'<p class="hint" style="margin:0">아직 올린 글꼴이 없어요.</p>'}</div></div>
+    <div><div class="row" style="justify-content:space-between;gap:8px;flex-wrap:wrap"><b style="font-size:13px">올린 글꼴 ${groups.size}종</b>
+        <span class="row" style="gap:6px;flex:1;justify-content:flex-end"><input type="search" id="fontQ" placeholder="글꼴 이름으로 찾기 (예: wanted)" style="flex:1;min-width:160px;max-width:260px;border:1px solid var(--line);border-radius:8px;padding:5px 9px;font:inherit;font-size:12.5px">
+        <label class="vis" style="font-size:12.5px;white-space:nowrap"><input type="checkbox" id="fontAll"> 보이는 것 모두 선택</label>
+        <button type="button" class="btn small" id="fontDelSel" style="color:#c0392b" disabled>선택 지우기</button></span></div>
+      <div id="fontList" style="display:grid;gap:6px;margin-top:6px;max-height:42vh;overflow:auto"></div></div>
     <div class="row" style="justify-content:space-between"><span class="hint" id="fontSt">글꼴 사용권(웹·디지털 광고 사용)이 있는 파일만 올려 주세요.</span>
       <span class="row" style="gap:6px"><button type="button" class="btn" id="fontDir" title="글꼴 파일이 든 폴더를 통째로 골라요(안쪽 폴더까지)">폴더 고르기</button><button type="button" class="btn primary" id="fontUp" title="OTF·TTF·WOFF 파일이나 ZIP 압축 파일을 골라요(여러 개 가능)">파일·압축(ZIP) 고르기</button></span>
       <input type="file" id="fontFile" accept=".otf,.ttf,.woff,.woff2,.zip,font/otf,font/ttf,font/woff,font/woff2,application/zip" multiple hidden><input type="file" id="fontDirIn" webkitdirectory multiple hidden></div>
@@ -877,16 +878,32 @@ function openFontModal(){
       try{ const buf=await f.arrayBuffer(); const ext=(f.name.match(/\.(otf|ttf|woff2?|ttc)$/i)||[,'otf'])[1].toLowerCase(); let info=null; try{ info=readFontInfo(buf); }catch(err){}
         if(!info||!info.family){ const base=f.name.replace(/\.[^.]+$/,''); const w=/thin/i.test(base)?100:/extra\s*light|ultralight/i.test(base)?200:/light/i.test(base)?300:/medium/i.test(base)?500:/semi\s*bold/i.test(base)?600:/extra\s*bold/i.test(base)?800:/black|heavy/i.test(base)?900:/bold/i.test(base)?700:400;
           info={family:base.replace(/[-_ ]?(thin|extra\s*light|ultralight|light|regular|medium|semi\s*bold|extra\s*bold|bold|black|heavy|otf|ttf)$/ig,'').trim()||base,alias:[base],weight:w,italic:/italic/i.test(base)}; }
+        if(/\.split\.\d+$/i.test(info.family)||/\.split\.\d+\./i.test(f.name)||/\.subset\./i.test(f.name)){ skip++; continue; } // 웹용 조각 파일(split·subset)은 올리지 않아요
         if(TEAMFONTS.some(t=>t.family===info.family&&+t.weight===+info.weight&&(t.style==='italic')===!!info.italic)){ skip++; continue; }
         const q=new URLSearchParams({family:info.family,alias:info.alias.join('|').slice(0,290),weight:info.weight,style:info.italic?'italic':'normal',name:f.name,fmt:ext==='ttc'?'ttf':ext});
         await teamSend('POST','/api/fonts?'+q,buf,'application/octet-stream'); ok++; TEAMFONTS.push({family:info.family,weight:info.weight,style:info.italic?'italic':'normal',names:[]});
       }catch(err){ bad.push(f.name+(err&&err.code==='too_large'?'(24MB 넘음)':err&&err.code==='bad_password'?'(팀 비밀번호 필요)':'')); } }
     await loadTeamFonts(); toast(`글꼴 ${ok}개를 올렸어요${skip?` · 이미 있는 ${skip}개는 건너뛰었어요`:''}${bad.length?` · 못 올린 파일: ${bad.slice(0,3).join(', ')}`:''}`); openFontModal(); };
-  m.querySelector('#fontList').onclick=async e=>{
-    const fam=e.target.closest('[data-fdelfam]'); if(fam){ const name=fam.dataset.fdelfam, ids=TEAMFONTS.filter(t=>t.family===name).map(t=>t.id); if(!ids.length||!confirm(`‘${name}’ 글꼴 파일 ${ids.length}개를 팀 폰트에서 모두 지울까요?`)) return;
-      let n=0; for(const id of ids){ try{ await teamSend('DELETE','/api/fonts/'+encodeURIComponent(id)); n++; }catch(err){ teamErr(err); break; } } await loadTeamFonts(); openFontModal(); toast(`‘${name}’ 글꼴 ${n}개를 지웠어요`); return; }
-    const b=e.target.closest('[data-fdel]'); if(!b) return; if(!confirm('이 글꼴 파일을 팀 폰트에서 지울까요?')) return;
-    try{ await teamSend('DELETE','/api/fonts/'+encodeURIComponent(b.dataset.fdel)); await loadTeamFonts(); openFontModal(); toast('글꼴을 지웠어요'); }catch(err){ teamErr(err); } };
+  const fams=[...groups.entries()].sort((a,b)=>a[0].localeCompare(b[0],'ko')), chosen=new Set();
+  const listEl=m.querySelector('#fontList'), qEl=m.querySelector('#fontQ'), allEl=m.querySelector('#fontAll'), delEl=m.querySelector('#fontDelSel');
+  const shown=()=>{ const t=qEl.value.trim().toLowerCase().replace(/\s+/g,''); return fams.filter(([f])=>!t||f.toLowerCase().replace(/\s+/g,'').includes(t)); };
+  const sync=()=>{ const sh=shown(); delEl.disabled=!chosen.size; delEl.textContent=chosen.size?`선택한 ${chosen.size}종 지우기`:'선택 지우기'; allEl.checked=sh.length>0&&sh.every(([f])=>chosen.has(f)); };
+  const draw=()=>{ const sh=shown(), prev=sh.length<=60;
+    listEl.innerHTML=sh.length?sh.slice(0,400).map(([f,l])=>`<label class="row" style="justify-content:space-between;border:1px solid var(--line);border-radius:8px;padding:6px 10px;gap:8px;cursor:pointer">
+      <span class="row" style="gap:8px;min-width:0"><input type="checkbox" data-fsel="${esc(f)}" ${chosen.has(f)?'checked':''}><span style="${prev?`font-family:'${esc(f).replace(/'/g,'')}';font-size:16px;`:'font-size:13px;'}font-weight:${l[0].weight};overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(f)}${prev?' 가나다 Aa 123':''}</span></span>
+      <span class="hint" style="white-space:nowrap">${l.map(t=>t.weight).sort((a,b)=>a-b).join('·')} · ${l.length}개</span></label>`).join('')+(sh.length>400?`<p class="hint" style="margin:4px 0">${sh.length-400}종 더 있어요 · ‘보이는 것 모두 선택’은 검색된 ${sh.length}종 전체에 적용돼요</p>`:'')
+      :'<p class="hint" style="margin:0">찾는 글꼴이 없어요.</p>';
+    sync(); };
+  qEl.oninput=draw;
+  allEl.onchange=()=>{ shown().forEach(([f])=>{ if(allEl.checked) chosen.add(f); else chosen.delete(f); }); draw(); };
+  listEl.onchange=e=>{ const c=e.target.closest('[data-fsel]'); if(!c) return; if(c.checked) chosen.add(c.dataset.fsel); else chosen.delete(c.dataset.fsel); sync(); };
+  delEl.onclick=async()=>{ const ids=TEAMFONTS.filter(t=>chosen.has(t.family)).map(t=>t.id); if(!ids.length) return;
+    if(!confirm(`선택한 글꼴 ${chosen.size}종(파일 ${ids.length}개)을 팀 폰트에서 모두 지울까요?`)) return;
+    const st=m.querySelector('#fontSt'); delEl.disabled=true; let n=0, bad=0, stop=false, at=0;
+    const worker=async()=>{ while(!stop&&at<ids.length){ const id=ids[at++]; try{ await teamSend('DELETE','/api/fonts/'+encodeURIComponent(id)); n++; }catch(err){ bad++; if(err&&err.code==='bad_password'){ stop=true; teamErr(err); } } st.textContent=`지우는 중… ${n+bad} / ${ids.length}`; } };
+    await Promise.all([worker(),worker(),worker(),worker()]);
+    await loadTeamFonts(); openFontModal(); toast(`글꼴 파일 ${n}개를 지웠어요${bad?` · ${bad}개는 실패했어요 (내일 다시 시도해 주세요)`:''}`); };
+  draw();
 }
 
 /* ---------- layout ---------- */
@@ -2148,11 +2165,17 @@ function buildLeft(){
   $('sizes').onclick=e=>{ const b=e.target.closest('.chip'); if(!b||b.dataset.v===S.size) return; checkpoint(); setSize(b.dataset.v); rebuild(); };
   $('bgSw').innerHTML=BG_SW.map(c=>`<button type="button" class="sw" data-c="${c}" style="background:${c}" aria-label="배경 ${c}"></button>`).join('');
   $('acSw').innerHTML=AC_SW.map(c=>`<button type="button" class="sw" data-c="${c}" style="background:${c}" aria-label="포인트 ${c}"></button>`).join('');
-  $('bgSw').onclick=e=>{ const b=e.target.closest('.sw'); if(b){ S.bg=b.dataset.c; changed(true); } };
+  // 배경색을 바꿨는데 위에 덮인 배경(피그마 배경 레이어·배경 이미지)에 가려 안 보이면, 그걸 치워서 색이 보이게 해요
+  const revealBgColor=()=>{ const area=W()*H();
+    const cover=(S.shapes||[]).filter(sh=>!sh.hidden&&(sh.layer||'over')==='bg'&&(sh.imported||sh.autoCover)&&['image','rect'].includes(sh.type)&&(()=>{ try{ const b=shapeBox(sh); return b.w*b.h>=area*.8; }catch(e){ return false; } })());
+    if(cover.length){ cover.forEach(sh=>{ sh.hidden=true; }); toast('피그마 배경 레이어를 숨기고 새 배경색을 보여줘요 · 되돌리기나 레이어 목록 ‘숨김’으로 다시 켤 수 있어요'); return; }
+    if(useBgImg()){ if(S.flat){ toast('완성 이미지가 통째로 배경이라 색이 가려져요 · 바꿀 부분에 가림 상자를 쓰거나 왼쪽 템플릿으로 바꿔 보세요'); return; }
+      S.bgMode='color'; toast('배경 이미지 대신 색 배경으로 바꿨어요 · 위 ‘이미지’를 누르면 다시 이미지 배경이 돼요'); } };
+  $('bgSw').onclick=e=>{ const b=e.target.closest('.sw'); if(b){ checkpoint(); S.bg=b.dataset.c; revealBgColor(); changed(true); } };
   $('acSw').onclick=e=>{ const b=e.target.closest('.sw'); if(b){ S.accent=b.dataset.c; changed(true); } };
-  $('bgPick').oninput=e=>{ S.bg=e.target.value; changed(true); };
+  $('bgPick').oninput=e=>{ S.bg=e.target.value; if(!$('bgPick')._rv){ $('bgPick')._rv=1; revealBgColor(); } changed(true); }; $('bgPick').onchange=()=>{ $('bgPick')._rv=0; };
   $('acPick').oninput=e=>{ S.accent=e.target.value; changed(true); };
-  $('bgStyle').onclick=e=>{ const b=e.target.closest('button'); if(b){ S.bgStyle=b.dataset.v; changed(true); } };
+  $('bgStyle').onclick=e=>{ const b=e.target.closest('button'); if(b){ checkpoint(); S.bgStyle=b.dataset.v; revealBgColor(); changed(true); } };
   $('logoPos').onclick=e=>{ const b=e.target.closest('.lp'); if(!b) return; S.logoPos=b.dataset.v; placeLogo(S.els,S.tid); changed(true); };
   $('effects').innerHTML=EFFECTS.map(f=>`<button type="button" class="chip" data-v="${f.id}" aria-pressed="false">${f.n}</button>`).join('');
   $('effects').onclick=e=>{ const b=e.target.closest('.chip'); if(!b) return; S.effect=b.dataset.v; S.fxLayer=null; if(sel&&sel.type==='obj') sel=null; genObjects(); changed(); renderInspector(); };
@@ -2183,7 +2206,7 @@ function buildLeft(){
   $('textOn').addEventListener('change',e=>{ if(e.target.type==='checkbox') tf(e); }); $('textOff').addEventListener('change',e=>{ if(e.target.type==='checkbox') tf(e); });
   // background mode + image
   $('bgMode').onclick=e=>{ const b=e.target.closest('button'); if(!b) return; S.bgMode=b.dataset.v; if(S.bgMode==='image'&&!bgImg&&!(TEAM.on&&TEAM.bgs.length)) $('fileBg').click(); changed(true); renderBgLib(); };
-  $('bgLibUp').onclick=()=>saveBgToLib(); $('bgLibFile').onclick=()=>$('bgLibIn').click(); $('bgLibIn').onchange=async e=>{ const f=[...e.target.files]; e.target.value=''; uploadBgFiles(await expandImageFiles(f)); }; $('bgLibDir').onclick=()=>$('bgLibDirIn').click(); $('bgLibDirIn').onchange=async e=>{ const f=[...e.target.files]; e.target.value=''; uploadBgFiles(await expandImageFiles(f)); }; $('bgLibQ').oninput=renderBgLib;
+  $('bgLibUp').onclick=()=>saveBgToLib(); $('bgLibFile').onclick=()=>$('bgLibIn').click(); $('bgLibIn').onchange=async e=>{ const f=[...e.target.files]; e.target.value=''; uploadBgFiles(await expandImageFiles(f,true)); }; $('bgLibDir').onclick=()=>$('bgLibDirIn').click(); $('bgLibDirIn').onchange=async e=>{ const f=[...e.target.files]; e.target.value=''; uploadBgFiles(await expandImageFiles(f,true)); }; $('bgLibQ').oninput=renderBgLib;
   $('fileBg').onchange=e=>{ setBgImage(e.target.files[0]); e.target.value=''; };
   const db=$('dropBg');
   ['dragover','dragenter'].forEach(ev=>db.addEventListener(ev,e=>{e.preventDefault();e.stopPropagation();db.classList.add('over');}));
@@ -2230,6 +2253,7 @@ function buildLeft(){
       const c=JSON.parse(JSON.stringify(SHAPECLIP.sh)), d=Math.round(Math.min(W(),H())*.02)*(++SHAPECLIP.n);
       c.id=(c.type||'sh')+'-'+Date.now().toString(36); c.x=(+c.x||0)+d; c.y=(+c.y||0)+d; delete c.autoCover; delete c.hidden; if(c.label&&!/복사/.test(c.label)) c.label+=' 복사';
       S.shapes.push(c); sel={type:'shape',i:S.shapes.length-1}; changed(true); renderInspector(); toast('붙여넣었어요 · 끌어서 위치를 맞추세요'); return; }
+    if(!typing()&&/figmeta/i.test(e.clipboardData?.getData('text/html')||'')&&!(e.clipboardData?.files||[]).length){ e.preventDefault(); toast('피그마 일반 복사는 읽을 수 없어요 · 우클릭 → 복사/붙여넣기 옵션 → SVG로 복사 후 Ctrl+V'); return; }
     { const tx=!typing()&&(e.clipboardData?.getData('text/plain')||''); if(tx&&/^\s*(<\?xml[^>]*>\s*)?<svg[\s>]/i.test(tx)){ e.preventDefault(); importSvg(tx,'피그마 붙여넣기'); return; } } // 피그마 ‘SVG로 복사’ 후 Ctrl+V
     const fs=[...(e.clipboardData?.files||[])].filter(f=>f.type.startsWith('image/')); if(!fs.length) return;
     if(bgHover||bgPaste){ e.preventDefault(); bgPaste=false; S.bgMode='image'; setBgImage(fs[0]); toast('붙여넣은 이미지를 배경으로 넣었어요'); return; }
@@ -2368,13 +2392,64 @@ async function saveBgToLib(){
   try{ const blob=await bgBlob(bgImg); const j=await teamSend('POST',`/api/library?kind=bg&name=${encodeURIComponent(name)}`,blob,'image/jpeg'); bgImg._lib=j&&j.item&&j.item.id; await teamLoad(); renderBgLib(); toast(`‘${name}’ 배경을 팀 라이브러리에 저장했어요`); }catch(err){ teamErr(err); }
 }
 async function uploadBgFiles(files){
-  files=files.filter(f=>f.type.startsWith('image/')); if(!files.length) return; let ok=0, skip=0;
+  files=files.filter(isBgFile); if(!files.length){ toast('배경으로 쓸 수 있는 파일이 없어요'); return; } let ok=0, skip=0, bad=0;
   for(const f of files){ const name=f.name.replace(/\.[a-z0-9]+$/i,'').slice(0,60); if(TEAM.bgs.some(b=>b.name===name)){ skip++; continue; }
-    try{ const im=await new Promise((res,rej)=>loadFile(f,res,rej)); const blob=await bgBlob(im); await teamSend('POST',`/api/library?kind=bg&name=${encodeURIComponent(name)}`,blob,'image/jpeg'); ok++; TEAM.bgs.push({id:'_',name}); }catch(err){ if(err&&err.code==='bad_password'){ teamErr(err); break; } } }
-  await teamLoad(); renderBgLib(); toast(`배경 ${ok}장을 라이브러리에 올렸어요${skip?` · 같은 이름 ${skip}장은 넘어갔어요`:''}`);
+    try{ if(BG_EXT.test(f.name)) toast(`‘${f.name}’ 그림으로 바꾸는 중…`); const im=await anyToImage(f); const blob=await bgBlob(im); await teamSend('POST',`/api/library?kind=bg&name=${encodeURIComponent(name)}`,blob,'image/jpeg'); ok++; TEAM.bgs.push({id:'_',name}); }catch(err){ if(err&&err.code==='bad_password'){ teamErr(err); break; } bad++; } }
+  await teamLoad(); renderBgLib(); toast(`배경 ${ok}장을 라이브러리에 올렸어요${skip?` · 같은 이름 ${skip}장은 넘어갔어요`:''}${bad?` · ${bad}장은 열지 못했어요`:''}`);
+}
+/* 이미지 말고도 PSD·PSB(포토샵), PDF·AI(일러스트레이터, PDF 호환 저장), TIFF를 배경으로 쓸 수 있게 한 장짜리 그림으로 바꿔요 */
+const BG_EXT=/\.(psd|psb|pdf|ai|tiff?|heic|heif)$/i;
+const isBgFile=f=>!!f&&((f.type&&f.type.startsWith('image/'))||BG_EXT.test(f.name||'')||f.type==='application/pdf');
+function loadScriptOnce(u){ return new Promise((res,rej)=>{ const ex=document.querySelector(`script[data-src="${u}"]`); if(ex){ if(ex._ok) res(); else { ex.addEventListener('load',res); ex.addEventListener('error',rej); } return; }
+  const sc=document.createElement('script'); sc.src=u; sc.dataset.src=u; sc.onload=()=>{ sc._ok=true; res(); }; sc.onerror=rej; document.head.appendChild(sc); }); }
+function psdToCanvas(buf){
+  const dv=new DataView(buf); if(dv.getUint32(0)!==0x38425053) throw new Error('PSD 파일이 아니에요');
+  const ver=dv.getUint16(4), ch=dv.getUint16(12), h=dv.getUint32(14), w=dv.getUint32(18), depth=dv.getUint16(22), mode=dv.getUint16(24);
+  if(![8,16].includes(depth)) throw new Error('8·16비트 PSD만 열 수 있어요'); if(![1,3,4].includes(mode)) throw new Error('RGB·CMYK·흑백 PSD만 열 수 있어요');
+  let p=26; p+=4+dv.getUint32(p); p+=4+dv.getUint32(p);
+  const lm=ver===2?Number(dv.getBigUint64(p)):dv.getUint32(p); p+=(ver===2?8:4)+lm;
+  const comp=dv.getUint16(p); p+=2; const bps=depth/8, rowB=w*bps, u8=new Uint8Array(buf);
+  const planes=[]; const need=Math.min(ch,mode===4?5:mode===3?4:2);
+  if(comp===0){ for(let c=0;c<need;c++){ planes.push(u8.subarray(p,p+rowB*h)); p+=rowB*h; } }
+  else if(comp===1){ const cntB=ver===2?4:2, counts=[]; for(let i=0;i<ch*h;i++){ counts.push(cntB===4?dv.getUint32(p):dv.getUint16(p)); p+=cntB; }
+    for(let c=0;c<need;c++){ const out=new Uint8Array(rowB*h); for(let y=0;y<h;y++){ const end=p+counts[c*h+y]; let o=y*rowB;
+        while(p<end&&o<(y+1)*rowB){ let n=u8[p++]; if(n<128){ n++; out.set(u8.subarray(p,p+n),o); p+=n; o+=n; } else if(n>128){ n=257-n; out.fill(u8[p++],o,o+n); o+=n; } }
+        p=end; } planes.push(out); } }
+  else throw new Error('이 PSD 압축 방식은 열 수 없어요 · 포토샵에서 ‘호환성 최대화’로 저장하거나 PNG로 내보내 주세요');
+  const cv=document.createElement('canvas'); cv.width=w; cv.height=h; const g=cv.getContext('2d'), id=g.createImageData(w,h), d=id.data;
+  const at=(pl,i)=>pl[i*bps];
+  for(let i=0;i<w*h;i++){ let r,gg,b,a=255;
+    if(mode===3){ r=at(planes[0],i); gg=at(planes[1],i); b=at(planes[2],i); if(planes[3]&&ch>3) a=at(planes[3],i); }
+    else if(mode===1){ r=gg=b=at(planes[0],i); if(planes[1]&&ch>1) a=at(planes[1],i); }
+    else { const C=at(planes[0],i), M=at(planes[1],i), Y=at(planes[2],i), K=at(planes[3],i); r=C*K/255; gg=M*K/255; b=Y*K/255; if(planes[4]&&ch>4) a=at(planes[4],i); }
+    d[i*4]=r; d[i*4+1]=gg; d[i*4+2]=b; d[i*4+3]=a; }
+  g.putImageData(id,0,0); return cv;
+}
+async function pdfToCanvas(file){
+  const base='https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/';
+  await loadScriptOnce(base+'pdf.min.js'); const lib=window.pdfjsLib; lib.GlobalWorkerOptions.workerSrc=base+'pdf.worker.min.js';
+  const doc=await lib.getDocument({data:new Uint8Array(await file.arrayBuffer())}).promise; const page=await doc.getPage(1);
+  const v0=page.getViewport({scale:1}), sc=Math.min(4,2400/Math.max(v0.width,v0.height)), vp=page.getViewport({scale:sc});
+  const cv=document.createElement('canvas'); cv.width=Math.round(vp.width); cv.height=Math.round(vp.height); const g=cv.getContext('2d'); g.fillStyle='#fff'; g.fillRect(0,0,cv.width,cv.height);
+  await page.render({canvasContext:g,viewport:vp}).promise; return cv;
+}
+async function tiffToCanvas(file){
+  await loadScriptOnce('https://cdn.jsdelivr.net/npm/utif@3.1.0/UTIF.js'); const U=window.UTIF, buf=await file.arrayBuffer();
+  const ifds=U.decode(buf); const f=ifds.sort((a,b)=>b.width*b.height-a.width*a.height)[0]; U.decodeImage(buf,f); const rgba=U.toRGBA8(f);
+  const cv=document.createElement('canvas'); cv.width=f.width; cv.height=f.height; cv.getContext('2d').putImageData(new ImageData(new Uint8ClampedArray(rgba.buffer),f.width,f.height),0,0); return cv;
+}
+async function anyToImage(file){
+  const n=(file.name||'').toLowerCase(); let cv=null;
+  if(/\.(heic|heif)$/.test(n)) throw new Error('아이폰 HEIC 사진은 열 수 없어요 · JPG로 바꿔서 올려 주세요');
+  if(/\.(psd|psb)$/.test(n)) cv=psdToCanvas(await file.arrayBuffer());
+  else if(/\.(pdf|ai)$/.test(n)||file.type==='application/pdf') cv=await pdfToCanvas(file);
+  else if(/\.tiff?$/.test(n)||file.type==='image/tiff') cv=await tiffToCanvas(file);
+  if(cv) return await new Promise((res,rej)=>{ const im=new Image(); im.onload=()=>res(im); im.onerror=()=>rej(new Error('그림으로 바꾸지 못했어요')); im.src=cv.toDataURL('image/png'); });
+  return await new Promise((res,rej)=>loadFile(file,res,()=>rej(new Error('이미지를 읽지 못했어요'))));
 }
 function setBgImage(file){
-  loadFile(file,img=>{
+  if(!file) return; const big=BG_EXT.test(file.name||''); if(big) toast('파일을 그림으로 바꾸는 중…');
+  anyToImage(file).catch(e=>{ toast((e&&e.message)||'이 파일은 배경으로 쓸 수 없어요'); return null; }).then(img=>{ if(!img) return;
     const k=Math.min(1,1800/Math.max(img.width,img.height)), c=document.createElement('canvas'); c.width=Math.round(img.width*k); c.height=Math.round(img.height*k);
     c.getContext('2d').drawImage(img,0,0,c.width,c.height);
     const url=c.toDataURL('image/jpeg',.86), im=new Image();
@@ -2383,6 +2458,7 @@ function setBgImage(file){
     im.src=url;
   });
 }
+
 function avgColor(img){
   const c=document.createElement('canvas'); c.width=24; c.height=24; const g=c.getContext('2d'); g.drawImage(img,0,0,24,24);
   const d=g.getImageData(0,0,24,24).data; let r=0,gg=0,b=0; for(let i=0;i<d.length;i+=4){ r+=d[i]; gg+=d[i+1]; b+=d[i+2]; }
@@ -3620,7 +3696,7 @@ function openFigmaModal(){
         <span class="hint" style="font-size:12px">피그마에서 프레임 선택 → 오른쪽 아래 <b>내보내기</b> → 형식 <b>SVG</b> → 내보내기. 프레임 여러 개를 한 번에 골라도 돼요.</span>
         <button class="btn primary" type="button" id="fgFile">SVG 파일 고르기</button><input type="file" id="fgIn" accept=".svg,image/svg+xml,image/png,image/jpeg,.zip" multiple hidden></div>
       <div style="border:1px solid var(--line);border-radius:10px;padding:12px;display:flex;flex-direction:column;gap:6px"><b style="font-size:13px">② 복사해서 붙여넣기</b>
-        <span class="hint" style="font-size:12px">피그마에서 프레임 <b>우클릭 → 복사/붙여넣기 → SVG로 복사</b> 후, 이 창이 열린 상태에서 <b>Ctrl+V</b>.</span>
+        <span class="hint" style="font-size:12px">피그마에서 프레임 <b>우클릭 → 복사/붙여넣기 옵션 → SVG로 복사</b> 후, 이 창에서 <b>Ctrl+V</b>. <span style="color:#c0392b">맨 위 ‘복사(Ctrl+C)’는 안 돼요.</span></span>
         <div id="fgPaste" tabindex="0" style="flex:1;min-height:56px;border:2px dashed var(--line);border-radius:8px;display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:12.5px;outline:none">여기를 누르고 Ctrl+V</div></div></div>
     <p class="hint" style="margin:0;font-size:11.5px">✓ 내보내기 설정: <b>‘텍스트 윤곽선’은 끄고</b>, <b>‘id 속성 포함’은 켜 주세요</b>. 윤곽선을 켜면 글자가 도형이 돼서 고칠 수 없어요. 파일을 이 창에 끌어다 놓아도 돼요.</p>`);
   m.querySelector('.box').style.width='min(720px,100%)';
@@ -3631,7 +3707,9 @@ function openFigmaModal(){
   const pz=m.querySelector('#fgPaste'); setTimeout(()=>pz.focus(),60);
   m.addEventListener('paste',async e=>{ const t=e.clipboardData&&e.clipboardData.getData('text/plain')||''; if(/<svg[\s>]/i.test(t)){ e.preventDefault(); e.stopPropagation(); closeModal(); await importSvg(t,'피그마 붙여넣기'); return; }
     const fs=[...(e.clipboardData&&e.clipboardData.files||[])]; if(fs.length){ e.preventDefault(); e.stopPropagation(); pickFigmaFiles(fs); return; }
-    e.preventDefault(); e.stopPropagation(); pz.textContent='SVG를 찾지 못했어요. 피그마에서 ‘SVG로 복사’를 했는지 확인해 주세요'; }, true);
+    const html=e.clipboardData&&e.clipboardData.getData('text/html')||''; e.preventDefault(); e.stopPropagation();
+    pz.style.color='#c0392b'; pz.style.padding='8px'; pz.style.textAlign='center';
+    pz.innerHTML=/figmeta|figma/i.test(html)?'피그마의 그냥 <b>복사(Ctrl+C)</b>는 피그마 전용 형식이라 읽을 수 없어요.<br>프레임 <b>우클릭 → 복사/붙여넣기 옵션 → SVG로 복사</b>를 누른 뒤 다시 Ctrl+V 해 주세요.':'SVG를 찾지 못했어요. 피그마에서 <b>복사/붙여넣기 옵션 → SVG로 복사</b>를 했는지 확인해 주세요.'; }, true);
 }
 async function pickFigmaFiles(raw){
   let files=[]; for(const f of raw||[]){ if(/\.zip$/i.test(f.name)){ try{ files.push(...await unzipFonts(f,/\.(svg|png|jpe?g)$/i)); }catch(e){ toast(`‘${f.name}’ 압축을 풀지 못했어요`); } } else if(/\.(svg|png|jpe?g)$/i.test(f.name)||/^image\//.test(f.type)) files.push(f); }
