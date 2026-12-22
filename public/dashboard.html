@@ -189,6 +189,18 @@
     .gallery { grid-template-columns: repeat(2, 1fr); }
     .avg { margin-left: 0; }
   }
+  .linkrow { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 6px 0 2px; }
+  .linkrow .sub { flex: 1 1 100%; margin: 0; font-size: 12px; color: var(--muted); }
+  .gpick { position: fixed; inset: 0; background: rgba(10,10,14,.55); display: flex; align-items: center; justify-content: center; z-index: 1000; padding: 16px; }
+  .gpbox { background: var(--panel, #fff); border-radius: 14px; width: min(900px, 100%); max-height: calc(100vh - 32px); overflow: auto; padding: 16px; display: flex; flex-direction: column; gap: 10px; }
+  .gphead { display: flex; justify-content: space-between; align-items: center; }
+  .gpq { border: 1px solid var(--line); border-radius: 8px; padding: 7px 10px; font: inherit; }
+  .gpgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 10px; }
+  .gpcard { display: flex; flex-direction: column; gap: 4px; text-align: left; border: 1px solid var(--line); border-radius: 10px; padding: 6px; background: var(--panel, #fff); cursor: pointer; font: inherit; }
+  .gpcard:hover, .gpcard.on { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent-weak); }
+  .gpcard img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 6px; background: var(--bg); }
+  .gpt { font-size: 12px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .gpk { font-size: 10.5px; color: var(--muted); }
   .sb.lay { color: #fff; background: #7C3AED; }
   .sb.img { color: var(--muted); background: var(--line); }
   .sb { display: inline-block; font-size: 10px; font-weight: 700; color: var(--accent); background: var(--accent-weak); border-radius: 4px; padding: 0 5px; margin-right: 4px; vertical-align: 1px; }
@@ -370,6 +382,7 @@
       ST.list = [...byTitle.values()].sort((a, b) => b.n.length - a.n.length);
       ST.all = [...by.values()].filter((g) => !hidden.has(g.key)).map((g) => ({ ...g, mark: (j.marks || {})[g.key] || null }));
       ST.byKey = new Map(ST.all.map((g) => [g.key, g]));
+      ST.marks = j.marks || {}; buildManual();
       galleryHashes();
       ST.cache.clear();
     } catch (e) {}
@@ -422,12 +435,48 @@
     try { localStorage.setItem('bs-imatch-v1', JSON.stringify(IM.match)); } catch (e) {}
     clearTimeout(IM.t); IM.t = setTimeout(() => { try { render(); } catch (e) {} }, 700);
   }
+  function afterLink(a) { a.studio = studioOfAgg(a); try { render(); } catch (e) {} openDetail(a); }
+  /* 갤러리 소재 고르기: 이름이 비슷한 순으로 보여주고, 검색으로 찾아요 */
+  function pickGallery(a) {
+    const words = norm(a.name).match(/[가-힣]{2,}|[a-z]{3,}|\d{3,}/g) || [];
+    const sim = (g) => { const n = norm(g.title); return words.reduce((t, w) => t + (n.includes(w) ? w.length : 0), 0); };
+    const list = (ST.all || []).filter((g) => g.title).map((g) => ({ g, s: sim(g) })).sort((x, y) => (y.s - x.s) || (y.g.latest.time - x.g.latest.time));
+    const ov = el('div', 'gpick'); const box = el('div', 'gpbox');
+    const head = el('div', 'gphead'); head.append(el('b', null, '어느 갤러리 소재와 같은 소재인가요?'));
+    const x = el('button', 'btn', '닫기'); x.type = 'button'; x.addEventListener('click', () => ov.remove()); head.append(x);
+    const sub = el('p', 'sub', `‘${a.name}’ 광고${a.nAds > 1 ? ` (같은 소재 광고 ${a.nAds}개)` : ''}를 고른 갤러리 소재와 연결해요. 팀 모두에게 똑같이 적용되고, 성과가 소재 갤러리 카드에도 붙어요.`);
+    const q = el('input'); q.type = 'search'; q.placeholder = '소재명으로 찾기'; q.className = 'gpq';
+    const grid = el('div', 'gpgrid');
+    const draw = () => { const t = norm(q.value); grid.replaceChildren(...list.filter((o) => !t || norm(o.g.title).includes(t)).slice(0, 120).map((o) => {
+      const c = el('button', 'gpcard'); c.type = 'button'; const im = new Image(); im.loading = 'lazy'; im.src = '/api/live/' + encodeURIComponent(o.g.latest.id) + '?thumb=1'; im.alt = '';
+      const k = kindOf(o.g); c.append(im, el('span', 'gpt', o.g.title), el('span', 'gpk', k === 'layer' ? '🧩 피그마 레이어' : k === 'studio' ? '스튜디오' : '이미지만'));
+      if (a.studio && a.studio.key === o.g.key) c.classList.add('on');
+      c.addEventListener('click', async () => { c.disabled = true; try { await linkAds(a, o.g.key); const nl = ST.marks[NOLINK]; if (nl && (nl.ads || []).some((id) => a.ads.has(id))) await setMark(NOLINK, { removeAds: [...a.ads.keys()].map(String) }); ov.remove(); afterLink(a); } catch (e) { c.disabled = false; alert('연결하지 못했어요. 잠시 뒤 다시 해주세요'); } });
+      return c; })); };
+    q.addEventListener('input', draw); draw();
+    box.append(head, sub, q, grid); ov.append(box); ov.addEventListener('click', (e) => { if (e.target === ov) ov.remove(); });
+    ($('#dlg').open ? $('#dlg') : document.body).append(ov); setTimeout(() => q.focus(), 50);
+  }
   const refQ = (a) => '&ref=' + encodeURIComponent(a.rep) + '&rname=' + encodeURIComponent(a.name || '') + '&rm=' + encodeURIComponent('ROAS ' + fmtRoas(a.roas) + ' · CTR ' + fmtPct(a.ctr));
   const editUrl = (a) => (a.studio ? '/?open=' + encodeURIComponent(openId(a.studio)) : '/?meta=' + encodeURIComponent(a.rep) + '&name=' + encodeURIComponent(a.name || '')) + refQ(a);
   const openEdit = (a) => window.open(editUrl(a), '_blank', 'noopener');
   function editTileBtn(a) { const b = el('button', 'tedit', '✎ 이 소재로 편집'); b.type = 'button'; b.title = { studio: '스튜디오 원본을 문구·배치 그대로 열어요', layer: '피그마 SVG로 레이어를 나눠 열어요' }[kindOf(a.studio)] || '광고 이미지를 배경으로 열고 그 위에 고쳐요'; b.addEventListener('click', (e) => { e.stopPropagation(); openEdit(a); }); b.addEventListener('keydown', (e) => e.stopPropagation()); return b; }
+  // 손으로 연결한 광고 → 갤러리 카드 (팀 공용 · 카드의 표시(mark)에 광고 ID 목록으로 저장돼요)
+  const NOLINK = 'nolink-ads';
+  function buildManual() { ST.manual = new Map(); Object.entries(ST.marks || {}).forEach(([k, m]) => (m && m.ads || []).forEach((ad) => ST.manual.set(String(ad), k))); }
+  async function setMark(key, patch) {
+    const r = await fetch('/api/live?fav=1', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ key, name: (localStorage.getItem('banner-studio-author') || ''), ...patch }) });
+    if (!r.ok) throw new Error(r.status); const j = await r.json(); ST.marks[key] = j.mark; buildManual();
+  }
+  async function linkAds(a, key) {
+    const ids = [...a.ads.keys()].map(String); const olds = new Set(ids.map((id) => ST.manual && ST.manual.get(id)).filter(Boolean));
+    for (const k of olds) if (k !== key) await setMark(k, { removeAds: ids });
+    if (key) await setMark(key, { addAds: ids });
+  }
   function studioOfAgg(a) {
     a.studioBy = '';
+    // 1) 손으로 연결한 것이 가장 먼저예요
+    for (const id of [a.rep, ...a.ads.keys()]) { const k = ST.manual && ST.manual.get(String(id)); if (k === NOLINK) return null; const g = k && ST.byKey && ST.byKey.get(k); if (g) { a.studioBy = 'manual'; return g; } }
     const rep = studioOf(a.name); if (rep) return rep;
     for (const id of a.ads.keys()) { const s = studioOf((S.data.ads[id] || {}).name); if (s) return s; }
     // 이름이 달라도 썸네일 그림이 같은 갤러리 소재가 있으면 연결해요
@@ -722,7 +771,12 @@
       ? `소재 갤러리의 ‘${a.studio.title}’ 이미지를 배경으로 열어요. 소재 갤러리에서 이 소재에 ‘🧩 피그마 SVG 붙이기’를 해 두면 다음부터 레이어로 열려요.`
       : 'Meta 광고 원본 이미지를 배경으로 열어요. 오른쪽 ‘덧붙여 고치기’의 가림 상자로 바꿀 부분을 덮고 새 문구를 올리면 돼요. (영상 소재는 대표 장면)'));
     if (a.studio) { const gl = el('a', null, '소재 갤러리에서 보기 ↗'); gl.href = '/gallery.html?key=' + encodeURIComponent(a.studio.key); gl.target = '_blank'; gl.rel = 'noopener'; gl.style.fontSize = '12px'; er.append(gl); }
-    info.append(er);
+    { const lr = el('div', 'linkrow');
+      lr.append(el('span', 'sub', a.studio ? `갤러리 연결: ‘${a.studio.title}’ · ${{ manual: '직접 연결', image: '그림이 같아서 자동 연결' }[a.studioBy] || '이름으로 자동 연결'}` : '소재 갤러리의 어떤 소재와도 연결돼 있지 않아요'));
+      const lb = el('button', 'btn', a.studio ? '🔗 다른 소재로 바꾸기' : '🔗 갤러리 소재와 연결하기'); lb.type = 'button'; lb.addEventListener('click', () => pickGallery(a)); lr.append(lb);
+      if (a.studio) { const ub = el('button', 'btn', '연결 끊기'); ub.type = 'button'; ub.title = '이 광고를 어느 갤러리 소재와도 연결하지 않아요(이름·그림 자동 연결도 막아요)';
+        ub.addEventListener('click', async () => { try { await linkAds(a, ''); await setMark(NOLINK, { addAds: [...a.ads.keys()].map(String) }); afterLink(a); } catch (e) { alert('연결을 바꾸지 못했어요. 잠시 뒤 다시 해주세요'); } }); lr.append(ub); }
+      info.append(er, lr); }
     const kv = el('div', 'kv');
     [['팀', ad.team], ['계정', a.account], ['브랜드', ad.brand], ['프로모션', a.promo], ['유형', a.format], ['캠페인', ad.campaign], ['광고세트', ad.adset]]
       .forEach(([k, v]) => kv.append(el('div', null, k), el('div', null, v || '—')));

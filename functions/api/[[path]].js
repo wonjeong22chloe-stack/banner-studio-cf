@@ -275,6 +275,10 @@ async function live(req, env, id, sub, password) {
     if ("fav" in b) { next.fav = !!b.fav; if (b.fav) next.favBy = next.by; }
     if ("memo" in b) next.memo = clip(b.memo, 300);
     if ("hidden" in b) next.hidden = !!b.hidden;
+    // 성과 대시보드에서 손으로 연결한 Meta 광고 (광고 ID 목록)
+    const okAd = (x) => /^\d{1,30}$/.test(String(x));
+    if (Array.isArray(b.addAds)) next.ads = [...new Set([...(next.ads || []), ...b.addAds.filter(okAd).map(String)])].slice(-300);
+    if (Array.isArray(b.removeAds)) { const rm = new Set(b.removeAds.map(String)); next.ads = (next.ads || []).filter((x) => !rm.has(x)); if (!next.ads.length) delete next.ads; }
     await put(db, "mark", b.key, now, next);
     return json({ ok: true, mark: next });
   }
