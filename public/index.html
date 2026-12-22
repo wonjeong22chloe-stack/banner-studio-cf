@@ -3070,6 +3070,8 @@ async function liveInit(){
     <ul class="hint" style="margin:0;padding-left:18px;line-height:1.7"><li>지금 작업 중인 배너가 몇 초 간격으로 공유돼요.</li><li>PNG·JPG·피그마 저장, 팀 작업함 저장은 ‘최근 저장한 소재’ 기록에 남아요.</li><li>팀 현황 기록은 30일, 소재 갤러리는 계속 보관돼요. 표시 이름은 오른쪽 위 ‘내 이름’ 칸에서 바꿀 수 있어요.</li></ul>`);
   $('teamBtn').onclick=showTeam;
   liveSoon(); livePing();
+  { const q=new URLSearchParams(location.search), ra=q.get('ref'); // 성과 대시보드 ‘이 소재로 편집하기’로 열면 그 광고를 레퍼런스로 보여줘요
+    if(ra&&/^\d{1,30}$/.test(ra)){ PLANREF={src:'/api/meta/img/'+ra,name:String(q.get('rname')||'').slice(0,80),metrics:String(q.get('rm')||'').slice(0,80),why:'성과 대시보드에서 고른 소재'}; showRefPin(); } }
   const openId=new URLSearchParams(location.search).get('open'); if(openId) openFromGallery(openId);
   const metaQ=new URLSearchParams(location.search), metaId=metaQ.get('meta'); if(!openId && metaId && /^\d{1,30}$/.test(metaId)) openFromMeta(metaId, metaQ.get('name')||'');
   else if(!S.cname) setTimeout(()=>{ if(!document.querySelector('.modal')&&!S.cname) askName('new'); },900);

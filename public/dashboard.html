@@ -187,6 +187,8 @@
     .gallery { grid-template-columns: repeat(2, 1fr); }
     .avg { margin-left: 0; }
   }
+  .sb.lay { color: #fff; background: #7C3AED; }
+  .sb.img { color: var(--muted); background: var(--line); }
   .sb { display: inline-block; font-size: 10px; font-weight: 700; color: var(--accent); background: var(--accent-weak); border-radius: 4px; padding: 0 5px; margin-right: 4px; vertical-align: 1px; }
   .studio { border: 1px solid var(--accent); background: var(--accent-weak); border-radius: 8px; padding: 10px 12px; display: flex; flex-direction: column; gap: 8px; font-size: 13px; }
   .studio .row { display: flex; gap: 8px; flex-wrap: wrap; }
@@ -351,6 +353,7 @@
         const key = e.cid || e.id;
         let g = by.get(key); if (!g) { g = { key, title: '', latest: e }; by.set(key, g); }
         if (e.time > g.latest.time) g.latest = e;
+        if (e.svg && (!g.svgEv || e.time > g.svgEv.time)) g.svgEv = e;
         if (!g.title && e.title) g.title = e.title;
       }
       // 같은 소재명이 여러 개면 가장 최근에 저장한 소재로 연결해요
@@ -358,13 +361,22 @@
       for (const g of by.values()) {
         if (hidden.has(g.key)) continue;
         const n = norm(g.title); if (n.length < 3) continue;
-        const p = byTitle.get(n); if (!p || g.latest.time > p.latest.time) byTitle.set(n, { ...g, n });
+        // 같은 이름이면 스튜디오 원본 > 피그마 SVG가 붙은 소재 > 이미지만 있는 소재 순으로, 그 안에서는 최근 것
+        const p = byTitle.get(n), rk = rank(g);
+        if (!p || rk > rank(p) || (rk === rank(p) && g.latest.time > p.latest.time)) byTitle.set(n, { ...g, n });
       }
       ST.list = [...byTitle.values()].sort((a, b) => b.n.length - a.n.length);
       ST.all = [...by.values()].filter((g) => !hidden.has(g.key)).map((g) => ({ ...g, mark: (j.marks || {})[g.key] || null }));
       ST.cache.clear();
     } catch (e) {}
   }
+  // 열리는 방식: studio = 스튜디오 원본(문구·배치 그대로) · layer = 피그마 SVG 레이어 · image = 완성 이미지만
+  function kindOf(g) { if (!g) return ''; if (g.latest.type !== 'upload') return 'studio'; return g.svgEv ? 'layer' : 'image'; }
+  function rank(g) { return { studio: 3, layer: 2, image: 1 }[kindOf(g)] || 0; }
+  function openId(g) { return kindOf(g) === 'layer' ? g.svgEv.id : g.latest.id; }
+  function badge(a) { const k = kindOf(a.studio); if (!k) return null;
+    const b = el('span', 'sb' + (k === 'layer' ? ' lay' : k === 'image' ? ' img' : ''), k === 'studio' ? '스튜디오' : k === 'layer' ? '🧩 피그마 레이어' : '갤러리');
+    b.title = k === 'studio' ? '스튜디오 원본이 문구·배치 그대로 열려요' : k === 'layer' ? '소재 갤러리의 피그마 SVG로 레이어별로 열려요' : '소재 갤러리에 완성 이미지만 있어요 · 배경으로 열려요'; return b; }
   function studioOf(name) {
     if (!name || !ST.list.length) return null;
     if (ST.cache.has(name)) return ST.cache.get(name);
@@ -373,9 +385,10 @@
     ST.cache.set(name, hit);
     return hit;
   }
-  const editUrl = (a) => a.studio ? '/?open=' + encodeURIComponent(a.studio.latest.id) : '/?meta=' + encodeURIComponent(a.rep) + '&name=' + encodeURIComponent(a.name || '');
+  const refQ = (a) => '&ref=' + encodeURIComponent(a.rep) + '&rname=' + encodeURIComponent(a.name || '') + '&rm=' + encodeURIComponent('ROAS ' + fmtRoas(a.roas) + ' · CTR ' + fmtPct(a.ctr));
+  const editUrl = (a) => (a.studio ? '/?open=' + encodeURIComponent(openId(a.studio)) : '/?meta=' + encodeURIComponent(a.rep) + '&name=' + encodeURIComponent(a.name || '')) + refQ(a);
   const openEdit = (a) => window.open(editUrl(a), '_blank', 'noopener');
-  function editTileBtn(a) { const b = el('button', 'tedit', '✎ 이 소재로 편집'); b.type = 'button'; b.title = a.studio ? '스튜디오 원본을 문구·배치 그대로 열어요' : '광고 이미지를 배경으로 열고 그 위에 고쳐요'; b.addEventListener('click', (e) => { e.stopPropagation(); openEdit(a); }); b.addEventListener('keydown', (e) => e.stopPropagation()); return b; }
+  function editTileBtn(a) { const b = el('button', 'tedit', '✎ 이 소재로 편집'); b.type = 'button'; b.title = { studio: '스튜디오 원본을 문구·배치 그대로 열어요', layer: '피그마 SVG로 레이어를 나눠 열어요' }[kindOf(a.studio)] || '광고 이미지를 배경으로 열고 그 위에 고쳐요'; b.addEventListener('click', (e) => { e.stopPropagation(); openEdit(a); }); b.addEventListener('keydown', (e) => e.stopPropagation()); return b; }
   function studioOfAgg(a) {
     const rep = studioOf(a.name); if (rep) return rep;
     for (const id of a.ads.keys()) { const s = studioOf((S.data.ads[id] || {}).name); if (s) return s; }
@@ -556,7 +569,7 @@
       th.append(el('span', 'tfmt', a.format || ''));
       if (a.nAds > 1) th.append(el('span', 'tcnt', `광고 ${a.nAds}개`));
       const b = el('div', 'tbody');
-      const nm = el('div', 'tname'); if (a.studio) nm.append(el('span', 'sb', '스튜디오')); nm.append(a.name); nm.title = a.name + (a.studio ? '\n배너 스튜디오 소재: ' + a.studio.title : '');
+      const nm = el('div', 'tname'); if (a.studio) nm.append(badge(a)); nm.append(a.name); nm.title = a.name + (a.studio ? '\n배너 스튜디오 소재: ' + a.studio.title : '');
       const sub = el('div', 'tsub', [a.promo, a.channel].filter(Boolean).join(' · ')); sub.title = sub.textContent;
       const main = el('div', 'tmain'); main.append(el('span', 'k', m.label), el('span', 'v' + (a.top ? ' hi' : ''), m.fmt(a[S.sort])));
       const mini = el('div', 'tmini');
@@ -584,7 +597,7 @@
       if (a.top) th.append(el('span', 'ttop', 'TOP'));
       if (a.nAds > 1) th.append(el('span', 'tcnt', `광고 ${a.nAds}개`));
       const b = el('div', 'cbody');
-      const cn = el('div', 'cname'); if (a.studio) cn.append(el('span', 'sb', '스튜디오')); cn.append(a.name); b.append(cn);
+      const cn = el('div', 'cname'); if (a.studio) cn.append(badge(a)); cn.append(a.name); b.append(cn);
       const tags = el('div', 'tags'); [...a.accounts].concat([...a.promos]).filter(Boolean).slice(0, 4).forEach((x) => tags.append(el('span', 'tag', x)));
       const m = el('div', 'metrics');
       [['노출', fmtInt(a.impressions)], ['클릭', fmtInt(a.clicks)], ['CTR', fmtPct(a.ctr), cmp(a.ctr, S.avg.ctr)], ['전환수', fmtInt(a.conversions)], ['전환율', fmtPct(a.cvr), cmp(a.cvr, S.avg.cvr)], ['전환매출', fmtWonShort(a.revenue)], ['광고비', fmtWonShort(a.spend)], ['ROAS', fmtRoas(a.roas), cmp(a.roas, S.avg.roas)]]
@@ -615,7 +628,7 @@
       const tr = el('tr');
       COLS.forEach(([c, , cls]) => {
         const td = el('td', cls || '');
-        if (c === 'name') { td.classList.add('name'); const cell = el('div', 'tcell'); const nmS = el('span'); if (a.studio) nmS.append(el('span', 'sb', '스튜디오')); nmS.append(a.name + (a.nAds > 1 ? ` (광고 ${a.nAds}개)` : '')); cell.append(thumb(a.rep, ad, 'ph', false), nmS); td.append(cell); }
+        if (c === 'name') { td.classList.add('name'); const cell = el('div', 'tcell'); const nmS = el('span'); if (a.studio) nmS.append(badge(a)); nmS.append(a.name + (a.nAds > 1 ? ` (광고 ${a.nAds}개)` : '')); cell.append(thumb(a.rep, ad, 'ph', false), nmS); td.append(cell); }
         else if (c === 'rank') td.textContent = a.rank;
         else { td.textContent = fm[c] ? fm[c](a[c]) : (a[c] || ''); if (c === 'ctr' || c === 'cvr' || c === 'roas') td.className = cmp(a[c], S.avg[c]); }
         tr.append(td);
@@ -658,8 +671,12 @@
     info.append(dk);
     const er = el('div', 'editrow');
     const eb = el('a', 'editbtn', '✎ 이 소재로 편집하기 ↗'); eb.href = editUrl(a); eb.target = '_blank'; eb.rel = 'noopener';
-    er.append(eb, el('p', 'sub', a.studio
+    er.append(eb, el('p', 'sub', kindOf(a.studio) === 'studio'
       ? `배너 스튜디오에서 만든 소재(‘${a.studio.title}’)라 문구·상품·배치까지 그대로 열려요. 새 소재명으로 저장돼서 원본은 그대로 남아요.`
+      : kindOf(a.studio) === 'layer'
+      ? `소재 갤러리의 ‘${a.studio.title}’에 붙은 피그마 SVG로 열어요. 문구·이미지가 레이어로 나뉘어 바로 고칠 수 있어요.`
+      : kindOf(a.studio) === 'image'
+      ? `소재 갤러리의 ‘${a.studio.title}’ 이미지를 배경으로 열어요. 소재 갤러리에서 이 소재에 ‘🧩 피그마 SVG 붙이기’를 해 두면 다음부터 레이어로 열려요.`
       : 'Meta 광고 원본 이미지를 배경으로 열어요. 오른쪽 ‘덧붙여 고치기’의 가림 상자로 바꿀 부분을 덮고 새 문구를 올리면 돼요. (영상 소재는 대표 장면)'));
     if (a.studio) { const gl = el('a', null, '소재 갤러리에서 보기 ↗'); gl.href = '/gallery.html?key=' + encodeURIComponent(a.studio.key); gl.target = '_blank'; gl.rel = 'noopener'; gl.style.fontSize = '12px'; er.append(gl); }
     info.append(er);
