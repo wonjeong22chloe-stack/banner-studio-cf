@@ -1279,7 +1279,9 @@ function itemRect(i, P, items){
   P=P||S.els.product; const it=(items||S.items)[i], pi=prodImgs[i];
   const bw=P.w*it.s, bh=P.h*(it.sh??it.s), cx=P.x+it.cx*P.w, cy=P.y+it.cy*P.h;
   if(!pi||!pi.img) return {x:cx-bw/2,y:cy-bh/2,w:bw,h:bh};
-  const img=pi.img, k=Math.min(bw/img.width, bh/img.height), dw=img.width*k, dh=img.height*k;
+  // 상품이 여러 개면: 나란히 배치는 높이를 똑같이(fitH), 흩어 놓는 배치는 눈에 보이는 면적을 똑같이
+  const img=pi.img, eq=prodImgs.filter(q=>q&&q.img&&!q.sample).length>1;
+  const k=it.fitH?bh/img.height:eq?Math.sqrt(bw*bh*.62/(img.width*img.height)):Math.min(bw/img.width, bh/img.height), dw=img.width*k, dh=img.height*k;
   return {x:cx-dw/2,y:cy-dh/2,w:dw,h:dh};
 }
 function productRect(el){
@@ -1293,18 +1295,28 @@ function layoutFor(n, mode){
     const C = mode==='corners'
       ? (n===1?[[-.3,.22,.52,-8]]:[[-.34,.24,.42,-8],[.38,.2,.38,10],[.39,-.3,.24,12],[-.39,-.3,.22,-12],[.04,.4,.24,0],[-.08,-.42,.18,8]])
       : (n===1?[[-.3,.3,.42,-6]]:[[-.34,.32,.36,-6],[.35,.32,.34,8],[-.42,.06,.22,-10],[.42,.04,.22,10],[0,.42,.22,0],[0,-.42,.16,0]]);
-    return Array.from({length:n},(_,i)=>{ const q=C[i%C.length], k=Math.floor(i/C.length); return {cx:q[0]+k*.04,cy:q[1]+k*.04,s:q[2],rot:q[3],z:n-i}; });
+    // 여러 개면 모두 같은 크기(쓰는 자리들의 평균)로
+    const used=Array.from({length:n},(_,i)=>C[i%C.length][2]), avg=used.reduce((a,b)=>a+b,0)/n;
+    return Array.from({length:n},(_,i)=>{ const q=C[i%C.length], k=Math.floor(i/C.length); return {cx:q[0]+k*.04,cy:q[1]+k*.04,s:n>1?avg:q[2],rot:q[3],z:n-i}; });
   }
   if(mode==='row'){
     const s=Math.min(1,1.25/n), step=n>1?Math.min(s*.82,(1-s)/(n-1)):0;
     return Array.from({length:n},(_,i)=>({cx:(i-(n-1)/2)*step, cy:0, s, sh:.96, z:n-Math.abs(i-(n-1)/2)}));
   }
-  const P={1:[[0,0,1]],2:[[-.21,.02,.66],[.21,.02,.66]],3:[[0,0,.68],[-.31,.08,.5],[.31,.08,.5]],4:[[-.13,0,.54],[.13,0,.54],[-.38,.09,.42],[.38,.09,.42]]};
+  const P={1:[[0,0,1]],2:[[-.21,.02,.62],[.21,.02,.62]],3:[[0,.02,.5],[-.32,.02,.5],[.32,.02,.5]],4:[[-.13,.02,.42],[.13,.02,.42],[-.39,.02,.42],[.39,.02,.42]]};
   if(P[n]) return P[n].map(([cx,cy,s],i)=>({cx,cy,s,z:n-i}));
   const s=Math.min(.42,1.6/n);
-  return Array.from({length:n},(_,i)=>({cx:-.55+s/2+i*(1.1-s)/(n-1), cy:i%2?.06:0, s, z:i%2?1:2}));
+  return Array.from({length:n},(_,i)=>({cx:-.55+s/2+i*(1.1-s)/(n-1), cy:.02, s, z:i%2?1:2}));
 }
-function arrangeItems(){ S.items=layoutFor(Math.max(1,prodImgs.length), S.els&&S.els.product&&S.els.product.mode); }
+function arrangeItems(){ S.items=layoutItems(S.els&&S.els.product); }
+/* 상품이 여러 개면: 모두 같은 높이로, 가로로 나란히(이미지 실제 폭만큼) 놓고, 칸을 넘치면 함께 줄여요 */
+function layoutItems(P){ const mode=P&&P.mode, n=Math.max(1,prodImgs.length), base=layoutFor(n,mode);
+  const real=prodImgs.filter(q=>q&&q.img&&!q.sample&&!q.placeholder);
+  if(!P||n<2||real.length<2||mode==='corners'||mode==='bottom'||prodImgs.some(q=>!q||!q.img)) return base;
+  const asp=prodImgs.map(q=>Math.max(.05,(q.img.width||1)/(q.img.height||1)));
+  let h=P.h*.9; const gap=mode==='row'?-h*.08:P.w*.025, maxW=P.w*1.06;
+  let tot=asp.reduce((a,b)=>a+b*h,0)+gap*(n-1); if(tot>maxW){ const f=(maxW-gap*(n-1))/(tot-gap*(n-1)); h*=f; tot=maxW; }
+  let x=-tot/2; return prodImgs.map((q,i)=>{ const w=asp[i]*h, cx=(x+w/2)/P.w; x+=w+gap; return {cx, cy:.03, s:h/P.h, fitH:true, z:mode==='row'?n-Math.abs(i-(n-1)/2):n-i}; }); }
 const zOrder = () => S.items.map((it,i)=>i).sort((a,b)=>(S.items[a].z||0)-(S.items[b].z||0));
 function objBox(o){ const r=o.s*(o.kind==='cloud'?.85:1.05); return {x:o.x-r,y:o.y-r,w:r*2,h:r*2}; }
 
@@ -2042,7 +2054,7 @@ function drawThumbs(){
       // 불러온 소재를 열어 둔 동안에는, 그 소재의 글자·상품을 이 템플릿에 넣어 본 모습으로 보여줘요
       if(free){ Object.assign(S.texts,X.texts); if(X.prods.length) prodImgs=X.prods; Object.assign(S,{bgMode:'color',bg:X.bg||S.bg,decorOn:true,flat:false,bgDim:0,bgLight:0}); applyImportLogo(X); }
       const els=buildLayout(t.id,W(),H()); els.logo.on=free?!!(X.logo&&X.logo.parts.length):S.els.logo.on; fitLogo(els); placeLogo(els,t.id); if(free) fitImported(els,Object.keys(X.texts));
-      drawScene(cv.getContext('2d'),k,t.id,els,[],false,[],layoutFor(Math.max(1,prodImgs.length),els.product.mode));
+      drawScene(cv.getContext('2d'),k,t.id,els,[],false,[],layoutItems(els.product));
     } finally { S.texts=saved; prodImgs=savedP; Object.assign(S,sv); }
   });
 }
