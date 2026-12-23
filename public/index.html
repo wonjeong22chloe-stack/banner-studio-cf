@@ -279,9 +279,13 @@ input[type=range]{width:100%;accent-color:var(--accent)}
 .lp{height:26px;border:1px dashed var(--line);border-radius:5px;background:transparent;cursor:pointer;font-size:10.5px;color:var(--muted)}
 .lp[aria-pressed="true"]{background:var(--accent);color:var(--accent-fg);border-style:solid;border-color:var(--accent)}
 .lpgrid .gap{grid-column:1/-1;height:18px;display:grid;place-items:center;font-size:10px;color:var(--muted)}
+.stagewrap.bgpanning{outline:3px solid var(--accent);outline-offset:-3px}
+.stagewrap.bgpanning #stage{max-width:60%;max-height:calc(100vh - 300px)}
+#bgPan[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-fg);box-shadow:0 0 0 3px var(--accent-soft)}
 .stagewrap{position:relative;background:var(--stage);border:1px solid var(--line);border-radius:12px;padding:18px;display:grid;place-items:center;min-height:300px;
   background-image:radial-gradient(var(--check) 1px,transparent 1px);background-size:14px 14px}
-#stage{display:block;max-width:100%;max-height:calc(100vh - 150px);width:auto;height:auto;box-shadow:0 10px 30px rgba(20,15,40,.18);touch-action:none;cursor:default}
+#bgGhost{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;border-radius:12px;z-index:0}
+#stage{position:relative;z-index:1;display:block;max-width:100%;max-height:calc(100vh - 150px);width:auto;height:auto;box-shadow:0 10px 30px rgba(20,15,40,.18);touch-action:none;cursor:default}
 .stagebar{display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap;margin-top:8px;color:var(--muted);font-size:12px}
 .stagebar code{font-family:var(--mono);font-size:11px}
 .insp .sec h2 .tag{font-family:var(--mono);letter-spacing:0;color:var(--accent);font-weight:500}
@@ -429,8 +433,9 @@ input[type=range]{width:100%;accent-color:var(--accent)}
           <input type="search" id="bgLibQ" placeholder="이름으로 찾기" style="width:100%;margin-bottom:6px;border:1px solid var(--line);border-radius:8px;padding:5px 8px;font:inherit;font-size:12px" hidden>
           <div id="bgLib" style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px;max-height:210px;overflow:auto"></div>
         </div>
-        <div class="field"><label for="bgZoom">확대 <code id="bgZoomV"></code></label><input type="range" id="bgZoom" min="1" max="4" step="0.05"></div>
-        <div class="row" style="margin:-2px 0 10px;gap:6px"><button class="btn small" id="bgPan" type="button" aria-pressed="false" title="켜면 캔버스를 끌어서 배경 이미지만 움직여요">✥ 배경 위치 맞추기</button><button class="btn small" id="bgReset" type="button">가운데로</button><span class="hint" style="flex:1">켜 둔 동안 캔버스를 끌면 배경만 움직여요</span></div>
+        <div class="field"><label for="bgZoom">크기 (줄이기·키우기) <code id="bgZoomV"></code></label><input type="range" id="bgZoom" min="0.2" max="4" step="0.01"></div>
+        <div class="row" id="bgGapRow" style="margin:-4px 0 8px;gap:6px;font-size:12px" hidden><span class="hint">빈 여백 색</span><input type="color" id="bgGap" style="width:34px;height:24px;padding:0;border:1px solid var(--line);border-radius:6px"><button class="btn small" id="bgGapAuto" type="button" title="배경 이미지의 평균 색으로 채워요">자동</button></div>
+        <div class="row" style="margin:-2px 0 10px;gap:6px"><button class="btn small" id="bgPan" type="button" aria-pressed="false" title="켜면 캔버스를 끌어서 배경 이미지만 움직여요">✥ 배경 위치 맞추기</button><button class="btn small" id="bgFit" type="button" title="배경 이미지 전체가 보이게 줄여요 (남는 곳은 여백 색)">전체 보이게</button><button class="btn small" id="bgReset" type="button">꽉 채우기·가운데</button><span class="hint" style="flex:1;min-width:100%">버튼이 파랗게 켜진 동안 캔버스를 끌면 배경만 움직여요. 캔버스 밖으로 넘친 부분은 흐리게 보여요.</span></div>
         <div class="field"><label for="bgDim">어둡게 <code id="bgDimV"></code></label><input type="range" id="bgDim" min="0" max="0.7" step="0.05"></div>
         <div class="field"><label for="bgLight">밝게 <code id="bgLightV"></code></label><input type="range" id="bgLight" min="0" max="0.7" step="0.05"></div>
         <div class="row" style="margin-bottom:12px"><button class="btn small" id="bgClear" type="button" style="margin-left:auto">이미지 지우기</button></div>
@@ -515,7 +520,7 @@ input[type=range]{width:100%;accent-color:var(--accent)}
           <button class="btn small primary" id="savePng" type="button"><span class="bi">⤓</span>PNG 저장</button></div></div>
       </div>
     </div>
-    <div class="stagewrap" id="stageWrap"><canvas id="stage" width="1080" height="1080" tabindex="0" aria-label="배너 미리보기 캔버스"></canvas></div>
+    <div class="stagewrap" id="stageWrap"><canvas id="bgGhost" aria-hidden="true"></canvas><div id="panBadge" hidden style="position:absolute;top:8px;left:50%;transform:translateX(-50%);z-index:2;background:var(--accent);color:var(--accent-fg);border-radius:99px;padding:5px 12px;font-size:12px;font-weight:700;box-shadow:0 4px 12px rgba(0,0,0,.15);display:flex;gap:8px;align-items:center">✥ 배경 위치 맞추는 중 — 캔버스를 끌어 옮기세요 <button type="button" id="panDone" style="all:unset;cursor:pointer;background:rgba(255,255,255,.25);border-radius:99px;padding:2px 9px">끝내기</button></div><canvas id="stage" width="1080" height="1080" tabindex="0" aria-label="배너 미리보기 캔버스"></canvas></div>
     <div class="stagebar">
       <span>드래그: 이동 · 모서리 ■: 크기 · 방향키: 1px (Shift 10px) · Delete: 숨기기</span>
     </div>
@@ -1243,10 +1248,11 @@ function objBox(o){ const r=o.s*(o.kind==='cloud'?.85:1.05); return {x:o.x-r,y:o
 let bgImg=null, bgAvg=null;
 const useBgImg = () => S.bgMode==='image' && bgImg;
 /* 배경 이미지 위치·확대: 확대(bgZoom 1~4)와 좌우·상하 위치(bgX·bgY -1~1, 0이 가운데) */
-function bgRect(w,h){ const z=Math.max(1,Math.min(4,+S.bgZoom||1)), k=Math.max(w/bgImg.width,h/bgImg.height)*z, dw=bgImg.width*k, dh=bgImg.height*k;
+function bgFitZ(w,h){ return bgImg?Math.min(w/bgImg.width,h/bgImg.height)/Math.max(w/bgImg.width,h/bgImg.height):1; }
+function bgRect(w,h){ const z=Math.max(0.1,Math.min(4,+S.bgZoom||1)), k=Math.max(w/bgImg.width,h/bgImg.height)*z, dw=bgImg.width*k, dh=bgImg.height*k;
   const ox=dw-w, oy=dh-h, fx=Math.max(-1,Math.min(1,+S.bgX||0)), fy=Math.max(-1,Math.min(1,+S.bgY||0));
   return {x:-ox*(1+fx)/2, y:-oy*(1+fy)/2, w:dw, h:dh, ox, oy}; }
-const bgCanMove=()=>{ if(!useBgImg()) return false; const r=bgRect(W(),H()); return r.ox>1||r.oy>1; };
+const bgCanMove=()=>{ if(!useBgImg()) return false; const r=bgRect(W(),H()); return Math.abs(r.ox)>1||Math.abs(r.oy)>1; };
 let BGPAN=false;
 function effBg(){ if(!useBgImg()) return S.bg; let c=bgAvg||S.bg; if(S.bgDim) c=mix(c,'#000000',S.bgDim); if(S.bgLight) c=mix(c,'#FFFFFF',S.bgLight); return c; }
 let decorOnly=false; // true: draw only the template's decorations on a transparent canvas (꾸밈만 가져오기)
@@ -1259,7 +1265,7 @@ function drawBg(c,tid,els,w,h){
   } else c.fillStyle=S.bg;
   c.fillRect(0,0,w,h);
   if(useBgImg()){
-    const r=bgRect(w,h); c.drawImage(bgImg,r.x,r.y,r.w,r.h);
+    const r=bgRect(w,h); if(r.ox<-0.5||r.oy<-0.5){ c.fillStyle=S.bgGap||bgAvg||S.bg; c.fillRect(0,0,w,h); } c.drawImage(bgImg,r.x,r.y,r.w,r.h);
     if(S.bgDim){ c.fillStyle=`rgba(0,0,0,${S.bgDim})`; c.fillRect(0,0,w,h); }
     if(S.bgLight){ c.fillStyle=`rgba(255,255,255,${S.bgLight})`; c.fillRect(0,0,w,h); }
   }
@@ -1782,7 +1788,16 @@ function scheduleRender(){ if(rq) return; rq=requestAnimationFrame(()=>{rq=0; re
 function render(){
   if(canvas.width!==W()||canvas.height!==H()){ canvas.width=W(); canvas.height=H(); }
   drawScene(ctx,1,S.tid,S.els,S.objects,true,S.shapes);
+  drawBgGhost();
 }
+let ghostUntil=0;
+function drawBgGhost(){ const gc=$('bgGhost'), wr=$('stageWrap'); if(!gc||!wr) return; const show=useBgImg()&&(BGPAN||Date.now()<ghostUntil);
+  wr.classList.toggle('bgpanning',!!BGPAN); const bd=$('panBadge'); if(bd) bd.hidden=!BGPAN;
+  const dpr=window.devicePixelRatio||1, cw=wr.clientWidth, ch=wr.clientHeight; if(gc.width!==Math.round(cw*dpr)||gc.height!==Math.round(ch*dpr)){ gc.width=Math.round(cw*dpr); gc.height=Math.round(ch*dpr); }
+  const g=gc.getContext('2d'); g.setTransform(1,0,0,1,0,0); g.clearRect(0,0,gc.width,gc.height); if(!show) return;
+  const k=canvas.offsetWidth/W(), r=bgRect(W(),H()); g.setTransform(dpr,0,0,dpr,0,0); g.globalAlpha=.32; g.drawImage(bgImg,canvas.offsetLeft+r.x*k,canvas.offsetTop+r.y*k,r.w*k,r.h*k); g.globalAlpha=1;
+  g.strokeStyle='rgba(26,140,255,.7)'; g.setLineDash([6,4]); g.lineWidth=1.5; g.strokeRect(canvas.offsetLeft+r.x*k+.5,canvas.offsetTop+r.y*k+.5,r.w*k-1,r.h*k-1); }
+window.addEventListener('resize',()=>scheduleRender());
 
 /* ---------- objects ---------- */
 function rng(seed){ let a=seed>>>0; return ()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;}; }
@@ -1961,6 +1976,51 @@ function updateProdUI(){
 }
 /* 흰 배경 상품컷 → 누끼: 상품 바깥 테두리 쪽 흰 배경만 지워요.
    각 줄·각 세로줄에서 상품이 시작하고 끝나는 범위 안쪽은 건드리지 않아서, 흰 용기·흰 라벨 같은 상품 가운데는 그대로 남아요 */
+/* ---------- 이미지 자르기 ---------- */
+// 둘레의 흰색(배경색)·투명 여백을 찾아 남길 영역을 돌려줘요
+function trimRect(img,tol=18){
+  const W0=img.naturalWidth||img.width, H0=img.naturalHeight||img.height, k=Math.min(1,1200/Math.max(W0,H0)), w=Math.max(1,Math.round(W0*k)), h=Math.max(1,Math.round(H0*k));
+  const c=document.createElement('canvas'); c.width=w; c.height=h; const g=c.getContext('2d',{willReadFrequently:true}); g.drawImage(img,0,0,w,h); const d=g.getImageData(0,0,w,h).data;
+  const r0=d[0],g0=d[1],b0=d[2], empty=i=>d[i+3]<12||(Math.abs(d[i]-r0)<=tol&&Math.abs(d[i+1]-g0)<=tol&&Math.abs(d[i+2]-b0)<=tol&&Math.min(d[i],d[i+1],d[i+2])>=200);
+  let x0=w, y0=h, x1=-1, y1=-1; for(let y=0;y<h;y++) for(let x=0;x<w;x++){ if(!empty((y*w+x)*4)){ if(x<x0)x0=x; if(x>x1)x1=x; if(y<y0)y0=y; if(y>y1)y1=y; } }
+  if(x1<0) return null; const p=2; x0=Math.max(0,x0-p); y0=Math.max(0,y0-p); x1=Math.min(w-1,x1+p); y1=Math.min(h-1,y1+p);
+  if(x0===0&&y0===0&&x1===w-1&&y1===h-1) return null;
+  return {x:x0/k,y:y0/k,w:(x1-x0+1)/k,h:(y1-y0+1)/k};
+}
+function cropImg(img,r){ const o=document.createElement('canvas'); o.width=Math.max(1,Math.round(r.w)); o.height=Math.max(1,Math.round(r.h)); o.getContext('2d').drawImage(img,r.x,r.y,r.w,r.h,0,0,o.width,o.height);
+  return new Promise(res=>{ const im=new Image(); im.onload=()=>res(im); im.src=o.toDataURL('image/png'); }); }
+// 자르기 창: 테두리·모서리를 끌어 남길 부분을 정해요
+function openCropper(img,onDone){
+  const IW=img.naturalWidth||img.width, IH=img.naturalHeight||img.height;
+  const m=openModal(`<div class="head"><h3>✂ 자르기</h3><button class="btn small" data-close type="button">닫기</button></div>
+    <p class="hint" style="margin:0">파란 상자의 <b>테두리나 모서리</b>를 끌어 남길 부분을 정해요. 상자 안을 끌면 통째로 움직여요.</p>
+    <div style="display:flex;justify-content:center;background:var(--check);border-radius:10px;padding:10px"><canvas id="crCv" style="max-width:100%;touch-action:none;cursor:crosshair"></canvas></div>
+    <div class="row" style="justify-content:space-between;gap:6px;flex-wrap:wrap"><span class="row" style="gap:6px"><button type="button" class="btn small" id="crAuto">흰 여백 자동 맞춤</button><button type="button" class="btn small" id="crAll">전체</button><span class="hint" id="crInfo"></span></span>
+      <span class="row" style="gap:6px"><button type="button" class="btn" data-close>취소</button><button type="button" class="btn primary" id="crGo">자르기 적용</button></span></div>`);
+  m.querySelector('.box').style.width='min(720px,100%)';
+  const cv=m.querySelector('#crCv'), maxW=Math.min(660,window.innerWidth-80), maxH=Math.min(520,window.innerHeight-260), sc=Math.min(maxW/IW,maxH/IH,1);
+  cv.width=Math.round(IW*sc); cv.height=Math.round(IH*sc); const g=cv.getContext('2d');
+  let R=trimRect(img)||{x:0,y:0,w:IW,h:IH};
+  const draw=()=>{ g.clearRect(0,0,cv.width,cv.height); g.drawImage(img,0,0,cv.width,cv.height);
+    const x=R.x*sc, y=R.y*sc, w=R.w*sc, h=R.h*sc; g.fillStyle='rgba(15,18,28,.5)'; g.beginPath(); g.rect(0,0,cv.width,cv.height); g.rect(x,y,w,h); g.fill('evenodd');
+    g.strokeStyle='#1A8CFF'; g.lineWidth=2; g.strokeRect(x,y,w,h); g.fillStyle='#fff'; [[x,y],[x+w,y],[x,y+h],[x+w,y+h],[x+w/2,y],[x+w/2,y+h],[x,y+h/2],[x+w,y+h/2]].forEach(([a,b])=>{ g.fillRect(a-5,b-5,10,10); g.strokeRect(a-5,b-5,10,10); });
+    m.querySelector('#crInfo').textContent=`${Math.round(R.w)} × ${Math.round(R.h)}px`; };
+  let dr=null; const pt=e=>{ const b=cv.getBoundingClientRect(); return {x:(e.clientX-b.left)*(cv.width/b.width)/sc, y:(e.clientY-b.top)*(cv.height/b.height)/sc}; };
+  cv.addEventListener('pointerdown',e=>{ const p=pt(e), t=10/sc, L=Math.abs(p.x-R.x)<t, Rr=Math.abs(p.x-(R.x+R.w))<t, T=Math.abs(p.y-R.y)<t, B=Math.abs(p.y-(R.y+R.h))<t, inX=p.x>R.x-t&&p.x<R.x+R.w+t, inY=p.y>R.y-t&&p.y<R.y+R.h+t;
+    const ed={l:L&&inY,r:Rr&&inY,t:T&&inX,b:B&&inX}; const any=ed.l||ed.r||ed.t||ed.b, inside=p.x>R.x&&p.x<R.x+R.w&&p.y>R.y&&p.y<R.y+R.h;
+    if(!any&&!inside) return; dr={p,R0:{...R},ed,move:!any}; cv.setPointerCapture(e.pointerId); });
+  cv.addEventListener('pointermove',e=>{ const p=pt(e);
+    if(!dr){ const t=10/sc, nearX=Math.abs(p.x-R.x)<t||Math.abs(p.x-(R.x+R.w))<t, nearY=Math.abs(p.y-R.y)<t||Math.abs(p.y-(R.y+R.h))<t; cv.style.cursor=nearX&&nearY?'nwse-resize':nearX?'ew-resize':nearY?'ns-resize':(p.x>R.x&&p.x<R.x+R.w&&p.y>R.y&&p.y<R.y+R.h?'move':'crosshair'); return; }
+    const dx=p.x-dr.p.x, dy=p.y-dr.p.y, o=dr.R0, mn=8;
+    if(dr.move){ R.x=Math.max(0,Math.min(IW-o.w,o.x+dx)); R.y=Math.max(0,Math.min(IH-o.h,o.y+dy)); }
+    else { let x0=o.x, y0=o.y, x1=o.x+o.w, y1=o.y+o.h; if(dr.ed.l) x0=Math.max(0,Math.min(x1-mn,o.x+dx)); if(dr.ed.r) x1=Math.min(IW,Math.max(x0+mn,o.x+o.w+dx)); if(dr.ed.t) y0=Math.max(0,Math.min(y1-mn,o.y+dy)); if(dr.ed.b) y1=Math.min(IH,Math.max(y0+mn,o.y+o.h+dy)); R={x:x0,y:y0,w:x1-x0,h:y1-y0}; }
+    draw(); });
+  cv.addEventListener('pointerup',()=>{ dr=null; });
+  m.querySelector('#crAuto').onclick=()=>{ const r=trimRect(img); if(r){ R=r; draw(); } else toast('잘라낼 흰 여백이 없어요'); };
+  m.querySelector('#crAll').onclick=()=>{ R={x:0,y:0,w:IW,h:IH}; draw(); };
+  m.querySelector('#crGo').onclick=async()=>{ const nim=await cropImg(img,R); closeModal(); onDone(nim); };
+  draw();
+}
 function knockWhite(img){
   try{
     const W0=img.naturalWidth||img.width, H0=img.naturalHeight||img.height, k=Math.min(1,1600/Math.max(W0,H0)), w=Math.max(1,Math.round(W0*k)), h=Math.max(1,Math.round(H0*k));
@@ -2267,8 +2327,12 @@ function buildLeft(){
   ['dragleave','drop'].forEach(ev=>db.addEventListener(ev,()=>db.classList.remove('over')));
   db.addEventListener('drop',e=>{ e.preventDefault(); e.stopPropagation(); setBgImage(e.dataTransfer.files[0]); });
   $('bgDim').oninput=e=>{ S.bgDim=+e.target.value; changed(true); };
-  $('bgZoom').oninput=e=>{ S.bgZoom=+e.target.value; changed(true); };
-  $('bgPan').onclick=()=>{ BGPAN=!BGPAN; $('bgPan').setAttribute('aria-pressed',BGPAN); canvas.style.cursor=BGPAN?'move':''; if(BGPAN){ sel=null; renderInspector(); scheduleRender(); toast('캔버스를 끌어 배경 위치를 맞추세요 · 다시 누르면 꺼져요'); } };
+  $('bgZoom').oninput=e=>{ S.bgZoom=+e.target.value; ghostUntil=Date.now()+1800; setTimeout(scheduleRender,1850); changed(true); };
+  $('bgFit').onclick=()=>{ if(!bgImg) return; checkpoint(); S.bgZoom=Math.floor(bgFitZ(W(),H())*1000)/1000; S.bgX=0; S.bgY=0; ghostUntil=Date.now()+1800; setTimeout(scheduleRender,1850); changed(true); };
+  $('bgGap').oninput=e=>{ S.bgGap=e.target.value; changed(true); };
+  $('bgGapAuto').onclick=()=>{ checkpoint(); S.bgGap=''; changed(true); };
+  $('panDone').onclick=()=>$('bgPan').click();
+  $('bgPan').onclick=()=>{ BGPAN=!BGPAN; $('bgPan').setAttribute('aria-pressed',BGPAN); $('bgPan').textContent=BGPAN?'✥ 위치 맞추는 중 · 끄기':'✥ 배경 위치 맞추기'; canvas.style.cursor=BGPAN?'move':''; if(BGPAN){ sel=null; renderInspector(); if(!bgCanMove()) toast('지금은 배경이 캔버스와 크기가 같아 움직일 곳이 없어요 · 확대하거나 ‘전체 보이게’로 줄여 보세요'); } scheduleRender(); };
   $('bgReset').onclick=()=>{ checkpoint(); S.bgX=0; S.bgY=0; S.bgZoom=1; changed(true); };
   $('bgLight').oninput=e=>{ S.bgLight=+e.target.value; changed(true); };
   $('bgDecor').onchange=e=>{ S.decorOn=e.target.checked; changed(true); };
@@ -2368,6 +2432,7 @@ function syncLeft(){
   document.querySelectorAll('#bgMode button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===S.bgMode));
   $('bgImageBox').hidden = S.bgMode!=='image';
   $('bgDim').value=S.bgDim; $('bgDimV').textContent=Math.round(S.bgDim*100)+'%';
+  { const fz=bgImg?bgFitZ(W(),H()):1; $('bgZoom').min=Math.max(0.1,Math.min(1,Math.floor(fz*100)/100)).toString(); const rr=bgImg&&useBgImg()?bgRect(W(),H()):null; $('bgGapRow').hidden=!(rr&&(rr.ox<-0.5||rr.oy<-0.5)); if(document.activeElement!==$('bgGap')) $('bgGap').value=toHex(S.bgGap||bgAvg||S.bg); }
   $('bgZoom').value=+S.bgZoom||1; $('bgZoomV').textContent=Math.round((+S.bgZoom||1)*100)+'%';
   $('bgLight').value=S.bgLight; $('bgLightV').textContent=Math.round(S.bgLight*100)+'%';
   $('bgDecor').checked=S.decorOn!==false; $('decorColors').style.opacity=S.decorOn===false?.4:1;
@@ -2678,7 +2743,8 @@ function renderInspector(){
       ${rangeF('p-s','크기 (%)',it.s*100,10,250,1)}
       ${rangeF('p-irot','회전',it.rot||0,-45,45,1)}
       <div class="field"><span class="lbl">겹침 순서</span><div class="row"><button type="button" class="btn small" id="p-front" ${(it.z||0)===top&&it.over?'disabled':''} title="글자·하단띠·버튼보다도 앞으로 와요">맨 앞으로</button><button type="button" class="btn small" id="p-backz" ${(it.z||0)===bot?'disabled':''}>맨 뒤로</button></div></div>
-      ${pi.img&&pi.img._orig?`<div class="row" style="margin-bottom:6px"><button type="button" class="btn small" id="p-orig" title="흰 배경을 지우기 전 원본으로 돌려요">누끼 취소 (원본으로)</button></div>`:''}
+      ${pi.sample?'':`<div class="row" style="margin-bottom:6px;gap:6px"><button type="button" class="btn small" id="p-crop" title="흰 여백을 잘라내거나 원하는 부분만 남겨요">✂ 자르기</button><button type="button" class="btn small" id="p-trim" title="둘레의 흰 여백·투명 여백을 한 번에 잘라요">여백 자동 자르기</button></div>`}
+      ${pi.img&&pi.img._orig?`<div class="row" style="margin-bottom:6px"><button type="button" class="btn small" id="p-orig" title="누끼·자르기 전 원본으로 돌려요">↺ 원본으로 되돌리기</button></div>`:''}
       <div class="row"><button type="button" class="btn small" id="p-group">전체 묶음 선택</button><button type="button" class="btn small" id="p-del">${pi.sample?'샘플 숨기기':'이 이미지 빼기'}</button></div>
     </section>${backBtn()}`;
     box.innerHTML=h; $('p-thumb').src=pi.img.src;
@@ -2687,6 +2753,9 @@ function renderInspector(){
     $('p-replace').onclick=()=>pickFile(f=>replaceProduct(sel.i,f));
     const pl=$('p-lib'); if(pl) pl.onclick=()=>saveToLib(pi);
     { const i=sel.i; bindLibPicker('p-libpick',async (img,l)=>{ img=await prepProd(img); checkpoint(); prodImgs[i]={img,name:l.name,libId:l.id}; updateProdUI(); changed(true); renderInspector(); }); }
+    const swapImg=(nim)=>{ checkpoint(); const old=pi.img, gid=pi.gid; nim._orig=old._orig||old; prodImgs.forEach(q=>{ if(q.img===old&&(!gid||q.gid===gid)) q.img=nim; }); prodImgs.forEach(q=>{ if(q.img===nim) delete q.libId; }); changed(true); updateProdUI(); renderInspector(); };
+    if($('p-crop')) $('p-crop').onclick=()=>openCropper(pi.img,nim=>{ swapImg(nim); toast('잘라낸 이미지로 바꿨어요 · ‘원본으로 되돌리기’로 되돌릴 수 있어요'); });
+    if($('p-trim')) $('p-trim').onclick=async()=>{ const r=trimRect(pi.img); if(!r){ toast('잘라낼 흰 여백이 없어요'); return; } swapImg(await cropImg(pi.img,r)); toast('둘레 여백을 잘라냈어요'); };
     if($('p-orig')) $('p-orig').onclick=()=>{ checkpoint(); const o=pi.img._orig, gid=pi.gid; prodImgs.forEach(q=>{ if(q.gid===gid&&q.img===pi.img) q.img=o; }); changed(true); updateProdUI(); renderInspector(); toast('원본으로 돌렸어요'); };
     $('p-front').onclick=()=>{ checkpoint(); it.z=top+1; it.over=true; changed(true); renderInspector(); toast('맨 앞으로 왔어요 · 글자·하단띠보다 위에 보여요'); };
     $('p-backz').onclick=()=>{ checkpoint(); it.z=bot-1; it.over=false; changed(true); renderInspector(); };
@@ -3112,7 +3181,7 @@ canvas.addEventListener('pointermove',e=>{
   const p=toCanvas(e);
   if(drag&&drag.mode==='marq'){ drag.x=p.x; drag.y=p.y; drag.moved=true; scheduleRender(); return; }
   if(drag&&drag.mode==='mmove'){ msMove(p.x-drag.lx,p.y-drag.ly); drag.lx=p.x; drag.ly=p.y; drag.moved=true; scheduleRender(); return; }
-  if(drag&&drag.mode==='bgpan'){ drag.moved=true; if(drag.ox>1) S.bgX=Math.max(-1,Math.min(1,drag.bx-2*(p.x-drag.sx)/drag.ox)); if(drag.oy>1) S.bgY=Math.max(-1,Math.min(1,drag.by-2*(p.y-drag.sy)/drag.oy)); scheduleRender(); return; }
+  if(drag&&drag.mode==='bgpan'){ drag.moved=true; if(Math.abs(drag.ox)>1) S.bgX=Math.max(-1,Math.min(1,drag.bx-2*(p.x-drag.sx)/drag.ox)); if(Math.abs(drag.oy)>1) S.bgY=Math.max(-1,Math.min(1,drag.by-2*(p.y-drag.sy)/drag.oy)); scheduleRender(); return; }
   if(!drag){ const ds=dispScale(), b=curBox();
     if(b){ const pad=6/ds; if(Math.abs(p.x-(b.x+b.w+pad))<12/ds && Math.abs(p.y-(b.y+b.h+pad))<12/ds){ canvas.style.cursor='nwse-resize'; canvas.title=sel&&sel.type==='shape'&&S.shapes[sel.i]&&S.shapes[sel.i].type==='image'?'Shift를 누른 채 끌면 비율 없이 늘어나요':''; return; } }
     canvas.title=''; canvas.style.cursor=hitTest(p)?'move':'default'; return; }
