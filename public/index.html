@@ -81,14 +81,14 @@ header.top p{margin:2px 0 0;color:var(--muted);font-size:12px}
 .btn.primary{background:var(--accent);color:var(--accent-fg);border-color:var(--accent)}
 .btn.small{padding:4px 9px;font-size:12px}
 .btn:focus-visible,.chip:focus-visible,.tpl:focus-visible,.sw:focus-visible,.lp:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-.layout{display:grid;grid-template-columns:var(--lw,300px) 14px minmax(0,1fr);gap:0;align-items:start}
+.layout{display:grid;grid-template-columns:var(--lw,300px) 22px minmax(0,1fr);gap:0;align-items:start}
 .split{position:sticky;top:12px;height:calc(100vh - 24px);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;cursor:col-resize;user-select:none;touch-action:none}
 .split::before{content:'';position:absolute;top:0;bottom:0;left:50%;width:2px;margin-left:-1px;border-radius:2px;background:transparent;transition:background .12s}
 .split:hover::before,.split.drag::before{background:var(--accent)}
-.split button{position:relative;z-index:1;width:14px;height:22px;padding:0;border:1px solid var(--line);border-radius:5px;background:var(--panel);color:var(--muted);font-size:11px;line-height:1;cursor:pointer}
-.split button:hover{color:var(--accent);border-color:var(--accent)}
+.split .grip{position:relative;z-index:1;width:22px;height:34px;display:grid;place-items:center;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--muted);font-size:13px;line-height:1;box-shadow:0 1px 3px rgba(0,0,0,.08);transition:all .12s}
+.split:hover .grip,.split.drag .grip{color:#fff;background:var(--accent);border-color:var(--accent)}
 /* the stage + inspector stay pinned while the long option column scrolls */
-.right{position:sticky;top:12px;display:grid;grid-template-columns:minmax(0,1fr) 14px var(--rw,270px);gap:0;align-items:start;min-width:0}
+.right{position:sticky;top:12px;display:grid;grid-template-columns:minmax(0,1fr) 22px var(--rw,270px);gap:0;align-items:start;min-width:0}
 .stagecol{max-height:calc(100vh - 24px);overflow-y:auto;overflow-x:hidden;scrollbar-width:thin}
 .insp{max-height:calc(100vh - 24px);overflow-y:auto;scrollbar-width:thin}
 .toolbar{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px;font-size:12px;color:var(--muted)}
@@ -117,9 +117,32 @@ header.top p{margin:2px 0 0;color:var(--muted);font-size:12px}
 .modal{position:fixed;inset:0;background:rgba(10,8,16,.55);display:grid;place-items:center;padding:20px max(16px,env(safe-area-inset-right,0px)) 20px max(16px,env(safe-area-inset-left,0px));z-index:30}
 .modal .box{background:var(--panel);color:var(--fg);border-radius:14px;padding:18px;width:min(720px,100%);max-height:calc(100vh - 40px);overflow:auto;display:grid;gap:12px}
 .modal h3{margin:0;font-size:16px}
-.modal .box.wide{width:min(1180px,100%);height:min(860px,calc(100vh - 40px));grid-template-rows:auto auto auto 1fr}
+.modal .box.wide{width:min(1180px,100%);height:min(860px,calc(100vh - 40px));grid-template-rows:auto auto auto 1fr;align-content:start}
+.modal .box.wide:has(#lmFolders){display:flex;flex-direction:column}
+.modal .box.wide:has(#lmFolders)>#lmGrid{flex:1 1 auto;min-height:0}
+.lmselbar select{max-width:220px}
 .lmasbg{position:absolute;left:50%;top:8px;transform:translateX(-50%);border:0;border-radius:999px;background:rgba(20,22,30,.72);color:#fff;font-size:10.5px;font-weight:600;padding:2px 7px;cursor:pointer;opacity:0;transition:opacity .15s}
 .lmit:hover .lmasbg,.lmasbg:focus{opacity:1}
+.lmdl{position:absolute;top:6px;left:38px;height:26px;line-height:26px;border-radius:13px;background:rgba(255,255,255,.94);color:#1F2937!important;font-size:11.5px;font-weight:600;padding:0 9px;box-shadow:0 1px 3px rgba(0,0,0,.2);text-decoration:none;opacity:0;transition:opacity .12s}
+.lmit:hover .lmdl,.lmdl:focus{opacity:1}
+.srcbox{display:flex;gap:6px;flex-wrap:wrap;align-items:center;font-size:12px;border-top:1px dashed var(--line);padding-top:8px}
+.srcbox b{font-size:12.5px;margin-right:2px}
+.srcch{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:8px;padding:3px 8px 3px 3px;background:var(--bg);color:var(--fg)!important;text-decoration:none;cursor:pointer;font:inherit;font-size:12px;max-width:260px}
+.srcch:hover{border-color:var(--accent)}
+.srcch img{width:26px;height:26px;object-fit:cover;border-radius:5px;background:var(--check);flex:none}
+.srcch span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.srcch i{font-style:normal;color:var(--muted);font-size:11px;flex:none}
+.lmfolders{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.lmfolders .fch{border:1px solid var(--line);background:var(--panel);color:var(--fg);border-radius:999px;padding:4px 11px;font:inherit;font-size:12.5px;cursor:pointer}
+.lmfolders .fch[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-fg)}
+.lmfolders .fch.drop{outline:2px dashed var(--accent);outline-offset:2px}
+.lmfolders .fch small{opacity:.7;margin-left:3px}
+.lmfolders .fact{border:0;background:transparent;color:var(--muted);font-size:12px;cursor:pointer;padding:2px 4px;text-decoration:underline}
+.lmselbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;background:var(--accent-soft);border-radius:10px;padding:7px 10px;font-size:12.5px}
+.lmck{position:absolute;left:8px;bottom:34px;width:22px;height:22px;border-radius:6px;border:2px solid #fff;background:rgba(20,22,30,.45);box-shadow:0 1px 3px rgba(0,0,0,.3);pointer-events:none;color:#fff;font-size:14px;line-height:18px;text-align:center}
+.lmck.on{background:var(--accent)}
+.lmgrid.selmode .lmpick{cursor:copy}
+.lmfd{position:absolute;left:6px;top:38px;font-size:10.5px;background:rgba(255,255,255,.92);border-radius:6px;padding:1px 6px;color:#4B5563;max-width:60%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .lmgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;overflow:auto;align-content:start;padding:2px;min-height:0}
 .lmit{position:relative}
 .lmpick{width:100%;border:1.5px solid var(--line);border-radius:10px;background:var(--panel);padding:0;cursor:pointer;overflow:hidden;display:grid;grid-template-rows:auto auto;text-align:left;color:var(--fg)}
@@ -366,7 +389,7 @@ input[type=range]{width:100%;accent-color:var(--accent)}
 .examples{display:flex;gap:6px;flex-wrap:wrap}
 .examples button{border:1px solid var(--line);background:transparent;border-radius:999px;padding:3px 9px;font-size:11.5px;cursor:pointer;color:var(--muted)}
 .examples button:hover{color:var(--fg);border-color:var(--muted)}
-@media (max-width:1150px){.layout{grid-template-columns:var(--lw,290px) 14px minmax(0,1fr)} #splitR{display:none}
+@media (max-width:1150px){.layout{grid-template-columns:var(--lw,290px) 22px minmax(0,1fr)} #splitR{display:none}
   .right{grid-template-columns:minmax(0,1fr);max-height:calc(100vh - 24px);overflow-y:auto}
   .stagecol,.insp{max-height:none;overflow:visible} #stage{max-height:58vh}}
 @media (max-width:760px){.layout{grid-template-columns:minmax(0,1fr)} .split{display:none!important}
@@ -507,7 +530,7 @@ input[type=range]{width:100%;accent-color:var(--accent)}
       </div>
     </section>
   </aside>
-  <div class="split" id="splitL" title="끌어서 왼쪽 목록 너비 조절 · 두 번 누르면 원래대로"><button type="button" data-d="-40" aria-label="왼쪽 목록 좁게">‹</button><button type="button" data-d="40" aria-label="왼쪽 목록 넓게">›</button></div>
+  <div class="split" id="splitL" title="끌어서 왼쪽 목록 너비 조절 · 두 번 누르면 원래대로"><span class="grip" aria-hidden="true">↔</span></div>
 
   <div class="right">
   <!-- CENTER: stage -->
@@ -546,10 +569,11 @@ input[type=range]{width:100%;accent-color:var(--accent)}
       </div>
       <div class="copyrow"><textarea id="copyText" readonly rows="8" aria-label="배너에 쓰인 텍스트"></textarea>
         <button type="button" class="copyref" id="copyRef" hidden title="눌러서 크게 보기"><b>레퍼런스</b><img alt="레퍼런스 소재"><span class="nm"></span><span class="mt"></span></button></div>
+      <div class="srcbox" id="srcBox" hidden></div>
     </section>
   </main>
 
-  <div class="split" id="splitR" title="끌어서 오른쪽 목록 너비 조절 · 두 번 누르면 원래대로"><button type="button" data-d="40" aria-label="오른쪽 목록 넓게">‹</button><button type="button" data-d="-40" aria-label="오른쪽 목록 좁게">›</button></div>
+  <div class="split" id="splitR" title="끌어서 오른쪽 목록 너비 조절 · 두 번 누르면 원래대로"><span class="grip" aria-hidden="true">↔</span></div>
   <!-- RIGHT: inspector -->
   <aside class="panel insp" id="insp" aria-label="선택한 요소 속성"></aside>
   </div>
@@ -744,11 +768,12 @@ const allLogos = () => [...BUILTIN_LOGOS, ...(TEAM.on ? TEAM.logos : userLogos)]
 function teamPw(){ const f=document.getElementById('teamPw'); if(f&&f.value) return f.value; try{ return localStorage.getItem('banner-studio-teampw')||''; }catch(e){ return ''; } }
 async function teamLoad(){
   try{ const r=await fetch('/api/library',{cache:'no-store'}); if(!r.ok) return false; const j=await r.json(); if(!j||!j.ok) return false;
-    TEAM.on=true; TEAM.needsPw=!!j.needsPassword; TEAM.items=j.items||[];
+    TEAM.on=true; TEAM.needsPw=!!j.needsPassword; TEAM.items=j.items||[]; TEAM.folders=Array.isArray(j.folders)?j.folders:[];
     TEAM.bgs=TEAM.items.filter(i=>i.kind==='bg');
     TEAM.logos=TEAM.items.filter(i=>i.kind==='logo').map(i=>({id:'t'+i.id, tid:i.id, n:i.name, src:'/api/library/'+i.id, mono:!!i.mono, light:!!i.light, custom:true, team:true}));
     return true; }catch(e){ return false; }
 }
+var LIBF=''; const LIBF_Q=()=>(LIBM&&LIBM.isConnected&&LIBF)?'&folder='+encodeURIComponent(LIBF):'';
 async function teamSend(method, path, body, type){
   const h={}; const pw=teamPw(); if(pw) h['x-team-password']=pw; if(type) h['content-type']=type;
   let r; try{ r=await fetch(path,{method,headers:h,body}); }catch(e){ throw {code:'network'}; }
@@ -1855,7 +1880,6 @@ let ghostUntil=0;
 function initSplit(id,varName,def,sign){ const el=$(id); if(!el) return; const key='bs-'+id, root=document.documentElement;
   const set=v=>{ v=Math.max(190,Math.min(560,Math.round(v))); root.style.setProperty(varName,v+'px'); try{ localStorage.setItem(key,v); }catch(e){} scheduleRender(); return v; };
   let cur=def; try{ const v=+localStorage.getItem(key); if(v) cur=v; }catch(e){} if(cur!==def) root.style.setProperty(varName,cur+'px');
-  el.querySelectorAll('button').forEach(b=>{ b.onclick=e=>{ e.stopPropagation(); cur=set(cur+(+b.dataset.d)); }; b.onpointerdown=e=>e.stopPropagation(); });
   el.ondblclick=()=>{ cur=set(def); };
   el.onpointerdown=e=>{ const sx=e.clientX, s0=cur; el.classList.add('drag'); el.setPointerCapture(e.pointerId);
     const mv=ev=>{ cur=set(s0+sign*(ev.clientX-sx)); }, up=()=>{ el.classList.remove('drag'); el.removeEventListener('pointermove',mv); el.removeEventListener('pointerup',up); };
@@ -2152,7 +2176,7 @@ async function loadLib(){
   let rows=[]; try{ rows=await idbDo('readonly',st=>st.getAll()); }catch(e){ libOK=false; }
   localRows=rows||[];
   const base=BUILTIN_LIB.map(b=>({id:b.id,name:b.name,url:b.src,builtin:true}));
-  if(TEAM.on) lib=base.concat(TEAM.items.filter(i=>i.kind!=='logo').map(i=>({id:'t'+i.id,tid:i.id,name:i.name,url:'/api/library/'+i.id,added:i.added,team:true,brand:i.brand||null,fav:!!i.fav,kind:i.kind||'product'})));
+  if(TEAM.on) lib=base.concat(TEAM.items.filter(i=>i.kind!=='logo').map(i=>({id:'t'+i.id,tid:i.id,name:i.name,url:'/api/library/'+i.id,added:i.added,team:true,brand:i.brand||null,fav:!!i.fav,kind:i.kind||'product',folder:i.folder||''})));
   else lib=base.concat(localRows.slice().sort((a,b)=>b.added-a.added).map(r=>({id:r.id,name:r.name,url:URL.createObjectURL(r.blob),added:r.added,brand:libLocalBrand()[r.id]||null})));
   renderLib();
 }
@@ -2192,7 +2216,7 @@ async function saveToLib(p, name, quiet){
   { const k=libKey(name||p.name||'상품컷'), hit=lib.find(l=>libKey(l.name)===k); if(hit&&!quiet){ toast(`‘${hit.name}’이(가) 이미 라이브러리에 있어서 건너뛰었어요`); return; } }
   if(TEAM.on){
     try{ const blob=await imgToBlob(p.img), nm=(name||p.name||'상품컷').replace(/\.[^.]+$/,'');
-      const j=await teamSend('POST',`/api/library?kind=product&name=${encodeURIComponent(nm)}`,blob,blob.type);
+      const j=await teamSend('POST',`/api/library?kind=product&name=${encodeURIComponent(nm)}${LIBF_Q()}`,blob,blob.type);
       TEAM.items.unshift(Object.assign({id:j.item.id},j.item)); p.libId='t'+j.item.id; await loadLib(); updateProdUI(); renderInspector();
       if(!quiet) toast(`‘${nm}’을 공용 라이브러리에 올렸어요`); return true; }catch(e){ teamErr(e); }
     return;
@@ -2258,23 +2282,33 @@ function openLibModal(opt){ opt=(opt&&opt.kind!==undefined)?opt:{};
       <button type="button" class="btn small" id="lmFav" aria-pressed="false" title="즐겨찾기한 이미지만 보기">☆ 즐겨찾기만</button>
       <div class="seg" id="lmSort"><button type="button" data-v="new" aria-pressed="true">최근 올린 순</button><button type="button" data-v="name" aria-pressed="false">이름순</button></div>
       <button type="button" class="btn small" id="lmUp" title="파일·ZIP·폴더 모두 돼요 · 같은 이름은 건너뛰어요">＋ 상품컷 올리기 ▾</button>${TEAM.on?'<button type="button" class="btn small" id="lmUpBg" title="이미지·PSD·PDF·ZIP·폴더 · 같은 이름은 건너뛰어요">＋ 배경 올리기 ▾</button><button type="button" class="btn small" id="lmSaveBg" title="지금 캔버스에 쓰는 배경 이미지를 저장해요">＋ 지금 배경 저장</button>':''}${TEAM.on?'<button type="button" class="btn small" id="lmRefresh">↻ 새로 불러오기</button>':''}</div>
-    <p class="hint" style="margin:0" id="lmHint">이미지를 누르면 배너에 상품으로 들어가요. 마우스를 올려 <b>🖼 배경으로</b>를 누르면 배경이 돼요. 창을 닫지 않고 여러 개를 연달아 넣을 수 있어요. ☆로 즐겨찾기, 아래 칸에서 브랜드를 고칠 수 있어요. 둘 다 팀 모두에게 같이 보여요. 브랜드는 파일 이름으로 추측해 둔 거예요.</p>
+    <p class="hint" style="margin:0" id="lmHint">이미지를 누르면 배너에 상품으로 들어가요. 마우스를 올려 <b>배경으로 쓰기</b>를 누르면 배경이 돼요. 창을 닫지 않고 여러 개를 연달아 넣을 수 있어요. ☆로 즐겨찾기, 아래 칸에서 브랜드를 고칠 수 있어요. 둘 다 팀 모두에게 같이 보여요. 브랜드는 파일 이름으로 추측해 둔 거예요.</p>
+    <div class="lmfolders" id="lmFolders"></div>
+    <div class="lmselbar" id="lmSelBar" hidden></div>
     <div class="lmgrid" id="lmGrid"></div>`);
   m.querySelector('.box').classList.add('wide');
+  let folder=(()=>{ try{ return sessionStorage.getItem('bs-libfolder')||'*'; }catch(e){ return '*'; } })(), selMode=false, picked=new Set();
   let kind=opt.kind||'', sort='new', arm=null, onlyFav=false, brand=(()=>{ try{ return sessionStorage.getItem('banner-studio-libbrandf')||''; }catch(e){ return ''; } })();
   const draw=()=>{ const q=(m.querySelector('#lmQ').value||'').trim().toLowerCase(), favs=libFavs();
     const cnt={}; lib.forEach(l=>{ const b=brandOf(l); cnt[b]=(cnt[b]||0)+1; });
     m.querySelector('#lmBrand').innerHTML=`<option value="">전체 브랜드 (${lib.length})</option>`+BRANDS.map(b=>`<option value="${b}"${brand===b?' selected':''}>${b} (${cnt[b]||0})</option>`).join('');
     const fb=m.querySelector('#lmFav'); fb.setAttribute('aria-pressed',onlyFav); fb.textContent=`${onlyFav?'★':'☆'} 즐겨찾기만 (${lib.filter(l=>favs.has(l.id)).length})`;
     m.querySelectorAll('#lmKind button').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.v===kind)));
-    m.querySelector('#lmHint').innerHTML=kind==='bg'?'배경 이미지를 누르면 <b>배너 배경</b>으로 들어가요. ☆로 즐겨찾기, 아래 칸에서 브랜드를 고칠 수 있어요. 팀 모두에게 같이 보여요.':'이미지를 누르면 배너에 <b>상품</b>으로 들어가요. 마우스를 올려 <b>🖼 배경으로</b>를 누르면 배경이 돼요. 창을 닫지 않고 여러 개를 연달아 넣을 수 있어요. ☆로 즐겨찾기, 아래 칸에서 브랜드를 고칠 수 있어요. 팀 모두에게 같이 보여요.';
-    let rows=lib.filter(l=>(!q||l.name.toLowerCase().includes(q))&&(!brand||brandOf(l)===brand)&&(!onlyFav||favs.has(l.id))&&(!kind||(l.kind||'product')===kind));
+    m.querySelector('#lmHint').innerHTML=kind==='bg'?'배경 이미지를 누르면 <b>배너 배경</b>으로 들어가요. ☆로 즐겨찾기, 아래 칸에서 브랜드를 고칠 수 있어요. 팀 모두에게 같이 보여요.':'이미지를 누르면 배너에 <b>상품</b>으로 들어가요. 마우스를 올려 <b>배경으로 쓰기</b>를 누르면 배경이 돼요. 창을 닫지 않고 여러 개를 연달아 넣을 수 있어요. ☆로 즐겨찾기, 아래 칸에서 브랜드를 고칠 수 있어요. 팀 모두에게 같이 보여요.';
+    const folders=[...new Set([...(TEAM.folders||[]),...lib.map(l=>l.folder).filter(Boolean)])].sort((a,b)=>a.localeCompare(b,'ko'));
+    if(folder!=='*'&&folder!==''&&!folders.includes(folder)) folder='*'; LIBF=folder==='*'||folder===''?'':folder;
+    const inKind=l=>!kind||(l.kind||'product')===kind, fc=f=>lib.filter(l=>inKind(l)&&(l.folder||'')===f).length;
+    m.querySelector('#lmFolders').innerHTML=`<b style="font-size:12.5px">📁 폴더</b><button type="button" class="fch" data-f="*" aria-pressed="${folder==='*'}">전체<small>${lib.filter(inKind).length}</small></button>`+(folders.length?`<button type="button" class="fch" data-f="" aria-pressed="${folder===''}">폴더 밖<small>${fc('')}</small></button>`:'')+folders.map(f=>`<button type="button" class="fch" data-f="${esc(f)}" aria-pressed="${folder===f}" title="이미지를 끌어다 놓으면 이 폴더로 옮겨져요">📁 ${esc(f)}<small>${fc(f)}</small></button>`).join('')+(TEAM.on?`<button type="button" class="fact" id="lmNewF">＋ 새 폴더</button>${folder!=='*'&&folder!==''?'<button type="button" class="fact" id="lmRenF">이름 바꾸기</button><button type="button" class="fact" id="lmDelF">폴더 지우기</button>':''}<button type="button" class="fact" id="lmSelT">${selMode?'고르기 끝내기':'☑ 골라서 옮기기·받기'}</button>`:'');
+    const sb=m.querySelector('#lmSelBar'); sb.hidden=!selMode; if(selMode) sb.innerHTML=`<b>${picked.size}개 고름</b><select id="lmMoveTo" class="lmsel" style="padding:4px 6px"><option value="">폴더 밖으로</option>${folders.map(f=>`<option${f===folder?' selected':''}>${esc(f)}</option>`).join('')}</select><button type="button" class="btn small primary" id="lmMoveGo"${picked.size?'':' disabled'}>옮기기</button><button type="button" class="btn small" id="lmZip"${picked.size?'':' disabled'}>⬇ 고른 것 받기 (zip)</button><button type="button" class="btn small" id="lmPickAll">보이는 것 모두 고르기</button><button type="button" class="btn small" id="lmPickNone">고른 것 비우기</button><span class="hint">이미지를 눌러 고르세요 · 폴더 이름 위로 끌어다 놓아도 옮겨져요</span>`;
+    let rows=lib.filter(l=>(folder==='*'||(l.folder||'')===folder)&&(!q||l.name.toLowerCase().includes(q))&&(!brand||brandOf(l)===brand)&&(!onlyFav||favs.has(l.id))&&(!kind||(l.kind||'product')===kind));
     rows=sort==='name'?[...rows].sort((a,b)=>a.name.localeCompare(b.name,'ko')):[...rows];
     rows.sort((a,b)=>(favs.has(b.id)?1:0)-(favs.has(a.id)?1:0));
     m.querySelector('#lmCount').textContent=`${q?rows.length+' / ':''}${lib.length}개${TEAM.on?' · 팀 공용':''}`;
     const g=m.querySelector('#lmGrid');
-    g.innerHTML=rows.map(l=>{ const fv=favs.has(l.id), bb=brandOf(l); return `<div class="lmit"><button type="button" class="lmpick" data-id="${esc(l.id)}" title="${esc(l.name)} · 눌러서 배너에 넣기"><span class="lmim"><img alt="${esc(l.name)}" loading="lazy"></span><span class="nm">${esc(l.name)}</span></button>
-      ${l.tid?((kind==='bg'||(l.kind==='bg'&&kind!=='product'))?`<button type="button" class="lmasbg" data-asprod="${esc(l.id)}" title="이 이미지를 상품처럼 넣어요">📦 상품으로</button>`:`<button type="button" class="lmasbg" data-asbg="${esc(l.tid)}" title="이 이미지를 배경으로 써요">🖼 배경으로</button>`):''}
+    m._rows=rows; g.classList.toggle('selmode',selMode);
+    g.innerHTML=rows.map(l=>{ const fv=favs.has(l.id), bb=brandOf(l); return `<div class="lmit"${l.tid?` draggable="true" data-drag="${esc(l.id)}"`:''}>${selMode&&l.tid?`<span class="lmck${picked.has(l.id)?' on':''}">${picked.has(l.id)?'✓':''}</span>`:(folder==='*'&&l.folder?`<span class="lmfd">📁 ${esc(l.folder)}</span>`:'')}<button type="button" class="lmpick" data-id="${esc(l.id)}" title="${esc(l.name)} · 눌러서 배너에 넣기"><span class="lmim"><img alt="${esc(l.name)}" loading="lazy"></span><span class="nm">${esc(l.name)}</span></button>
+      ${l.tid?((kind==='bg'||(l.kind==='bg'&&kind!=='product'))?`<button type="button" class="lmasbg" data-asprod="${esc(l.id)}" title="이 이미지를 상품처럼 넣어요">상품으로 쓰기</button>`:`<button type="button" class="lmasbg" data-asbg="${esc(l.tid)}" title="이 이미지를 배경으로 써요">배경으로 쓰기</button>`):''}
+      ${l.tid?`<a class="lmdl" href="/api/library/${encodeURIComponent(l.tid)}?dl=1" download title="원본 파일 내려받기">⬇ 받기</a>`:''}
       <button type="button" class="lmfav${fv?' on':''}" data-fav="${esc(l.id)}" aria-pressed="${fv}" title="${fv?'즐겨찾기 빼기':'즐겨찾기'}" aria-label="${esc(l.name)} 즐겨찾기">${fv?'★':'☆'}</button>
       ${l.builtin?'':`<button type="button" class="lmx${arm===l.id?' arm':''}" data-del="${esc(l.id)}" title="라이브러리에서 지우기" aria-label="${esc(l.name)} 지우기">${arm===l.id?'지우기?':'✕'}</button>`}
       ${l.builtin?'':`<select class="lmb${l.brand?' set':''}" data-brand="${esc(l.id)}" aria-label="${esc(l.name)} 브랜드" title="${l.brand?'직접 고른 브랜드':'파일 이름으로 추측한 브랜드 · 바꾸려면 고르세요'}">${BRANDS.map(b=>`<option${b===bb?' selected':''}>${b}</option>`).join('')}</select>`}</div>`; }).join('')
@@ -2287,6 +2321,33 @@ function openLibModal(opt){ opt=(opt&&opt.kind!==undefined)?opt:{};
   if(opt.q) m.querySelector('#lmQ').value=opt.q; draw();
   { const ub=m.querySelector('#lmUpBg'); if(ub) ub.onclick=e=>upChooser(e.currentTarget,$('bgLibIn'),$('bgLibDirIn'),'파일 (이미지·PSD·PDF·ZIP)'); const sb=m.querySelector('#lmSaveBg'); if(sb) sb.onclick=async()=>{ await saveBgToLib(); draw(); }; }
   m.querySelector('#lmGrid').addEventListener('click',e=>{ const p2=e.target.closest('[data-asprod]'); if(p2){ e.stopPropagation(); useLib(p2.dataset.asprod); return; } const a=e.target.closest('[data-asbg]'); if(!a) return; e.stopPropagation(); useLibAsBg(a.dataset.asbg); },true);
+  const saveFolders=async list=>{ const j=await teamSend('PATCH','/api/library/_folders',JSON.stringify({folders:list}),'application/json'); TEAM.folders=j.folders||list; };
+  const moveTo=async(ids,f)=>{ const items=ids.map(id=>lib.find(x=>x.id===id)).filter(l=>l&&l.tid&&(l.folder||'')!==f); if(!items.length) return;
+    busyStart&&busyStart(`폴더로 옮기는 중`,items.length); let n=0;
+    for(const l of items){ try{ await teamSend('PATCH','/api/library/'+l.tid,JSON.stringify({folder:f}),'application/json'); l.folder=f; const ti=TEAM.items.find(i=>i.id===l.tid); if(ti){ if(f) ti.folder=f; else delete ti.folder; } n++; }catch(err){ if(err&&err.code==='bad_password'){ teamErr(err); break; } } busyStep&&busyStep(n); }
+    busyEnd&&busyEnd(`${n}개를 ${f?`‘${f}’ 폴더로`:'폴더 밖으로'} 옮겼어요`); picked.clear(); draw(); };
+  m.querySelector('#lmFolders').onclick=async e=>{
+    const c=e.target.closest('[data-f]'); if(c){ folder=c.dataset.f; try{ sessionStorage.setItem('bs-libfolder',folder); }catch(err){} draw(); return; }
+    if(e.target.closest('#lmSelT')){ selMode=!selMode; picked.clear(); draw(); return; }
+    if(e.target.closest('#lmNewF')){ const nm=(prompt('새 폴더 이름 (예: 기본 배경)')||'').trim().slice(0,40); if(!nm) return; const cur=[...new Set([...(TEAM.folders||[]),...lib.map(l=>l.folder).filter(Boolean)])]; if(cur.includes(nm)){ folder=nm; draw(); return; }
+      try{ await saveFolders([...cur,nm]); folder=nm; draw(); toast(`‘${nm}’ 폴더를 만들었어요 · 이 폴더를 연 채로 올리면 바로 여기에 들어가요`); }catch(err){ teamErr(err); } return; }
+    if(e.target.closest('#lmRenF')){ const old=folder, nm=(prompt('폴더 새 이름',old)||'').trim().slice(0,40); if(!nm||nm===old) return;
+      try{ const cur=[...new Set([...(TEAM.folders||[]),...lib.map(l=>l.folder).filter(Boolean)])].map(f=>f===old?nm:f); await saveFolders([...new Set(cur)]); await moveTo(lib.filter(l=>l.folder===old).map(l=>l.id),nm); folder=nm; draw(); }catch(err){ teamErr(err); } return; }
+    if(e.target.closest('#lmDelF')){ const old=folder, n=lib.filter(l=>l.folder===old).length; if(!confirm(`‘${old}’ 폴더를 지울까요?${n?`\n안에 있는 이미지 ${n}개는 지워지지 않고 ‘폴더 밖’으로 나와요.`:''}`)) return;
+      try{ await moveTo(lib.filter(l=>l.folder===old).map(l=>l.id),''); await saveFolders((TEAM.folders||[]).filter(f=>f!==old)); folder='*'; draw(); }catch(err){ teamErr(err); } return; }
+  };
+  m.querySelector('#lmSelBar').onclick=async e=>{
+    if(e.target.closest('#lmPickAll')){ (m._rows||[]).forEach(l=>{ if(l.tid) picked.add(l.id); }); draw(); return; }
+    if(e.target.closest('#lmPickNone')){ picked.clear(); draw(); return; }
+    if(e.target.closest('#lmZip')){ const items=[...picked].map(id=>lib.find(x=>x.id===id)).filter(l=>l&&l.tid).map(l=>({kind:'',name:l.name,tid:l.tid})); await zipSources(items,'라이브러리 이미지'); return; }
+    if(e.target.closest('#lmMoveGo')){ await moveTo([...picked],m.querySelector('#lmMoveTo').value); }
+  };
+  // 끌어다 폴더에 놓기
+  m.querySelector('#lmGrid').addEventListener('dragstart',e=>{ const d=e.target.closest('[data-drag]'); if(!d) return; const ids=selMode&&picked.has(d.dataset.drag)?[...picked]:[d.dataset.drag]; e.dataTransfer.setData('text/bs-lib',JSON.stringify(ids)); e.dataTransfer.effectAllowed='move'; });
+  const fb=m.querySelector('#lmFolders');
+  fb.addEventListener('dragover',e=>{ const c=e.target.closest('[data-f]'); if(!c||c.dataset.f==='*'||![...e.dataTransfer.types].includes('text/bs-lib')) return; e.preventDefault(); fb.querySelectorAll('.drop').forEach(x=>x.classList.remove('drop')); c.classList.add('drop'); });
+  fb.addEventListener('dragleave',e=>{ const c=e.target.closest('[data-f]'); if(c) c.classList.remove('drop'); });
+  fb.addEventListener('drop',async e=>{ const c=e.target.closest('[data-f]'); if(!c) return; e.preventDefault(); c.classList.remove('drop'); let ids=[]; try{ ids=JSON.parse(e.dataTransfer.getData('text/bs-lib')||'[]'); }catch(err){} if(ids.length) await moveTo(ids,c.dataset.f); });
   m.querySelector('#lmGrid').addEventListener('change',async e=>{ const sl=e.target.closest('[data-brand]'); if(!sl) return; const l=lib.find(x=>x.id===sl.dataset.brand); if(!l) return;
     sl.disabled=true; try{ await setLibBrand(l,sl.value); toast(`‘${l.name}’ → ${sl.value}`); }catch(err){ teamErr(err); } draw(); });
   m.querySelector('#lmSort').onclick=e=>{ const b=e.target.closest('button'); if(!b) return; sort=b.dataset.v; m.querySelectorAll('#lmSort button').forEach(x=>x.setAttribute('aria-pressed',x===b)); draw(); };
@@ -2296,6 +2357,7 @@ function openLibModal(opt){ opt=(opt&&opt.kind!==undefined)?opt:{};
     const d=e.target.closest('[data-del]'); if(d){ const id=d.dataset.del; if(arm===id){ arm=null; await removeLib(id); draw(); } else { arm=id; draw(); setTimeout(()=>{ if(arm===id){ arm=null; if(m.isConnected) draw(); } },3000); } return; }
     const f=e.target.closest('[data-fav]'); if(f){ f.disabled=true; try{ await toggleLibFav(f.dataset.fav); }catch(err){ teamErr(err); } draw(); renderLib(); return; }
     if(e.target.closest('[data-brand]')) return;
+    if(selMode){ const pb=e.target.closest('.lmpick'); if(pb){ const l=lib.find(x=>x.id===pb.dataset.id); if(l&&l.tid){ picked.has(l.id)?picked.delete(l.id):picked.add(l.id); draw(); } } return; }
     const b=e.target.closest('.lmpick'); if(b){ b.classList.add('used'); const l=lib.find(x=>x.id===b.dataset.id); if(l&&l.tid&&(kind==='bg'||(l.kind==='bg'&&kind!=='product'))) useLibAsBg(l.tid); else await useLib(b.dataset.id); }
   };
 }
@@ -2545,10 +2607,45 @@ function bannerCopy(withLabels){
   if(E.cards&&E.cards.on){ const list=cardLines(); if(list.length){ const t=list.map((it,i)=>`${i+1}. ${it.label}${it.emph?` / ${it.emph}`:''}`).join('\n');
     if(E.cards.y < (E.headline&&E.headline.on?E.headline.y:0)) out.unshift(withLabels?`[상품 카드]\n${t}`:t); else add('상품 카드',t); } }
   (S.shapes||[]).filter(sh=>sh.type==='text'&&!sh.hidden).forEach(sh=>add('추가 문구',sh.text));
+  if(withLabels){ try{ const sl=usedSources(); if(sl.length) out.push('[사용 소스 · 받기 링크]\n'+srcLinesText(sl)); }catch(e){} }
   return out.join(withLabels?'\n\n':'\n');
 }
 let copyT=0;
-function updateCopy(){ clearTimeout(copyT); copyT=setTimeout(()=>{ const ta=$('copyText'); if(ta) ta.value=bannerCopy($('copyLabels').checked); },120); }
+function updateCopy(){ clearTimeout(copyT); copyT=setTimeout(()=>{ const ta=$('copyText'); if(ta) ta.value=bannerCopy($('copyLabels').checked); renderSrc(); },120); }
+/* ---------- 사용한 소스(배경·상품컷) 바로 받기: 디자인팀 전달용 ---------- */
+const srcName=n=>String(n||'').replace(/\.(png|jpe?g|webp|gif|svg|psd|psb|pdf|ai|tiff?|heic|heif)$/i,'').trim()||'이미지';
+function usedSources(){ const out=[], seen=new Set();
+  if(useBgImg()&&bgImg) out.push({kind:'배경',name:srcName(bgImg._name||'배경'),tid:bgImg._lib||null,img:bgImg});
+  if(S.els.product.on) prodImgs.forEach(p=>{ if(!p||p.sample||p.placeholder||!p.img) return; const l=p.libId?lib.find(x=>x.id===p.libId):null, tid=(l&&l.tid)||(String(p.libId||'').startsWith('t')?String(p.libId).slice(1):null), key=tid||p.libId||p.img.src; if(seen.has(key)) return; seen.add(key);
+    out.push({kind:'상품컷',name:srcName(p.name||(l&&l.name)||'상품'),tid,img:p.img._orig||p.img,url:l&&!l.tid?l.url:null}); });
+  return out; }
+const srcLink=s=>s.tid?`/api/library/${encodeURIComponent(s.tid)}?dl=1`:'';
+async function srcBlob(s){ if(s.tid){ const r=await fetch('/api/library/'+encodeURIComponent(s.tid)); if(r.ok) return await r.blob(); }
+  if(s.url){ try{ const r=await fetch(s.url); if(r.ok) return await r.blob(); }catch(e){} }
+  const im=s.img; const c=document.createElement('canvas'); c.width=im.naturalWidth||im.width; c.height=im.naturalHeight||im.height; c.getContext('2d').drawImage(im,0,0); return await new Promise(res=>c.toBlob(res,'image/png')); }
+const extOfType=t=>({'image/jpeg':'jpg','image/png':'png','image/webp':'webp','image/gif':'gif','image/svg+xml':'svg'})[t]||'png';
+function dlBlob(blob,name){ const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=name; document.body.appendChild(a); a.click(); setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); },1500); }
+const CRC_T=(()=>{ const t=new Uint32Array(256); for(let n=0;n<256;n++){ let c=n; for(let k=0;k<8;k++) c=c&1?0xEDB88320^(c>>>1):c>>>1; t[n]=c>>>0; } return t; })();
+function crc32(u){ let c=0xFFFFFFFF; for(let i=0;i<u.length;i++) c=CRC_T[(c^u[i])&255]^(c>>>8); return (c^0xFFFFFFFF)>>>0; }
+async function makeZip(files){ const enc=new TextEncoder(), parts=[], cen=[]; let off=0;
+  for(const f of files){ const d=new Uint8Array(await f.blob.arrayBuffer()), nm=enc.encode(f.name), crc=crc32(d);
+    const h=new DataView(new ArrayBuffer(30)); h.setUint32(0,0x04034b50,true); h.setUint16(4,20,true); h.setUint16(6,0x0800,true); h.setUint16(12,0x21,true); h.setUint32(14,crc,true); h.setUint32(18,d.length,true); h.setUint32(22,d.length,true); h.setUint16(26,nm.length,true);
+    parts.push(h.buffer,nm,d);
+    const c=new DataView(new ArrayBuffer(46)); c.setUint32(0,0x02014b50,true); c.setUint16(4,20,true); c.setUint16(6,20,true); c.setUint16(8,0x0800,true); c.setUint16(14,0x21,true); c.setUint32(16,crc,true); c.setUint32(20,d.length,true); c.setUint32(24,d.length,true); c.setUint16(28,nm.length,true); c.setUint32(42,off,true);
+    cen.push(c.buffer,nm); off+=30+nm.length+d.length; }
+  const cs=cen.reduce((a,b)=>a+b.byteLength,0), e=new DataView(new ArrayBuffer(22)); e.setUint32(0,0x06054b50,true); e.setUint16(8,files.length,true); e.setUint16(10,files.length,true); e.setUint32(12,cs,true); e.setUint32(16,off,true);
+  return new Blob([...parts,...cen,e.buffer],{type:'application/zip'}); }
+async function zipSources(list,zipName){ if(!list.length) return; busyStart('소스 파일 모으는 중',list.length); const files=[], used=new Set(); let n=0;
+  for(const s of list){ try{ const b=await srcBlob(s); let nm=(s.kind?s.kind+'_':'')+srcName(s.name).replace(/[\\/:*?"<>|]+/g,' '), full=nm+'.'+extOfType(b.type), k=2; while(used.has(full)) full=`${nm} (${k++}).${extOfType(b.type)}`; used.add(full); files.push({name:full,blob:b}); }catch(e){} busyStep(++n); }
+  if(!files.length){ busyEnd('파일을 받지 못했어요',true); return; }
+  dlBlob(await makeZip(files),(zipName||'소스').replace(/[\\/:*?"<>|]+/g,' ')+'.zip'); busyEnd(`${files.length}개 파일을 zip으로 받았어요`); }
+function renderSrc(){ const box=$('srcBox'); if(!box) return; const list=usedSources(); box.hidden=!list.length; if(!list.length){ box.innerHTML=''; return; }
+  box.innerHTML=`<b>사용한 소스</b>`+list.map((s,i)=>s.tid?`<a class="srcch" href="${srcLink(s)}" download title="원본 파일 내려받기 · ${esc(s.name)}"><img alt="" data-i="${i}"><span>${s.kind} · ${esc(s.name)}</span><i>⬇</i></a>`:`<button type="button" class="srcch" data-dl="${i}" title="라이브러리에 없는 이미지라 지금 화면의 이미지로 받아요"><img alt="" data-i="${i}"><span>${s.kind} · ${esc(s.name)}</span><i>⬇ 내 PC 이미지</i></button>`).join('')+(list.length>1?`<button type="button" class="btn small" id="srcZip">⬇ 전체 받기 (zip)</button>`:'')+`<button type="button" class="btn small" id="srcLinks" title="디자인팀에 보낼 받기 링크를 복사해요">🔗 링크 복사</button>`;
+  box.querySelectorAll('img[data-i]').forEach(im=>{ const s=list[+im.dataset.i]; try{ im.src=s.tid?'/api/library/'+encodeURIComponent(s.tid):(s.img.src||''); }catch(e){} });
+  box.onclick=async e=>{ const d=e.target.closest('[data-dl]'); if(d){ const s=list[+d.dataset.dl]; const b=await srcBlob(s); dlBlob(b,s.name+'.'+extOfType(b.type)); return; }
+    if(e.target.closest('#srcZip')){ await zipSources(list,(S.cname||'소재')+' 소스'); return; }
+    if(e.target.closest('#srcLinks')){ const t=srcLinesText(list); try{ await navigator.clipboard.writeText(t); toast('받기 링크를 복사했어요'); }catch(err){ prompt('아래 내용을 복사하세요',t); } } }; }
+function srcLinesText(list){ return list.map(s=>`- ${s.kind}: ${s.name}${s.tid?`\n  ${location.origin}${srcLink(s)}`:' (라이브러리에 없는 이미지 · 파일 따로 전달)'}`).join('\n'); }
 
 /* text fields: the ones this template uses on top, the rest folded away */
 let textKey='';
@@ -2595,13 +2692,13 @@ async function saveBgToLib(){
   if(!bgImg){ toast('먼저 배경 이미지를 넣어 주세요'); return; } if(bgImg._lib){ toast('이미 라이브러리에 있는 배경이에요'); return; }
   const name=(prompt('배경 이름을 적어 주세요',bgImg._name||'배경')||'').trim(); if(!name) return;
   if(TEAM.items.some(b=>b.kind!=='logo'&&libKey(b.name)===libKey(name))){ toast('같은 이름의 배경이 이미 있어요 · 이름을 바꿔 주세요'); return; }
-  try{ const blob=await bgBlob(bgImg); const j=await teamSend('POST',`/api/library?kind=bg&name=${encodeURIComponent(name)}`,blob,'image/jpeg'); bgImg._lib=j&&j.item&&j.item.id; await teamLoad(); await loadLib(); renderBgLib(); toast(`‘${name}’ 배경을 팀 라이브러리에 저장했어요`); }catch(err){ teamErr(err); }
+  try{ const blob=await bgBlob(bgImg); const j=await teamSend('POST',`/api/library?kind=bg&name=${encodeURIComponent(name)}${LIBF_Q()}`,blob,'image/jpeg'); bgImg._lib=j&&j.item&&j.item.id; await teamLoad(); await loadLib(); renderBgLib(); toast(`‘${name}’ 배경을 팀 라이브러리에 저장했어요`); }catch(err){ teamErr(err); }
 }
 async function uploadBgFiles(files){
   files=files.filter(isBgFile); if(!files.length){ toast('배경으로 쓸 수 있는 파일이 없어요'); return; } let ok=0, skip=0, bad=0;
   busyStart('배경 라이브러리에 올리는 중',files.length); let k=0;
   for(const f of files){ busyStep(k++,(BG_EXT.test(f.name)?'그림으로 바꾸는 중 · ':'')+f.name); const name=f.name.replace(/\.[a-z0-9]+$/i,'').slice(0,60); if(TEAM.items.some(b=>b.kind!=='logo'&&libKey(b.name)===libKey(name))){ skip++; continue; }
-    try{ const im=await anyToImage(f); const blob=await bgBlob(im); await teamSend('POST',`/api/library?kind=bg&name=${encodeURIComponent(name)}`,blob,'image/jpeg'); ok++; TEAM.bgs.push({id:'_',name}); }catch(err){ if(err&&err.code==='bad_password'){ teamErr(err); break; } bad++; } }
+    try{ const im=await anyToImage(f); const blob=await bgBlob(im); await teamSend('POST',`/api/library?kind=bg&name=${encodeURIComponent(name)}${LIBF_Q()}`,blob,'image/jpeg'); ok++; TEAM.bgs.push({id:'_',name}); }catch(err){ if(err&&err.code==='bad_password'){ teamErr(err); break; } bad++; } }
   busyStep(files.length); await teamLoad(); await loadLib(); renderBgLib(); busyEnd(`배경 ${ok}장을 라이브러리에 올렸어요${skip?` · 같은 이름 ${skip}장은 넘어갔어요`:''}${bad?` · ${bad}장은 열지 못했어요`:''}`, bad>0);
 }
 /* 이미지 말고도 PSD·PSB(포토샵), PDF·AI(일러스트레이터, PDF 호환 저장), TIFF를 배경으로 쓸 수 있게 한 장짜리 그림으로 바꿔요 */

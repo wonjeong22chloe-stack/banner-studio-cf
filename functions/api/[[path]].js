@@ -5,7 +5,7 @@
 // 환경 변수 TEAM_PASSWORD 를 정하면 라이브러리·팀 작업함을 바꿀 때 그 비밀번호가 필요해요.
 //
 //   GET    /api/library              라이브러리 목록          GET /api/library/:id   이미지
-//   POST   /api/library?name=&kind=  이미지 올리기 (본문 = 이미지)   DELETE /api/library/:id   PATCH /api/library/:id {brand, fav}
+//   POST   /api/library?name=&kind=  이미지 올리기 (본문 = 이미지)   DELETE /api/library/:id   PATCH /api/library/:id {brand, fav, folder}  PATCH /api/library/_folders {folders}
 //   GET    /api/works                팀 작업함 목록           GET /api/works/:id  (?thumb=1 미리보기)
 //   POST   /api/works                새 작업 저장            PUT /api/works/:id 덮어쓰기   DELETE /api/works/:id
 //   GET|PUT /api/wimg/:hash, /api/limg/:hash   작업에 쓰인 이미지 (같은 이미지는 한 번만 저장)
@@ -111,9 +111,20 @@ async function library(req, env, id, password) {
   const db = env.DB;
   if (req.method === "GET" && !id) {
     const items = await listMeta(db, "lib");
-    return json({ ok: true, needsPassword: Boolean(password), items });
+    const fm = await metaOf(db, "libcfg", "folders");
+    return json({ ok: true, needsPassword: Boolean(password), items, folders: (fm && Array.isArray(fm.list)) ? fm.list : [] });
   }
-  if (req.method === "GET") return file(env, "lib/" + id);
+  if (req.method === "GET") {
+    const url = new URL(req.url);
+    if (!url.searchParams.has("dl")) return file(env, "lib/" + id);
+    // ?dl=1 : 이름을 붙여 바로 내려받기 (디자인팀 소스 받기)
+    const e = await env.FILES.getWithMetadata("lib/" + id, { type: "arrayBuffer" });
+    if (!e || !e.value) return notFound();
+    const m = await metaOf(db, "lib", id) || {}, type = (e.metadata && e.metadata.type) || m.type || "image/png";
+    const ext = { "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp", "image/gif": "gif", "image/svg+xml": "svg" }[type] || "png";
+    const name = String(m.name || "image").replace(/[\\/:*?"<>|]+/g, " ").trim() + "." + ext;
+    return new Response(e.value, { headers: { "content-type": type, "content-disposition": "attachment; filename*=UTF-8''" + encodeURIComponent(name), "cache-control": "private, max-age=600" } });
+  }
   if (password && req.headers.get("x-team-password") !== password) return json({ code: "bad_password" }, 401);
   if (req.method === "POST" && !id) {
     const url = new URL(req.url), type = imgType(req);
@@ -129,11 +140,19 @@ async function library(req, env, id, password) {
       light: url.searchParams.get("light") === "1",
       added: now, type,
     };
+    { const f = clip(url.searchParams.get("folder") || "", 40).trim(); if (f) item.folder = f; }
     await env.FILES.put("lib/" + nid, data, { metadata: { type } });
     await put(db, "lib", nid, now, item);
     return json({ ok: true, item: { id: nid, ...item } });
   }
   // 브랜드 고치기 · 즐겨찾기 (팀 모두에게 같이 보여요)
+  // 폴더 목록 (빈 폴더도 팀 모두에게 보이게)
+  if (req.method === "PATCH" && id === "_folders") {
+    let body; try { body = await req.json(); } catch { return json({ code: "bad_request" }, 400); }
+    const list = [...new Set((Array.isArray(body.folders) ? body.folders : []).map(f => clip(String(f || ""), 40).trim()).filter(Boolean))].slice(0, 200);
+    await put(db, "libcfg", "folders", Date.now(), { list });
+    return json({ ok: true, folders: list });
+  }
   if (req.method === "PATCH" && id) {
     const m = await metaOf(db, "lib", id);
     if (!m) return json({ code: "not_found" }, 404);
@@ -144,6 +163,7 @@ async function library(req, env, id, password) {
       else return json({ code: "bad_request" }, 400);
     }
     if ("fav" in body) { if (body.fav) m.fav = true; else delete m.fav; }
+    if ("folder" in body) { const f = clip(String(body.folder || ""), 40).trim(); if (f) m.folder = f; else delete m.folder; }
     await put(db, "lib", id, Number(m.added) || Date.now(), m);
     return json({ ok: true, item: { id, ...m } });
   }
