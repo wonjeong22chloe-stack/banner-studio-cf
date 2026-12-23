@@ -61,7 +61,13 @@ button,input,select,textarea{font:inherit;color:inherit}
 .stagecol{container-type:inline-size}
 @container (max-width:1400px){ .tg .lx{display:none} }
 @container (max-width:1180px){ .tg .btn .bi{display:none} .tg{padding:5px 6px 7px} .tgroups{gap:6px} }
-@container (max-width:980px){ .tg-save{margin-left:0} }
+/* 한 줄 유지: 저장 묶음은 늘 오른쪽 자리, 좁으면 다른 묶음 안의 버튼이 줄바꿈되고 글자가 작아져요 */
+.tgroups{flex-wrap:nowrap!important}
+.tg{min-width:0;flex:0 1 auto}
+.tg-save{flex:none}
+.tg .btn{white-space:nowrap}
+@container (max-width:980px){ .tg .btn.small{font-size:11.5px;padding:4px 7px} .tg-cap{font-size:10px} .tgroups{gap:5px} .tg{padding:4px 5px 6px} }
+@container (max-width:760px){ .tg .btn.small{font-size:11px;padding:3px 6px} .tg-row{gap:3px} }
 .tg{display:flex;flex-direction:column;gap:5px;padding:6px 8px 8px;border-radius:11px;border:1px solid var(--line);background:var(--panel)}
 .tg-cap{font-size:10.5px;font-weight:700;letter-spacing:.02em;display:flex;align-items:center;gap:5px;padding-left:2px}
 .tg-cap::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
@@ -125,6 +131,10 @@ header.top p{margin:2px 0 0;color:var(--muted);font-size:12px}
 .modal .box.wide:has(#lmFolders){display:flex;flex-direction:column}
 .modal .box.wide:has(#lmFolders)>#lmGrid{flex:1 1 auto;min-height:0}
 .lmselbar select{max-width:220px}
+.lmuse{position:absolute;left:50%;top:42%;transform:translate(-50%,-50%);display:flex;flex-direction:column;gap:6px;opacity:0;transition:opacity .15s;pointer-events:none}
+.lmit:hover .lmuse,.lmuse:focus-within{opacity:1;pointer-events:auto}
+.lmuse button{border:0;border-radius:999px;background:rgba(20,22,30,.82);color:#fff;font-size:12px;font-weight:700;padding:6px 12px;cursor:pointer;white-space:nowrap;box-shadow:0 2px 8px rgba(0,0,0,.25)}
+.lmuse button:hover{background:var(--accent)}
 .lmasbg{position:absolute;left:50%;top:8px;transform:translateX(-50%);border:0;border-radius:999px;background:rgba(20,22,30,.72);color:#fff;font-size:10.5px;font-weight:600;padding:2px 7px;cursor:pointer;opacity:0;transition:opacity .15s}
 .lmit:hover .lmasbg,.lmasbg:focus{opacity:1}
 .lmdl{position:absolute;top:6px;left:38px;height:26px;line-height:26px;border-radius:13px;background:rgba(255,255,255,.94);color:#1F2937!important;font-size:11.5px;font-weight:600;padding:0 9px;box-shadow:0 1px 3px rgba(0,0,0,.2);text-decoration:none;opacity:0;transition:opacity .12s}
@@ -136,6 +146,8 @@ header.top p{margin:2px 0 0;color:var(--muted);font-size:12px}
 .srcch img{width:26px;height:26px;object-fit:cover;border-radius:5px;background:var(--check);flex:none}
 .srcch span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .srcch i{font-style:normal;color:var(--muted);font-size:11px;flex:none}
+.tsw{width:24px;height:24px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px var(--line);cursor:pointer;padding:0}
+.tsw:hover{box-shadow:0 0 0 2px var(--accent)}
 .lmfolders{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
 .lmfolders .fch{border:1px solid var(--line);background:var(--panel);color:var(--fg);border-radius:999px;padding:4px 11px;font:inherit;font-size:12.5px;cursor:pointer}
 .lmfolders .fch[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-fg)}
@@ -477,6 +489,10 @@ input[type=range]{width:100%;accent-color:var(--accent)}
         <div class="row" style="margin:-2px 0 10px;gap:6px"><button class="btn small" id="bgPan" type="button" aria-pressed="false" title="켜면 캔버스를 끌어서 배경 이미지만 움직여요">✥ 배경 위치 맞추기</button><button class="btn small" id="bgFit" type="button" title="배경 이미지 전체가 보이게 줄여요 (남는 곳은 여백 색)">전체 보이게</button><button class="btn small" id="bgReset" type="button">꽉 채우기·가운데</button><span class="hint" style="flex:1;min-width:100%">버튼이 파랗게 켜진 동안 캔버스를 끌면 배경만 움직여요. 캔버스 밖으로 넘친 부분은 흐리게 보여요.</span></div>
         <div class="field"><label for="bgDim">어둡게 <code id="bgDimV"></code></label><input type="range" id="bgDim" min="0" max="0.7" step="0.05"></div>
         <div class="field"><label for="bgLight">밝게 <code id="bgLightV"></code></label><input type="range" id="bgLight" min="0" max="0.7" step="0.05"></div>
+        <div class="field"><label for="bgHue">톤 바꾸기 <code id="bgHueV"></code></label>
+          <div class="row" id="bgTone" style="gap:5px;flex-wrap:wrap;margin:2px 0 6px"><button type="button" class="btn small" data-t="reset">원래대로</button><button type="button" class="tsw" data-t="335" title="핑크" style="background:#F49AC1"></button><button type="button" class="tsw" data-t="8" title="코랄" style="background:#F59A86"></button><button type="button" class="tsw" data-t="45" title="옐로" style="background:#F6CF5C"></button><button type="button" class="tsw" data-t="150" title="민트" style="background:#7FD6B2"></button><button type="button" class="tsw" data-t="205" title="블루" style="background:#7FB8EE"></button><button type="button" class="tsw" data-t="265" title="퍼플" style="background:#B59AEE"></button></div>
+          <input type="range" id="bgHue" min="-180" max="180" step="1" aria-label="색조 돌리기"></div>
+        <div class="field"><label for="bgSat">색 진하기 <code id="bgSatV"></code></label><input type="range" id="bgSat" min="0" max="2" step="0.05"></div>
         <div class="row" style="margin-bottom:12px"><button class="btn small" id="bgClear" type="button" style="margin-left:auto">이미지 지우기</button></div>
         <p class="hint" style="margin-bottom:10px">글자색 ‘자동’은 이미지의 평균 밝기에 맞춰 바뀌어요. 아래 배경색은 이미지가 없을 때와 장식 색 계산에 쓰여요.</p>
       </div>
@@ -1297,13 +1313,25 @@ function objBox(o){ const r=o.s*(o.kind==='cloud'?.85:1.05); return {x:o.x-r,y:o
 let bgImg=null, bgAvg=null;
 const useBgImg = () => S.bgMode==='image' && bgImg;
 /* 배경 이미지 위치·확대: 확대(bgZoom 1~4)와 좌우·상하 위치(bgX·bgY -1~1, 0이 가운데) */
+/* 배경 톤 바꾸기: 색조 돌리기(bgHue, 도)와 색 진하기(bgSat, 배) — 원본은 그대로, 그릴 때만 바꿔요 */
+let BGT={key:'',c:null};
+function toneHex(hex){ const h=+S.bgHue||0, sa=S.bgSat==null?1:+S.bgSat; if(!h&&sa===1) return hex; const t=toHex(hex).slice(1), [r,g,b]=[0,2,4].map(i=>parseInt(t.slice(i,i+2),16)); const [H0,S0,L0]=rgb2hsl(r,g,b); const o=hsl2rgb(H0+h,Math.min(1,S0*sa),L0); return '#'+o.map(v=>v.toString(16).padStart(2,'0')).join(''); }
+function bgSrc(){ const h=+S.bgHue||0, sa=S.bgSat==null?1:+S.bgSat; if(!bgImg||(!h&&sa===1)) return bgImg;
+  const key=(bgImg.src||'').length+'|'+(bgImg.src||'').slice(-48)+'|'+h+'|'+sa; if(BGT.key===key&&BGT.c) return BGT.c;
+  const W0=bgImg.naturalWidth||bgImg.width, H0=bgImg.naturalHeight||bgImg.height, k=Math.min(1,2000/Math.max(W0,H0)), c=document.createElement('canvas'); c.width=Math.max(1,Math.round(W0*k)); c.height=Math.max(1,Math.round(H0*k));
+  const g=c.getContext('2d',{willReadFrequently:true}); g.drawImage(bgImg,0,0,c.width,c.height); const id=g.getImageData(0,0,c.width,c.height), d=id.data, hs=h/360;
+  for(let i=0;i<d.length;i+=4){ const r=d[i]/255, gg=d[i+1]/255, b=d[i+2]/255, mx=Math.max(r,gg,b), mn=Math.min(r,gg,b), l=(mx+mn)/2; if(mx===mn) continue;
+    const dd=mx-mn; let s2=l>.5?dd/(2-mx-mn):dd/(mx+mn), hh=mx===r?(gg-b)/dd+(gg<b?6:0):mx===gg?(b-r)/dd+2:(r-gg)/dd+4; hh=hh/6+hs; hh-=Math.floor(hh); s2=Math.min(1,s2*sa);
+    const q=l<.5?l*(1+s2):l+s2-l*s2, p=2*l-q, f=t=>{ t-=Math.floor(t); return t<1/6?p+(q-p)*6*t:t<.5?q:t<2/3?p+(q-p)*(2/3-t)*6:p; };
+    d[i]=f(hh+1/3)*255; d[i+1]=f(hh)*255; d[i+2]=f(hh-1/3)*255; }
+  g.putImageData(id,0,0); BGT={key,c}; return c; }
 function bgFitZ(w,h){ return bgImg?Math.min(w/bgImg.width,h/bgImg.height)/Math.max(w/bgImg.width,h/bgImg.height):1; }
 function bgRect(w,h){ const z=Math.max(0.1,Math.min(4,+S.bgZoom||1)), k=Math.max(w/bgImg.width,h/bgImg.height)*z, dw=bgImg.width*k, dh=bgImg.height*k;
   const ox=dw-w, oy=dh-h, fx=Math.max(-1,Math.min(1,+S.bgX||0)), fy=Math.max(-1,Math.min(1,+S.bgY||0));
   return {x:-ox*(1+fx)/2, y:-oy*(1+fy)/2, w:dw, h:dh, ox, oy}; }
 const bgCanMove=()=>{ if(!useBgImg()) return false; const r=bgRect(W(),H()); return Math.abs(r.ox)>1||Math.abs(r.oy)>1; };
 let BGPAN=false;
-function effBg(){ if(!useBgImg()) return S.bg; let c=bgAvg||S.bg; if(S.bgDim) c=mix(c,'#000000',S.bgDim); if(S.bgLight) c=mix(c,'#FFFFFF',S.bgLight); return c; }
+function effBg(){ if(!useBgImg()) return S.bg; let c=bgAvg?toneHex(bgAvg):S.bg; if(S.bgDim) c=mix(c,'#000000',S.bgDim); if(S.bgLight) c=mix(c,'#FFFFFF',S.bgLight); return c; }
 let decorOnly=false; // true: draw only the template's decorations on a transparent canvas (꾸밈만 가져오기)
 function drawBg(c,tid,els,w,h){
   if(!decorOnly){
@@ -1314,7 +1342,7 @@ function drawBg(c,tid,els,w,h){
   } else c.fillStyle=S.bg;
   c.fillRect(0,0,w,h);
   if(useBgImg()){
-    const r=bgRect(w,h); if(r.ox<-0.5||r.oy<-0.5){ c.fillStyle=S.bgGap||bgAvg||S.bg; c.fillRect(0,0,w,h); } c.drawImage(bgImg,r.x,r.y,r.w,r.h);
+    const r=bgRect(w,h); if(r.ox<-0.5||r.oy<-0.5){ c.fillStyle=S.bgGap||(bgAvg?toneHex(bgAvg):S.bg); c.fillRect(0,0,w,h); } c.drawImage(bgSrc(),r.x,r.y,r.w,r.h);
     if(S.bgDim){ c.fillStyle=`rgba(0,0,0,${S.bgDim})`; c.fillRect(0,0,w,h); }
     if(S.bgLight){ c.fillStyle=`rgba(255,255,255,${S.bgLight})`; c.fillRect(0,0,w,h); }
   }
@@ -2264,7 +2292,9 @@ const BRAND_NAME=[['리얼베리어',/리얼\s*베리어|real\s*barrier/i],['더
 const BRAND_LINE=[['리얼베리어',/익스트림|extreme|판테놀|panthenol|컨트롤\s*-?\s*t|control\s*-?\s*t|시카\s*릴리프|cica|히알|hyal|아쿠아\s*수딩|aqua\s*soothing|베리어\s*크림/i],
   ['더마비',/세라마이드|ceramide|데일리\s*모이스처|daily\s*moisture|마일드\s*모이스처|인텐시브|바디\s*(로션|워시|오일|스크럽)|body\s*(lotion|wash|oil)/i],
   ['아토팜',/(^|[^a-z])mle([^a-z]|$)|탑\s*투\s*토|top\s*to\s*toe|너리싱|nourishing|수딩\s*젤|페이셜\s*폼|프레쉬\s*2in1|출산\s*선물|베이비|baby|키즈|kids|립\s*밤|선\s*(크림|쿠션|스틱)/i]];
-function guessBrand(name){ const n=String(name||''); for(const [b,r] of BRAND_NAME) if(r.test(n)) return b; for(const [b,r] of BRAND_LINE) if(r.test(n)) return b; return '기타'; }
+// 줄임말: 파일 이름이 ato·real로 시작하거나 _ - 공백 뒤에 붙어 있으면 (예: ato_로션, 1206-real-크림)
+const BRAND_ABBR=[['아토팜',/(^|[^a-z])ato/i],['리얼베리어',/(^|[^a-z])real/i]];
+function guessBrand(name){ const n=String(name||''); for(const [b,r] of BRAND_NAME) if(r.test(n)) return b; for(const [b,r] of BRAND_ABBR) if(r.test(n)) return b; for(const [b,r] of BRAND_LINE) if(r.test(n)) return b; return '기타'; }
 const brandOf=l=>l.brand||guessBrand(l.name);
 function libLocalBrand(){ try{ return JSON.parse(localStorage.getItem('banner-studio-libbrand')||'{}')||{}; }catch(e){ return {}; } }
 async function setLibBrand(l,b){
@@ -2287,8 +2317,8 @@ function openLibModal(opt){ opt=(opt&&opt.kind!==undefined)?opt:{};
       <select id="lmBrand" aria-label="브랜드" class="lmsel"></select>
       <button type="button" class="btn small" id="lmFav" aria-pressed="false" title="즐겨찾기한 이미지만 보기">☆ 즐겨찾기만</button>
       <div class="seg" id="lmSort"><button type="button" data-v="new" aria-pressed="true">최근 올린 순</button><button type="button" data-v="name" aria-pressed="false">이름순</button></div>
-      <button type="button" class="btn small" id="lmUp" title="파일·ZIP·폴더 모두 돼요 · 같은 이름은 건너뛰어요">＋ 상품컷 올리기 ▾</button>${TEAM.on?'<button type="button" class="btn small" id="lmUpBg" title="이미지·PSD·PDF·ZIP·폴더 · 같은 이름은 건너뛰어요">＋ 배경 올리기 ▾</button><button type="button" class="btn small" id="lmSaveBg" title="지금 캔버스에 쓰는 배경 이미지를 저장해요">＋ 지금 배경 저장</button>':''}${TEAM.on?'<button type="button" class="btn small" id="lmRefresh">↻ 새로 불러오기</button>':''}</div>
-    <p class="hint" style="margin:0" id="lmHint">이미지를 누르면 배너에 상품으로 들어가요. 마우스를 올려 <b>배경으로 쓰기</b>를 누르면 배경이 돼요. 창을 닫지 않고 여러 개를 연달아 넣을 수 있어요. ☆로 즐겨찾기, 아래 칸에서 브랜드를 고칠 수 있어요. 둘 다 팀 모두에게 같이 보여요. 브랜드는 파일 이름으로 추측해 둔 거예요.</p>
+      <button type="button" class="btn small" id="lmUp" title="파일·ZIP·폴더 모두 돼요 · 같은 이름은 건너뛰어요">＋ 상품컷 올리기 ▾</button>${TEAM.on?'<button type="button" class="btn small" id="lmUpBg" title="이미지·PSD·PDF·ZIP·폴더 · 같은 이름은 건너뛰어요">＋ 배경 올리기 ▾</button>':''}${TEAM.on?'<button type="button" class="btn small" id="lmRefresh">↻ 새로 불러오기</button>':''}</div>
+    <p class="hint" style="margin:0" id="lmHint">이미지를 누르면 배너에 상품으로 들어가요. 마우스를 올리면 <b>상품으로 쓰기 / 배경으로 쓰기</b>를 골라 넣을 수 있어요. 창을 닫지 않고 여러 개를 연달아 넣을 수 있어요. ☆로 즐겨찾기, 아래 칸에서 브랜드를 고칠 수 있어요. 둘 다 팀 모두에게 같이 보여요. 브랜드는 파일 이름으로 추측해 둔 거예요.</p>
     <div class="lmfolders" id="lmFolders"></div>
     <div class="lmselbar" id="lmSelBar" hidden></div>
     <div class="lmgrid" id="lmGrid"></div>`);
@@ -2300,7 +2330,7 @@ function openLibModal(opt){ opt=(opt&&opt.kind!==undefined)?opt:{};
     m.querySelector('#lmBrand').innerHTML=`<option value="">전체 브랜드 (${lib.length})</option>`+BRANDS.map(b=>`<option value="${b}"${brand===b?' selected':''}>${b} (${cnt[b]||0})</option>`).join('');
     const fb=m.querySelector('#lmFav'); fb.setAttribute('aria-pressed',onlyFav); fb.textContent=`${onlyFav?'★':'☆'} 즐겨찾기만 (${lib.filter(l=>favs.has(l.id)).length})`;
     m.querySelectorAll('#lmKind button').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.v===kind)));
-    m.querySelector('#lmHint').innerHTML=kind==='bg'?'배경 이미지를 누르면 <b>배너 배경</b>으로 들어가요. ☆로 즐겨찾기, 아래 칸에서 브랜드를 고칠 수 있어요. 팀 모두에게 같이 보여요.':'이미지를 누르면 배너에 <b>상품</b>으로 들어가요. 마우스를 올려 <b>배경으로 쓰기</b>를 누르면 배경이 돼요. 창을 닫지 않고 여러 개를 연달아 넣을 수 있어요. ☆로 즐겨찾기, 아래 칸에서 브랜드를 고칠 수 있어요. 팀 모두에게 같이 보여요.';
+    m.querySelector('#lmHint').innerHTML=kind==='bg'?'배경 이미지를 누르면 <b>배너 배경</b>으로 들어가요. 마우스를 올리면 <b>상품으로 쓰기 / 배경으로 쓰기</b>를 골라 넣을 수 있어요. ☆로 즐겨찾기, 아래 칸에서 브랜드를 고칠 수 있어요. 팀 모두에게 같이 보여요.':'이미지를 누르면 배너에 <b>상품</b>으로 들어가요. 마우스를 올리면 <b>상품으로 쓰기 / 배경으로 쓰기</b>를 골라 넣을 수 있어요. 창을 닫지 않고 여러 개를 연달아 넣을 수 있어요. ☆로 즐겨찾기, 아래 칸에서 브랜드를 고칠 수 있어요. 팀 모두에게 같이 보여요.';
     const folders=[...new Set([...(TEAM.folders||[]),...lib.map(l=>l.folder).filter(Boolean)])].sort((a,b)=>a.localeCompare(b,'ko'));
     if(folder!=='*'&&folder!==''&&!folders.includes(folder)) folder='*'; LIBF=folder==='*'||folder===''?'':folder;
     const inKind=l=>!kind||(l.kind||'product')===kind, fc=f=>lib.filter(l=>inKind(l)&&(l.folder||'')===f).length;
@@ -2313,7 +2343,7 @@ function openLibModal(opt){ opt=(opt&&opt.kind!==undefined)?opt:{};
     const g=m.querySelector('#lmGrid');
     m._rows=rows; g.classList.toggle('selmode',selMode);
     g.innerHTML=rows.map(l=>{ const fv=favs.has(l.id), bb=brandOf(l); return `<div class="lmit"${l.tid?` draggable="true" data-drag="${esc(l.id)}"`:''}>${selMode&&l.tid?`<span class="lmck${picked.has(l.id)?' on':''}">${picked.has(l.id)?'✓':''}</span>`:(folder==='*'&&l.folder?`<span class="lmfd">📁 ${esc(l.folder)}</span>`:'')}<button type="button" class="lmpick" data-id="${esc(l.id)}" title="${esc(l.name)} · 눌러서 배너에 넣기"><span class="lmim"><img alt="${esc(l.name)}" loading="lazy"></span><span class="nm">${esc(l.name)}</span></button>
-      ${l.tid?((kind==='bg'||(l.kind==='bg'&&kind!=='product'))?`<button type="button" class="lmasbg" data-asprod="${esc(l.id)}" title="이 이미지를 상품처럼 넣어요">상품으로 쓰기</button>`:`<button type="button" class="lmasbg" data-asbg="${esc(l.tid)}" title="이 이미지를 배경으로 써요">배경으로 쓰기</button>`):''}
+      <span class="lmuse"><button type="button" data-asprod="${esc(l.id)}" title="배너에 상품으로 넣어요">상품으로 쓰기</button>${l.tid?`<button type="button" data-asbg="${esc(l.tid)}" title="배너 배경으로 깔아요">배경으로 쓰기</button>`:''}</span>
       ${l.tid?`<a class="lmdl" href="/api/library/${encodeURIComponent(l.tid)}?dl=1" download title="원본 파일 내려받기">⬇ 받기</a>`:''}
       <button type="button" class="lmfav${fv?' on':''}" data-fav="${esc(l.id)}" aria-pressed="${fv}" title="${fv?'즐겨찾기 빼기':'즐겨찾기'}" aria-label="${esc(l.name)} 즐겨찾기">${fv?'★':'☆'}</button>
       ${l.builtin?'':`<button type="button" class="lmx${arm===l.id?' arm':''}" data-del="${esc(l.id)}" title="라이브러리에서 지우기" aria-label="${esc(l.name)} 지우기">${arm===l.id?'지우기?':'✕'}</button>`}
@@ -2475,8 +2505,15 @@ function buildLeft(){
   $('bgGapAuto').onclick=()=>{ checkpoint(); S.bgGap=''; changed(true); };
   $('panDone').onclick=()=>$('bgPan').click();
   $('bgPan').onclick=()=>{ BGPAN=!BGPAN; $('bgPan').setAttribute('aria-pressed',BGPAN); $('bgPan').textContent=BGPAN?'✥ 위치 맞추는 중 · 끄기':'✥ 배경 위치 맞추기'; canvas.style.cursor=BGPAN?'move':''; if(BGPAN){ sel=null; renderInspector(); if(!bgCanMove()) toast('지금은 배경이 캔버스와 크기가 같아 움직일 곳이 없어요 · 확대하거나 ‘전체 보이게’로 줄여 보세요'); } scheduleRender(); };
-  $('bgReset').onclick=()=>{ checkpoint(); S.bgX=0; S.bgY=0; S.bgZoom=1; changed(true); };
+  $('bgReset').onclick=()=>{ checkpoint(); S.bgX=0; S.bgY=0; S.bgZoom=1; S.bgHue=0; S.bgSat=1; changed(true); };
   $('bgLight').oninput=e=>{ S.bgLight=+e.target.value; changed(true); };
+  $('bgHue').oninput=e=>{ S.bgHue=+e.target.value; changed(true); };
+  $('bgSat').oninput=e=>{ S.bgSat=+e.target.value; changed(true); };
+  $('bgTone').onclick=e=>{ const b=e.target.closest('[data-t]'); if(!b||!bgImg) return; checkpoint();
+    if(b.dataset.t==='reset'){ S.bgHue=0; S.bgSat=1; changed(true); return; }
+    const t=toHex(bgAvg||'#888888').slice(1), [r,g,bb]=[0,2,4].map(i=>parseInt(t.slice(i,i+2),16)), [h0,s0]=rgb2hsl(r,g,bb);
+    if(s0<.08){ toast('이 배경은 거의 무채색(흰색·회색)이라 색조만으로는 잘 안 바뀌어요'); }
+    let d=(+b.dataset.t)-h0; d=((d+540)%360)-180; S.bgHue=Math.round(d); if(S.bgSat==null) S.bgSat=1; changed(true); toast(`배경을 ${b.title} 톤으로 바꿨어요 · 아래 슬라이더로 미세 조정할 수 있어요`); };
   $('bgDecor').onchange=e=>{ S.decorOn=e.target.checked; changed(true); };
   $('decMain').oninput=e=>{ S.decorMain=e.target.value; changed(true); };
   $('decSoft').oninput=e=>{ S.decorSoft=e.target.value; changed(true); };
@@ -2582,6 +2619,7 @@ function syncLeft(){
   $('bgDim').value=S.bgDim; $('bgDimV').textContent=Math.round(S.bgDim*100)+'%';
   { const fz=bgImg?bgFitZ(W(),H()):1; $('bgZoom').min=Math.max(0.1,Math.min(1,Math.floor(fz*100)/100)).toString(); const rr=bgImg&&useBgImg()?bgRect(W(),H()):null; $('bgGapRow').hidden=!(rr&&(rr.ox<-0.5||rr.oy<-0.5)); if(document.activeElement!==$('bgGap')) $('bgGap').value=toHex(S.bgGap||bgAvg||S.bg); }
   $('bgZoom').value=+S.bgZoom||1; $('bgZoomV').textContent=Math.round((+S.bgZoom||1)*100)+'%';
+  $('bgHue').value=+S.bgHue||0; $('bgHueV').textContent=(+S.bgHue||0)?`${S.bgHue>0?'+':''}${S.bgHue}°`:'원래대로'; $('bgSat').value=S.bgSat==null?1:S.bgSat; $('bgSatV').textContent=Math.round((S.bgSat==null?1:S.bgSat)*100)+'%';
   $('bgLight').value=S.bgLight; $('bgLightV').textContent=Math.round(S.bgLight*100)+'%';
   $('bgDecor').checked=S.decorOn!==false; $('decorColors').style.opacity=S.decorOn===false?.4:1;
   $('decMain').value=toHex(DM()); $('decSoft').value=toHex(DS()); $('decAuto').disabled=!S.decorMain&&!S.decorSoft;
@@ -2685,12 +2723,12 @@ function renderBgLib(){
   $('bgLib').onclick=async e=>{
     const d=e.target.closest('[data-bgdel]'); if(d){ e.stopPropagation(); if(!confirm('이 배경을 팀 라이브러리에서 지울까요?')) return; try{ await teamSend('DELETE','/api/library/'+encodeURIComponent(d.dataset.bgdel)); await teamLoad(); await loadLib(); renderBgLib(); toast('배경을 지웠어요'); }catch(err){ teamErr(err); } return; }
     const b=e.target.closest('[data-bg]'); if(!b) return; const it=TEAM.items.find(x=>x.id===b.dataset.bg); if(!it) return;
-    const im=new Image(); im.crossOrigin='anonymous'; im.onload=()=>{ checkpoint(); if(!bgImg) S.decorOn=false; im._name=it.name; im._lib=it.id; bgImg=im; bgAvg=avgColor(im); S.bgMode='image'; S.bgX=0; S.bgY=0; S.bgZoom=1; changed(true); renderBgLib(); toast(`‘${it.name}’ 배경을 넣었어요`);
+    const im=new Image(); im.crossOrigin='anonymous'; im.onload=()=>{ checkpoint(); if(!bgImg) S.decorOn=false; im._name=it.name; im._lib=it.id; bgImg=im; bgAvg=avgColor(im); S.bgMode='image'; S.bgX=0; S.bgY=0; S.bgZoom=1; S.bgHue=0; S.bgSat=1; changed(true); renderBgLib(); toast(`‘${it.name}’ 배경을 넣었어요`);
       try{ const c=document.createElement('canvas'), k=Math.min(1,1800/Math.max(im.width,im.height)); c.width=Math.round(im.width*k); c.height=Math.round(im.height*k); c.getContext('2d').drawImage(im,0,0,c.width,c.height); localStorage.setItem('banner-studio-bgimg',c.toDataURL('image/jpeg',.86)); }catch(err){} };
     im.onerror=()=>toast('배경을 불러오지 못했어요'); im.src='/api/library/'+encodeURIComponent(it.id); };
 }
 function useLibAsBg(id){ const it=TEAM.items.find(x=>x.id===id); if(!it) return;
-  const im=new Image(); im.crossOrigin='anonymous'; im.onload=()=>{ checkpoint(); if(!bgImg) S.decorOn=false; im._name=it.name; im._lib=it.id; bgImg=im; bgAvg=avgColor(im); S.bgMode='image'; S.bgX=0; S.bgY=0; S.bgZoom=1; changed(true); renderBgLib(); toast(`‘${it.name}’을 배경으로 넣었어요`);
+  const im=new Image(); im.crossOrigin='anonymous'; im.onload=()=>{ checkpoint(); if(!bgImg) S.decorOn=false; im._name=it.name; im._lib=it.id; bgImg=im; bgAvg=avgColor(im); S.bgMode='image'; S.bgX=0; S.bgY=0; S.bgZoom=1; S.bgHue=0; S.bgSat=1; changed(true); renderBgLib(); toast(`‘${it.name}’을 배경으로 넣었어요`);
     try{ const c=document.createElement('canvas'), k=Math.min(1,1800/Math.max(im.width,im.height)); c.width=Math.round(im.width*k); c.height=Math.round(im.height*k); c.getContext('2d').drawImage(im,0,0,c.width,c.height); localStorage.setItem('banner-studio-bgimg',c.toDataURL('image/jpeg',.86)); }catch(err){} };
   im.onerror=()=>toast('이미지를 불러오지 못했어요'); im.src='/api/library/'+encodeURIComponent(id); }
 function bgBlob(im){ return new Promise(res=>{ const k=Math.min(1,2400/Math.max(im.naturalWidth||im.width,im.naturalHeight||im.height)), c=document.createElement('canvas'); c.width=Math.round((im.naturalWidth||im.width)*k); c.height=Math.round((im.naturalHeight||im.height)*k); c.getContext('2d').drawImage(im,0,0,c.width,c.height); c.toBlob(res,'image/jpeg',.86); }); }
@@ -2763,7 +2801,7 @@ function setBgImage(file){
     const k=Math.min(1,1800/Math.max(img.width,img.height)), c=document.createElement('canvas'); c.width=Math.round(img.width*k); c.height=Math.round(img.height*k);
     c.getContext('2d').drawImage(img,0,0,c.width,c.height);
     const url=c.toDataURL('image/jpeg',.86), im=new Image();
-    im.onload=()=>{ checkpoint(); if(!bgImg) S.decorOn=false; im._name=(file.name||'배경').replace(/\.[a-z0-9]+$/i,''); bgImg=im; bgAvg=avgColor(im); S.bgMode='image'; S.bgX=0; S.bgY=0; S.bgZoom=1; changed(true); toast('배경 이미지를 넣었어요'); renderBgLib();
+    im.onload=()=>{ checkpoint(); if(!bgImg) S.decorOn=false; im._name=(file.name||'배경').replace(/\.[a-z0-9]+$/i,''); bgImg=im; bgAvg=avgColor(im); S.bgMode='image'; S.bgX=0; S.bgY=0; S.bgZoom=1; S.bgHue=0; S.bgSat=1; changed(true); toast('배경 이미지를 넣었어요'); renderBgLib();
       try{ localStorage.setItem('banner-studio-bgimg',url); }catch(e){} };
     im.src=url;
   });
