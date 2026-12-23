@@ -1876,6 +1876,16 @@ function marqueeItems(r){
 function msMove(dx,dy){ MSEL.forEach(it=>{ if(it.type==='shape'){ const sh=S.shapes[it.i]; if(sh){ sh.tx=(sh.tx||0)+dx; sh.ty=(sh.ty||0)+dy; } }
   else if(it.type==='prod'){ const P=S.els.product, t=S.items[it.i]; if(t){ t.cx+=dx/P.w; t.cy+=dy/P.h; } }
   else { const el=S.els[it.key]; if(el){ el.x+=dx; el.y+=dy; if(it.key==='logo') S.logoPos='custom'; } } }); }
+/* 여러 개 한꺼번에: 묶음 상자의 모서리로 크기, 위 동그라미로 회전 (묶음 가운데 기준) */
+function msBox(){ if(!MSEL||!MSEL.length) return null; let a=1e9,b=1e9,c=-1e9,d=-1e9; MSEL.forEach(it=>{ const r=itemBox(it); if(!r) return; a=Math.min(a,r.x); b=Math.min(b,r.y); c=Math.max(c,r.x+r.w); d=Math.max(d,r.y+r.h); }); return a<1e9?{x:a,y:b,w:c-a,h:d-b}:null; }
+function msHandles(){ const b=msBox(); if(!b) return []; const px=1/(dispScale()||1), pad=9*px, L=b.x-pad, T=b.y-pad, R=b.x+b.w+pad, B=b.y+b.h+pad; return [{k:'nw',x:L,y:T},{k:'ne',x:R,y:T},{k:'sw',x:L,y:B},{k:'se',x:R,y:B},{k:'rot',x:(L+R)/2,y:T-26*px}]; }
+function msHandleAt(p){ const px=1/(dispScale()||1); let best=null, bd=11*px; msHandles().forEach(h=>{ const d=Math.hypot(p.x-h.x,p.y-h.y); if(d<=bd){ bd=d; best=h; } }); return best; }
+function msTarget(it){ if(it.type==='shape') return S.shapes[it.i]; if(it.type==='prod') return S.items[it.i]; return S.els[it.key]; }
+function msShift(it,dx,dy){ const t=msTarget(it); if(!t) return; if(it.type==='shape'){ t.tx=(t.tx||0)+dx; t.ty=(t.ty||0)+dy; } else if(it.type==='prod'){ const P=S.els.product; t.cx+=dx/P.w; t.cy+=dy/P.h; } else { t.x+=dx; t.y+=dy; if(it.key==='logo') S.logoPos='custom'; } }
+function msScaleOne(it,o,f){ const t=msTarget(it); if(!t) return; if(it.type==='shape'){ t.sc=(o.sc||1)*f; return; } if(it.type==='prod'){ t.s=Math.max(.02,o.s*f); if(o.sh!=null) t.sh=o.sh*f; return; }
+  const k=it.key; if(k==='badge'){ t.r=o.r*f; t.size=o.size*f; } else if(k==='cards'||k==='days'){ t.w=o.w*f; if(o.h) t.h=o.h*f; t.size=o.size*f; } else if(o.size!=null) t.size=Math.max(6,o.size*f); else if(o.w!=null){ t.w=o.w*f; if(o.h) t.h=o.h*f; } }
+const normDeg=d=>((d%360)+540)%360-180;
+function msRotOne(it,o,deg){ const t=msTarget(it); if(!t) return; if(it.type==='shape') t.rotate=normDeg((+o.rotate||0)+deg); else if(it.type==='prod') t.rot=normDeg((+o.rot||0)+deg); else if(STYLED.includes(it.key)&&!t.full) t.rot=normDeg((+o.rot||0)+deg); }
 function msDelete(){ if(!MSEL||!MSEL.length) return; checkpoint(); const n=MSEL.length;
   MSEL.filter(it=>it.type==='shape').map(it=>it.i).sort((a,b)=>b-a).forEach(i=>S.shapes.splice(i,1));
   MSEL.forEach(it=>{ if(it.type==='el'&&S.els[it.key]){ S.els[it.key].on=false; S.els[it.key]._userOn=false; } if(it.type==='prod'&&S.items[it.i]) S.items[it.i].hidden=true; });
@@ -1885,7 +1895,11 @@ function drawOverlay(c,k){
   const px=1/(dispScale()||1);
   c.save();
   if(drag&&drag.mode==='marq'){ const x=Math.min(drag.sx,drag.x), y=Math.min(drag.sy,drag.y), w=Math.abs(drag.x-drag.sx), h=Math.abs(drag.y-drag.sy); c.fillStyle='rgba(26,140,255,.10)'; c.fillRect(x,y,w,h); c.strokeStyle='#1A8CFF'; c.lineWidth=px; c.setLineDash([4*px,3*px]); c.strokeRect(x,y,w,h); c.setLineDash([]); }
-  if(MSEL&&MSEL.length){ c.strokeStyle='#1A8CFF'; c.lineWidth=1.5*px; MSEL.forEach(it=>{ const b=itemBox(it); if(b) c.strokeRect(b.x-2*px,b.y-2*px,b.w+4*px,b.h+4*px); }); }
+  if(MSEL&&MSEL.length){ c.strokeStyle='#1A8CFF'; c.lineWidth=1.5*px; MSEL.forEach(it=>{ const b=itemBox(it); if(b) c.strokeRect(b.x-2*px,b.y-2*px,b.w+4*px,b.h+4*px); });
+    if(MSEL.length>1){ const gb=msBox(), hs=msHandles(); if(gb){ const pd=9*px; c.save(); c.setLineDash([6*px,4*px]); c.strokeStyle='#7C3AED'; c.strokeRect(gb.x-pd,gb.y-pd,gb.w+pd*2,gb.h+pd*2); c.restore();
+      const rh=hs.find(h=>h.k==='rot'); c.strokeStyle='#7C3AED'; c.beginPath(); c.moveTo(rh.x,gb.y-pd); c.lineTo(rh.x,rh.y+7*px); c.stroke();
+      hs.forEach(h=>{ c.fillStyle='#fff'; c.strokeStyle='#7C3AED'; c.lineWidth=1.5*px; c.beginPath(); if(h.k==='rot'){ c.arc(h.x,h.y,7*px,0,Math.PI*2); c.fill(); c.stroke(); c.beginPath(); c.arc(h.x,h.y,3.6*px,-Math.PI*.9,Math.PI*.55); c.stroke(); } else { c.rect(h.x-6*px,h.y-6*px,12*px,12*px); c.fill(); c.stroke(); } });
+      if(drag&&drag.mode==='grot'){ const t=Math.round(drag.deg||0)+'°'; c.font=`700 ${13*px}px sans-serif`; const tw=c.measureText(t).width; c.fillStyle='rgba(20,24,36,.85)'; c.fillRect(rh.x+12*px,rh.y-10*px,tw+12*px,20*px); c.fillStyle='#fff'; c.fillText(t,rh.x+18*px,rh.y+5*px); } } } }
   guides.forEach(g=>{ c.strokeStyle='#FF2D87'; c.lineWidth=px; c.beginPath(); if(g.v!=null){c.moveTo(g.v,0);c.lineTo(g.v,H());} else {c.moveTo(0,g.h);c.lineTo(W(),g.h);} c.stroke(); });
   const b=curBox();
   if(b){
@@ -3385,6 +3399,10 @@ canvas.addEventListener('pointerdown',e=>{ if(PICK){ e.preventDefault(); const r
   const p=toCanvas(e), ds=dispScale(), b=curBox();
   if(b&&!MSEL){ const hh=handleAt(p); if(hh){ if(hh.k==='rot'){ startDrag(e,p,'rotate'); const pv=selPivot(); drag.cx=pv.x; drag.cy=pv.y; drag.a0=Math.atan2(p.y-pv.y,p.x-pv.x); drag.r0=curRot(); } else { startDrag(e,p,'resize'); drag.h=hh.k; } return; } }
   if(BGPAN&&bgCanMove()){ MSEL=null; sel=null; checkpoint(); const r=bgRect(W(),H()); drag={mode:'bgpan',sx:p.x,sy:p.y,bx:+S.bgX||0,by:+S.bgY||0,ox:r.ox,oy:r.oy,moved:false}; canvas.setPointerCapture(e.pointerId); return; }
+  if(MSEL&&MSEL.length>1&&!e.shiftKey){ const gh=msHandleAt(p); if(gh){ checkpoint(); const gb=msBox(), G={x:gb.x+gb.w/2,y:gb.y+gb.h/2};
+      drag={mode:gh.k==='rot'?'grot':'gscale',G,d0:Math.max(8,Math.hypot(p.x-G.x,p.y-G.y)),a0:Math.atan2(p.y-G.y,p.x-G.x),deg:0,moved:false,
+        snap:MSEL.map(it=>{ const r=itemBox(it), t=msTarget(it); return {it,o:t?JSON.parse(JSON.stringify(t)):null,c:r?{x:r.x+r.w/2,y:r.y+r.h/2}:null}; })};
+      canvas.setPointerCapture(e.pointerId); return; } }
   // 여러 개 고른 상태에서 그중 하나를 잡으면 같이 움직여요
   if(MSEL&&MSEL.length&&!e.shiftKey){ const inB=b=>b&&p.x>=b.x-3&&p.x<=b.x+b.w+3&&p.y>=b.y-3&&p.y<=b.y+b.h+3; if(MSEL.some(it=>inB(itemBox(it)))){ checkpoint(); drag={mode:'mmove',lx:p.x,ly:p.y,moved:false}; canvas.setPointerCapture(e.pointerId); return; } }
   const hit=hitTest(p);
@@ -3412,8 +3430,17 @@ function startDrag(e,p,mode){
 canvas.addEventListener('pointermove',e=>{
   let p=toCanvas(e);
   if(drag&&drag.mode==='marq'){ drag.x=p.x; drag.y=p.y; drag.moved=true; scheduleRender(); return; }
+  if(drag&&(drag.mode==='gscale'||drag.mode==='grot')){ drag.moved=true; const G=drag.G; let f=1, deg=0;
+    if(drag.mode==='gscale') f=Math.max(.08,Math.hypot(p.x-G.x,p.y-G.y)/drag.d0);
+    else { deg=(Math.atan2(p.y-G.y,p.x-G.x)-drag.a0)*180/Math.PI; deg=normDeg(deg); if(e.shiftKey) deg=Math.round(deg/15)*15; drag.deg=deg; }
+    const a=deg*Math.PI/180, ca=Math.cos(a), sa=Math.sin(a);
+    drag.snap.forEach(({it,o,c})=>{ const t=msTarget(it); if(!t||!o||!c) return; Object.assign(t,JSON.parse(JSON.stringify(o)));
+      if(f!==1) msScaleOne(it,o,f); if(deg) msRotOne(it,o,deg);
+      const vx=c.x-G.x, vy=c.y-G.y, nx=G.x+(vx*ca-vy*sa)*f, ny=G.y+(vx*sa+vy*ca)*f, r=itemBox(it); if(r) msShift(it,nx-(r.x+r.w/2),ny-(r.y+r.h/2)); });
+    scheduleRender(); return; }
   if(drag&&drag.mode==='mmove'){ msMove(p.x-drag.lx,p.y-drag.ly); drag.lx=p.x; drag.ly=p.y; drag.moved=true; scheduleRender(); return; }
   if(drag&&drag.mode==='bgpan'){ drag.moved=true; if(Math.abs(drag.ox)>1) S.bgX=Math.max(-1,Math.min(1,drag.bx-2*(p.x-drag.sx)/drag.ox)); if(Math.abs(drag.oy)>1) S.bgY=Math.max(-1,Math.min(1,drag.by-2*(p.y-drag.sy)/drag.oy)); scheduleRender(); return; }
+  if(!drag&&MSEL&&MSEL.length>1){ const gh=msHandleAt(p); if(gh){ canvas.style.cursor=H_CUR[gh.k]; canvas.title=gh.k==='rot'?'끌어서 한꺼번에 돌리기 · Shift: 15°씩':'끌어서 한꺼번에 크기 조절'; return; } }
   if(!drag){ const ds=dispScale(), b=curBox();
     if(b){ const hh=handleAt(p); if(hh){ canvas.style.cursor=H_CUR[hh.k]; canvas.title=hh.k==='rot'?'끌어서 돌리기 · Shift: 15°씩':(hh.k.length===2&&sel&&sel.type==='shape'&&S.shapes[sel.i]&&S.shapes[sel.i].type==='image'?'Shift를 누른 채 끌면 비율 없이 늘어나요':''); return; } }
     canvas.title=''; canvas.style.cursor=hitTest(p)?'move':'default'; return; }
