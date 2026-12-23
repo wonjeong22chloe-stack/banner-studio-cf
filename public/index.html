@@ -58,6 +58,10 @@ button,input,select,textarea{font:inherit;color:inherit}
 .sn .livechip{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.28);color:#fff}
 /* 편집기 도구 묶음: 불러오기 · 편집 · 팀 · 저장 */
 .tgroups{display:flex;gap:8px;flex-wrap:wrap;align-items:stretch;width:100%}
+.stagecol{container-type:inline-size}
+@container (max-width:1400px){ .tg .lx{display:none} }
+@container (max-width:1180px){ .tg .btn .bi{display:none} .tg{padding:5px 6px 7px} .tgroups{gap:6px} }
+@container (max-width:980px){ .tg-save{margin-left:0} }
 .tg{display:flex;flex-direction:column;gap:5px;padding:6px 8px 8px;border-radius:11px;border:1px solid var(--line);background:var(--panel)}
 .tg-cap{font-size:10.5px;font-weight:700;letter-spacing:.02em;display:flex;align-items:center;gap:5px;padding-left:2px}
 .tg-cap::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
@@ -254,7 +258,9 @@ aside.panel:not(.insp)>.sec>h2:first-child::before{content:'▾';display:inline-
 aside.panel:not(.insp)>.sec.fold>h2:first-child::before{transform:rotate(-90deg)}
 aside.panel:not(.insp)>.sec.fold>h2:first-child{margin-bottom:0}
 aside.panel:not(.insp)>.sec.fold>:not(:first-child){display:none!important}
-.sec h2{font-size:11px;font-weight:600;letter-spacing:.06em;color:var(--muted);margin:0 0 10px;display:flex;justify-content:space-between;align-items:center}
+.sec h2{font-size:11px;font-weight:600;letter-spacing:.06em;color:var(--muted);margin:0 0 10px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;row-gap:6px;white-space:nowrap}
+aside.panel:not(.insp) .sec{min-width:0}
+aside.panel:not(.insp) .sec>*{max-width:100%}
 .tpls{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .tpl{border:1.5px solid var(--line);border-radius:8px;background:var(--stage);padding:4px;cursor:pointer;text-align:left}
 .tpl canvas{width:100%;display:block;border-radius:4px;aspect-ratio:1/1;object-fit:contain;background:var(--check)}
@@ -320,7 +326,7 @@ input[type=range]{width:100%;accent-color:var(--accent)}
   background-image:radial-gradient(var(--check) 1px,transparent 1px);background-size:14px 14px}
 #bgGhost{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;border-radius:12px;z-index:0}
 #stage{position:relative;z-index:1;display:block;max-width:100%;max-height:calc(100vh - 150px);width:auto;height:auto;box-shadow:0 10px 30px rgba(20,15,40,.18);touch-action:none;cursor:default}
-.stagebar{display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap;margin-top:8px;color:var(--muted);font-size:12px}
+.stagebar{display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap;margin-top:0;color:var(--muted);font-size:12px}
 .stagebar code{font-family:var(--mono);font-size:11px}
 .insp .sec h2 .tag{font-family:var(--mono);letter-spacing:0;color:var(--accent);font-weight:500}
 .layers{display:grid;gap:2px}
@@ -348,11 +354,11 @@ input[type=range]{width:100%;accent-color:var(--accent)}
 .overlay img{max-width:100%;max-height:60vh;display:block;margin:auto}
 .prods{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:8px}
 .prods:empty{display:none}
-.prows{display:grid;gap:6px;margin-bottom:8px}.prows:empty{display:none}
+.prows{display:grid;grid-template-columns:minmax(0,1fr);gap:6px;margin-bottom:8px}.prows:empty{display:none}
 .prow{display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:10px;padding:5px 8px;background:var(--panel)}
 .prow[aria-current="true"]{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
 .prow .pt{width:40px;height:40px;flex:none;aspect-ratio:auto}
-.prow .pm{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}.prow .pc{display:flex;align-items:center;gap:4px}
+.prow .pm{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}.prow .pc{display:flex;align-items:center;gap:4px;flex-wrap:wrap}
 .prow .pn{min-width:0;font-size:12.5px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;cursor:pointer}
 .prow .qty{display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;flex:none}
 .prow .qty button{border:0;background:transparent;padding:3px 8px;font:600 11.5px var(--sans,inherit);color:var(--muted);cursor:pointer}
@@ -413,7 +419,7 @@ input[type=range]{width:100%;accent-color:var(--accent)}
   <!-- LEFT: template & options -->
   <aside class="panel" aria-label="템플릿과 옵션">
     <section class="sec">
-      <h2 style="display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap">1 · 템플릿 <span class="seg tplmode" id="tplMode" title="템플릿을 눌렀을 때 할 일"><button type="button" data-v="all" aria-pressed="true">전체 바꾸기</button><button type="button" data-v="decor" aria-pressed="false">꾸밈만 고르기</button></span></h2>
+      <h2 style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">1 · 템플릿 <span class="seg tplmode" id="tplMode" title="템플릿을 눌렀을 때 할 일"><button type="button" data-v="all" aria-pressed="true">전체 바꾸기</button><button type="button" data-v="decor" aria-pressed="false">꾸밈만 고르기</button></span></h2>
       <p class="hint" id="tplNote" hidden style="margin:0 0 8px;padding:8px 10px;border-radius:8px;background:var(--accent-soft);color:var(--fg)">불러온 소재는 <b>템플릿 없이</b> 열려요. 아래 미리보기는 <b>불러온 문구·상품을 각 템플릿에 넣어 본 모습</b>이에요. 누르면 그 템플릿으로 바뀌고, 원본은 하단 <b>레퍼런스</b>로 남아요. (‘꾸밈만 고르기’를 켜면 장식만 가져와요)</p>
       <div class="tpls" id="tpls"></div>
     </section>
@@ -540,13 +546,13 @@ input[type=range]{width:100%;accent-color:var(--accent)}
       <div class="actions tgroups" role="toolbar" aria-label="편집기 도구">
         <div class="tg tg-load" role="group" aria-label="불러오기"><span class="tg-cap">불러오기</span><div class="tg-row">
           <button class="btn small" id="galleryBtn" type="button" hidden title="지금까지 만든 소재를 불러와 이어서 수정"><span class="bi">🖼️</span>소재 갤러리</button>
-          <button class="btn small" id="figmaBtn" type="button" title="피그마에서 만든 기획안·소재를 레이어별로 불러와요"><span class="bi">🧩</span>피그마 불러오기</button>
-          <button class="btn small" id="planBtn" type="button" title="Claude가 만든 기획 템플릿(.json)을 열어요"><span class="bi">📋</span>기획 템플릿 열기</button>
+          <button class="btn small" id="figmaBtn" type="button" title="피그마에서 만든 기획안·소재를 레이어별로 불러와요"><span class="bi">🧩</span>피그마<span class="lx"> 불러오기</span></button>
+          <button class="btn small" id="planBtn" type="button" title="Claude가 만든 기획 템플릿(.json)을 열어요"><span class="bi">📋</span>기획 템플릿<span class="lx"> 열기</span></button>
           <button class="btn small" id="worksBtn" type="button" title="저장해 둔 작업 열기·저장"><span class="bi">🗂️</span>작업함</button></div></div>
         <div class="tg tg-edit" role="group" aria-label="편집"><span class="tg-cap">편집</span><div class="tg-row">
           <button class="btn small" id="undoBtn" type="button" disabled title="Ctrl+Z"><span class="bi">↶</span>되돌리기</button>
           <button class="btn small" id="redoBtn" type="button" disabled title="Ctrl+Shift+Z"><span class="bi">↷</span>다시 실행</button>
-          <button class="btn small" id="resetLayout" type="button" title="위치·크기·스타일만 템플릿 기본으로"><span class="bi">⟲</span>레이아웃 초기화</button>
+          <button class="btn small" id="resetLayout" type="button" title="위치·크기·스타일만 템플릿 기본으로"><span class="bi">⟲</span><span class="lx">레이아웃 </span>초기화</button>
           <button class="btn small" id="newBtn" type="button" title="이미지·문구·색까지 모두 지우고 처음 상태로"><span class="bi">＋</span>새로 만들기</button></div></div>
         <div class="tg tg-save" role="group" aria-label="저장·내보내기"><span class="tg-cap">저장 · 내보내기</span><div class="tg-row">
           <button class="btn small" id="figmaBtn" type="button" title="레이어가 나뉜 SVG로 내보내기"><span class="bi">◈</span>피그마로</button>
@@ -554,11 +560,11 @@ input[type=range]{width:100%;accent-color:var(--accent)}
           <button class="btn small primary" id="savePng" type="button"><span class="bi">⤓</span>PNG 저장</button></div></div>
       </div>
     </div>
-    <div class="stagewrap" id="stageWrap"><canvas id="bgGhost" aria-hidden="true"></canvas><div id="panBadge" hidden style="position:absolute;top:8px;left:50%;transform:translateX(-50%);z-index:2;background:var(--accent);color:var(--accent-fg);border-radius:99px;padding:5px 12px;font-size:12px;font-weight:700;box-shadow:0 4px 12px rgba(0,0,0,.15);display:flex;gap:8px;align-items:center">✥ 배경 위치 맞추는 중 — 캔버스를 끌어 옮기세요 <button type="button" id="panDone" style="all:unset;cursor:pointer;background:rgba(255,255,255,.25);border-radius:99px;padding:2px 9px">끝내기</button></div><canvas id="stage" width="1080" height="1080" tabindex="0" aria-label="배너 미리보기 캔버스"></canvas></div>
-    <div class="stagebar" style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
-      <span>드래그: 이동 · 모서리 ■: 크기 · 방향키: 1px (Shift 10px) · Delete: 숨기기 · Ctrl+휠: 확대/축소</span>
+    <div class="stagebar" style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 8px">
+      <span>드래그: 이동 · 모서리 ■: 크기 · 위 ○: 회전 · 방향키: 1px (Shift 10px) · Delete: 숨기기 · Ctrl+휠: 확대/축소</span>
       <span class="zoomctl" title="작업 화면 확대/축소 (저장되는 이미지는 그대로)"><button type="button" id="zOut" aria-label="축소">−</button><select id="zSel" aria-label="확대/축소"><option value="fit">화면 맞춤</option><option value="0.25">25%</option><option value="0.33">33%</option><option value="0.5">50%</option><option value="0.67">67%</option><option value="0.75">75%</option><option value="1">100%</option><option value="1.25">125%</option><option value="1.5">150%</option><option value="2">200%</option><option value="3">300%</option></select><button type="button" id="zIn" aria-label="확대">+</button></span>
     </div>
+    <div class="stagewrap" id="stageWrap"><canvas id="bgGhost" aria-hidden="true"></canvas><div id="panBadge" hidden style="position:absolute;top:8px;left:50%;transform:translateX(-50%);z-index:2;background:var(--accent);color:var(--accent-fg);border-radius:99px;padding:5px 12px;font-size:12px;font-weight:700;box-shadow:0 4px 12px rgba(0,0,0,.15);display:flex;gap:8px;align-items:center">✥ 배경 위치 맞추는 중 — 캔버스를 끌어 옮기세요 <button type="button" id="panDone" style="all:unset;cursor:pointer;background:rgba(255,255,255,.25);border-radius:99px;padding:2px 9px">끝내기</button></div><canvas id="stage" width="1080" height="1080" tabindex="0" aria-label="배너 미리보기 캔버스"></canvas></div>
     <section class="copybox" aria-label="소재 텍스트">
       <div class="row" style="justify-content:space-between">
         <h2>소재 텍스트 <small>디자인팀 요청용 · 지금 배너에 보이는 문구만</small></h2>
@@ -1878,7 +1884,7 @@ function setZoom(z,anchor){ const wr=$('stageWrap'), cur=ZOOM||dispScale(); if(z
 function stepZoom(dir,anchor){ const cur=ZOOM||dispScale(); const n=dir>0?ZSTEPS.find(v=>v>cur+0.001):[...ZSTEPS].reverse().find(v=>v<cur-0.001); setZoom(n||cur,anchor); }
 let ghostUntil=0;
 function initSplit(id,varName,def,sign){ const el=$(id); if(!el) return; const key='bs-'+id, root=document.documentElement;
-  const set=v=>{ v=Math.max(190,Math.min(560,Math.round(v))); root.style.setProperty(varName,v+'px'); try{ localStorage.setItem(key,v); }catch(e){} scheduleRender(); return v; };
+  const set=v=>{ v=Math.max(250,Math.min(560,Math.round(v))); root.style.setProperty(varName,v+'px'); try{ localStorage.setItem(key,v); }catch(e){} scheduleRender(); return v; };
   let cur=def; try{ const v=+localStorage.getItem(key); if(v) cur=v; }catch(e){} if(cur!==def) root.style.setProperty(varName,cur+'px');
   el.ondblclick=()=>{ cur=set(def); };
   el.onpointerdown=e=>{ const sx=e.clientX, s0=cur; el.classList.add('drag'); el.setPointerCapture(e.pointerId);
