@@ -439,7 +439,7 @@ async function plans(req, env, id, sub, password, waitUntil) {
     if (req.method === "GET" && !sub) {
       const [a, z] = cmtRange(id);
       const { results } = await db.prepare("SELECT id, meta FROM items WHERE ns='pcm' AND id>? AND id<? ORDER BY t ASC LIMIT 500").bind(a, z).all();
-      return json({ ok: true, item: { id, ...meta }, fields: body.fields, editor: body.editor || null, history: body.history.slice(-50), comments: results.map((r) => ({ id: r.id, ...parse(r.meta) })) });
+      return json({ ok: true, item: { id, ...meta }, fields: body.fields, editor: body.editor || null, history: body.history.slice(-300), comments: results.map((r) => ({ id: r.id, ...parse(r.meta) })) });
     }
     if (req.method === "GET" && sub === "thumb") {
       const r = await db.prepare("SELECT bin FROM items WHERE ns='plan' AND id=?").bind(id).first();
@@ -495,14 +495,20 @@ async function plans(req, env, id, sub, password, waitUntil) {
     }
 
     if (req.method === "POST" && sub === "status") {
-      const b = await readJson(8 * 1024);
+      const b = await readJson(32 * 1024);
       if (!PLAN_STATUS.includes(b.status)) return json({ code: "bad_request" }, 400);
       const by = clip(b.by, 30);
-      body.history = [...body.history, { status: b.status, by, time: now, note: clip(b.note, 300) }].slice(-50);
+      // 수정 요청: 시안 위에 찍은 위치(0~1 비율)와 그때의 시안 이미지(해시)를 함께 남겨요
+      const pins = Array.isArray(b.pins) ? b.pins.slice(0, 20).map((p) => ({ x: Math.min(1, Math.max(0, Number(p && p.x))), y: Math.min(1, Math.max(0, Number(p && p.y))), t: clip(p && p.t, 300) })).filter((p) => Number.isFinite(p.x) && Number.isFinite(p.y)) : [];
+      const entry = { status: b.status, by, time: now, note: clip(b.note, 1000) };
+      if (pins.length) entry.pins = pins;
+      if (okHash(b.snap)) entry.snap = b.snap;
+      body.history = [...body.history, entry].slice(-300);
       const next = { ...meta, status: b.status, statusBy: by, statusAt: now, updated: now };
       await put(db, "plan", id, now, next, JSON.stringify(body));
       if (!b.quiet && b.status !== meta.status) {
-        const job = notifyDooray(env, url.origin, id, meta, body.fields, meta.status, b.status, by, clip(b.note, 300));
+        const pinText = pins.filter((p) => p.t).map((p, i) => `📍${i + 1} ${p.t}`).join("\n");
+        const job = notifyDooray(env, url.origin, id, meta, body.fields, meta.status, b.status, by, [clip(b.note, 300), pinText].filter(Boolean).join("\n"));
         if (waitUntil) waitUntil(job); else await job;
       }
       return json({ ok: true, item: { id, ...next }, history: body.history });
