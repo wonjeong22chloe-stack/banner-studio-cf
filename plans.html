@@ -75,7 +75,15 @@ input:focus,textarea:focus,select:focus{outline:2px solid #FDA4AF;outline-offset
 .tag{display:inline-block;background:#111;color:#fff;font-size:15px;font-weight:800;padding:4px 12px;margin:14px 0 8px;letter-spacing:-.01em}
 .tag small{font-size:10px;font-weight:700;margin-left:2px}
 .col .tag:first-child{margin-top:4px}
-.banner{aspect-ratio:1/1;background:#F4F5F7;border:1px solid #E5E7EB;display:grid;place-items:center;overflow:hidden;text-align:center;color:#777;font-size:12.5px;padding:0}
+.banner{position:relative;aspect-ratio:1/1;background:#F4F5F7;border:1px solid #E5E7EB;display:grid;place-items:center;overflow:hidden;text-align:center;color:#777;font-size:12.5px;padding:0}
+.banner.pinning img{cursor:crosshair!important}.banner.pinning{outline:3px solid #F59E0B;outline-offset:2px}
+.pin{position:absolute;width:26px;height:26px;margin:-13px 0 0 -13px;border-radius:50% 50% 50% 4px;background:#E11D48;color:#fff;font:700 12px/26px var(--ui);text-align:center;box-shadow:0 2px 6px rgba(0,0,0,.35);border:2px solid #fff;pointer-events:none;z-index:2}
+.pin.old{background:#B45309}
+.pinhint{background:#FFF7E6;border:1px solid #F5C46B;color:#92400E;border-radius:8px;padding:7px 9px;font-size:12px;margin-bottom:6px}
+.pinlist{list-style:none;margin:0 0 6px;padding:0;display:flex;flex-direction:column;gap:5px}.pinlist li{display:flex;gap:6px;align-items:center}.pinlist li b{flex:none;width:22px;height:22px;border-radius:50%;background:#E11D48;color:#fff;font-size:11px;display:grid;place-items:center}.pinlist li input{padding:5px 7px;font-size:12px}.pinlist li button{border:0;background:none;cursor:pointer;color:var(--muted);font-size:15px}
+.snap{position:relative;margin:6px 0 4px;cursor:zoom-in;border:1px solid var(--line);border-radius:6px;overflow:hidden;background:#F4F5F7}.snap img{display:block;width:100%;height:auto}.snap .pin{width:20px;height:20px;margin:-10px 0 0 -10px;font-size:10px;line-height:20px}
+.pinz{position:relative;display:inline-block;max-width:100%}.pinz img{max-width:100%;max-height:86vh;display:block}
+.rev ol{margin:4px 0;padding-left:0;list-style:none}.rev ol li{margin:2px 0}.rev ol li b{display:inline-grid;place-items:center;width:18px;height:18px;border-radius:50%;background:#E11D48;color:#fff;font-size:10px;margin-right:5px}
 .banner img{width:100%;height:100%;object-fit:contain;display:block;cursor:zoom-in}
 .banner .ph{padding:18px;line-height:1.6}
 .refs{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
@@ -230,6 +238,7 @@ input:focus,textarea:focus,select:focus{outline:2px solid #FDA4AF;outline-offset
         </div>
         <div class="col td">
           <h3 class="tag">T&amp;D<small>(네오팜컨펌)</small></h3>
+          <button class="btn small" type="button" id="tdGen" hidden title="작업화면의 소재 텍스트를 바탕으로 T&D 제목·문구 초안을 적어요">✨ 소재 텍스트로 T&amp;D 초안 쓰기</button>
           <label class="red">제목 <span id="tdCount">(32자 이내)</span></label>
           <input type="text" data-f="tdTitle" maxlength="64" placeholder="예) 최대 55% 할인! 아토팜 공식몰 특가">
           <label class="red">문구</label>
@@ -247,7 +256,9 @@ input:focus,textarea:focus,select:focus{outline:2px solid #FDA4AF;outline-offset
           <div class="row"><button class="btn" type="button" id="figmaCancel">취소</button><button class="btn primary" type="button" id="figmaSend">링크 등록</button></div>
         </div>
         <div id="reviseBox" hidden>
-          <textarea id="reviseNote" rows="4" maxlength="1000" placeholder="수정할 내용을 적어주세요"></textarea>
+          <div class="pinhint">👉 왼쪽 <b>시안 이미지에서 고칠 위치를 눌러</b> 번호를 찍고, 번호마다 내용을 적어주세요. 전체 의견은 아래 칸에 적으면 돼요.</div>
+          <ol class="pinlist" id="pinList"></ol>
+          <textarea id="reviseNote" rows="3" maxlength="1000" placeholder="전체 의견 (선택)"></textarea>
           <div class="row"><button class="btn" type="button" id="reviseCancel">취소</button><button class="btn warn" type="button" id="reviseSend">수정 요청 남기기</button></div>
         </div>
         <label class="hint" style="display:flex;gap:6px;align-items:center;margin-top:8px">상태 직접 바꾸기<select id="stSel" style="flex:1;padding:4px 6px"></select></label>
@@ -375,6 +386,9 @@ async function refresh(first) {
   if (dirty.refs !== undefined) cur.fields.refs = dirty.refs;
   if (!$('refs').contains(document.activeElement)) drawRefs();
   drawLinks(); tdCount(); drawBanner(); drawStatus(); drawComments(); drawEditor();
+  $('tdGen').hidden = !(cur.editor && cur.editor.copy);
+  if (cur.editor && cur.editor.copy && !cur.fields.tdTitle && !cur.fields.tdBody && dirty.tdTitle === undefined && dirty.tdBody === undefined
+      && !String(document.querySelector('[data-f="tdTitle"]').value).trim() && !String(document.querySelector('[data-f="tdBody"]').value).trim()) fillTd(true);
   $('editBtn').href = '/?plan=' + encodeURIComponent(id);
   document.title = (cur.fields.title || '기획안') + ' · 기획안 보드';
 }
@@ -382,9 +396,36 @@ function drawBanner() {
   const it = cur.item, b = $('banner');
   if (!it.banner) { b.innerHTML = `<div class="ph">아직 시안이 없어요.<br><b>✏️ 편집기에서 시안 수정</b>을 누르면 편집기가 열리고,<br>거기서 만든 배너가 여기로 자동 동기화돼요.</div>`; $('bannerInfo').textContent = ''; lastBannerAt = 0; return; }
   if (it.bannerAt !== lastBannerAt) { lastBannerAt = it.bannerAt; b.innerHTML = `<img alt="기획안 시안" src="/api/plans/${encodeURIComponent(cur.id)}/full?v=${it.bannerAt}">`; }
+  setTimeout(drawPins, 0);
   $('bannerInfo').innerHTML = `${it.imageOnly ? '백업으로 가져온 시안 이미지' : '편집기에서 자동 동기화'} · ${esc(it.bannerBy || '')} ${ago(it.bannerAt)} · <a href="/api/plans/${encodeURIComponent(cur.id)}/full?v=${it.bannerAt}" download="${esc((cur.fields.title || '기획안').replace(/[\\/:*?"<>|]/g, '_'))}.jpg">시안 이미지 받기</a>`;
 }
-$('banner').onclick = (e) => { const im = e.target.closest('img'); if (im) zoom(im.src); };
+$('banner').onclick = (e) => { const im = e.target.closest('img'); if (!im) return;
+  if (pinMode) { const r = contentRect(im), b = im.getBoundingClientRect(); const x = (e.clientX - b.left - r.x) / r.w, y = (e.clientY - b.top - r.y) / r.h;
+    if (x < 0 || x > 1 || y < 0 || y > 1) return; draftPins.push({ x, y, t: '' }); drawPinList(); drawPins(); const ins = $('pinList').querySelectorAll('input'); if (ins.length) ins[ins.length - 1].focus(); return; }
+  zoomPins(im.src, openPins()); };
+/* ---------- 수정 위치 찍기 ---------- */
+let pinMode = false, draftPins = [];
+// object-fit: contain 으로 그려진 실제 이미지 영역 (img 요소 안에서의 위치)
+function contentRect(im) { const cw = im.clientWidth, ch = im.clientHeight, iw = im.naturalWidth || cw, ih = im.naturalHeight || ch, k = Math.min(cw / iw, ch / ih), w = iw * k, h = ih * k; return { x: (cw - w) / 2, y: (ch - h) / 2, w, h }; }
+function openPins() { const s = cur && norm(cur.item.status); if (!/revise/.test(s || '')) return []; const last = cur.history.slice().reverse().find((x) => norm(x.status) === s); return (last && last.pins) || []; }
+function drawPins() {
+  const box = $('banner'); box.querySelectorAll('.pin').forEach((p) => p.remove()); const im = box.querySelector('img'); if (!im) return;
+  const list = pinMode ? draftPins.map((p) => ({ ...p, cls: '' })) : openPins().map((p) => ({ ...p, cls: 'old' }));
+  if (!list.length) return;
+  const place = () => { box.querySelectorAll('.pin').forEach((p) => p.remove()); const r = contentRect(im), ox = im.offsetLeft, oy = im.offsetTop;
+    list.forEach((p, i) => { const d = document.createElement('span'); d.className = 'pin ' + p.cls; d.textContent = i + 1; d.style.left = (ox + r.x + p.x * r.w) + 'px'; d.style.top = (oy + r.y + p.y * r.h) + 'px'; box.appendChild(d); }); };
+  if (im.complete) place(); else im.onload = place;
+}
+window.addEventListener('resize', () => { if (cur) drawPins(); });
+function drawPinList() { $('pinList').innerHTML = draftPins.map((p, i) => `<li><b>${i + 1}</b><input type="text" maxlength="300" data-pi="${i}" value="${esc(p.t)}" placeholder="${i + 1}번 위치 수정 내용"><button type="button" data-pd="${i}" aria-label="빼기">×</button></li>`).join(''); }
+$('pinList').addEventListener('input', (e) => { const i = e.target.dataset.pi; if (i != null) draftPins[+i].t = e.target.value; });
+$('pinList').addEventListener('click', (e) => { const d = e.target.closest('[data-pd]'); if (!d) return; draftPins.splice(+d.dataset.pd, 1); drawPinList(); drawPins(); });
+function setPinMode(on) { pinMode = on; if (!on) draftPins = []; $('banner').classList.toggle('pinning', on); drawPinList(); drawPins(); }
+async function snapHash() { if (!cur.item.banner) return '';
+  try { const b = await (await fetch(`/api/plans/${encodeURIComponent(cur.id)}/full?v=${cur.item.bannerAt || 0}`)).blob(); const h = [...new Uint8Array(await crypto.subtle.digest('SHA-256', await b.arrayBuffer()))].map((x) => x.toString(16).padStart(2, '0')).join('');
+    const r = await fetch('/api/limg/' + h, { method: 'PUT', headers: { 'content-type': 'image/jpeg' }, body: b }); return r.ok ? h : ''; } catch (e) { return ''; } }
+function pinsHtml(pins) { return pins.map((p, i) => `<span class="pin" style="left:${(p.x * 100).toFixed(2)}%;top:${(p.y * 100).toFixed(2)}%">${i + 1}</span>`).join(''); }
+function zoomPins(src, pins) { if (!pins || !pins.length) { zoom(src); return; } modal(`<div class="pinz"><img alt="" src="${esc(src)}">${pinsHtml(pins)}</div>`, 'zoom'); }
 function zoom(src) { modal(`<img alt="" src="${esc(src)}">`, 'zoom'); }
 
 /* 상태와 컨펌 */
@@ -405,7 +446,7 @@ function drawStatus() {
     done: A('다시 열기 (광고주 최종 확인으로)', '', 'final'),
   };
   $('actions').innerHTML = `<p class="hint" style="margin:0 0 2px">지금 단계: <b>${ST[s]}</b></p>` + acts[s];
-  $('hist').innerHTML = cur.history.slice().reverse().map((h) => `<li class="${norm(h.status)}"><b>${ST[norm(h.status)]}</b> · ${esc(h.by || '이름 없음')} · ${when(h.time)}${h.note ? `<q>${linkify(h.note)}</q>` : ''}</li>`).join('');
+  $('hist').innerHTML = cur.history.slice().reverse().map((h) => `<li class="${norm(h.status)}"><b>${ST[norm(h.status)]}</b> · ${esc(h.by || '이름 없음')} · ${when(h.time)}${h.pins && h.pins.length ? ` · 📍${h.pins.length}곳` : ''}${h.note ? `<q>${linkify(h.note)}</q>` : ''}</li>`).join('');
   $('stSel').value = s;
   drawFigma(); drawRevisions();
 }
@@ -435,19 +476,27 @@ function drawRevisions() {
   $('revCount').textContent = list.length ? `${list.length}건` : '';
   $('revs').innerHTML = list.length ? list.slice().reverse().map((r) => `<div class="rev ${r.next ? 'ok' : 'open'}">
       <div class="rh"><b>${r.st === 'final_revise' ? '소재' : '기획안'} ${r.round}차 수정 요청</b><span>${esc(r.by || '이름 없음')} · ${when(r.time)}</span></div>
-      <p>${r.note ? linkify(r.note) : '<span class="hint">적어 둔 내용이 없어요</span>'}</p>
-      <div class="rf"><span>${r.next ? `✓ ${ST[norm(r.next.status)]} · ${when(r.next.time)}` : '● 반영 중'}</span>${r.note ? `<button type="button" data-rc="${esc(r.time)}">복사</button>` : ''}</div></div>`).join('')
+      ${r.pins && r.pins.length ? `${r.snap ? `<div class="snap" data-snap="${esc(r.time)}"><img alt="수정 위치" loading="lazy" src="/api/limg/${esc(r.snap)}">${pinsHtml(r.pins)}</div>` : ''}<ol>${r.pins.map((p, i) => `<li><b>${i + 1}</b>${linkify(p.t)}</li>`).join('')}</ol>` : ''}
+      ${r.note ? `<p>${linkify(r.note)}</p>` : (r.pins && r.pins.length ? '' : '<p><span class="hint">적어 둔 내용이 없어요</span></p>')}
+      <div class="rf"><span>${r.next ? `✓ ${ST[norm(r.next.status)]} · ${when(r.next.time)}` : '● 반영 중'}</span>${r.note || (r.pins && r.pins.length) ? `<button type="button" data-rc="${esc(r.time)}">복사</button>` : ''}</div></div>`).join('')
     : '<p class="hint" style="margin:0">아직 광고주 수정 요청이 없어요. <b>광고주 수정 요청 적기</b>로 남기면 여기에 차수별로 쌓여요.</p>';
 }
-$('revs').onclick = async (e) => { const b = e.target.closest('[data-rc]'); if (!b) return; const r = cur.history.find((x) => String(x.time) === b.dataset.rc);
-  try { await navigator.clipboard.writeText(r ? r.note : ''); toast('수정 요청 내용을 복사했어요'); } catch (err) { toast('복사하지 못했어요'); } };
+$('revs').onclick = async (e) => {
+  const sn = e.target.closest('[data-snap]'); if (sn) { const r = cur.history.find((x) => String(x.time) === sn.dataset.snap); if (r) zoomPins('/api/limg/' + r.snap, r.pins); return; }
+  const b = e.target.closest('[data-rc]'); if (!b) return; const r = cur.history.find((x) => String(x.time) === b.dataset.rc);
+  const t = r ? [...(r.pins || []).map((p, i) => `${i + 1}. ${p.t}`), r.note].filter(Boolean).join('\n') : '';
+  try { await navigator.clipboard.writeText(t); toast('수정 요청 내용을 복사했어요'); } catch (err) { toast('복사하지 못했어요'); } };
 let noteTo = '';
 $('actions').onclick = async (e) => { const b = e.target.closest('[data-to]'); if (!b) return; const to = b.dataset.to;
-  if (to.startsWith('#note:')) { noteTo = to.slice(6); $('reviseBox').hidden = false; $('reviseNote').placeholder = noteTo === 'final_revise' ? '광고주가 요청한 소재 수정사항을 적어주세요' : '광고주가 요청한 기획안 수정사항을 적어주세요'; $('reviseNote').focus(); return; }
+  if (to.startsWith('#note:')) { noteTo = to.slice(6); $('reviseBox').hidden = false; $('reviseNote').placeholder = noteTo === 'final_revise' ? '소재 전체 의견 (선택)' : '기획안 전체 의견 (선택)'; setPinMode(true); if (!cur.item.banner) toast('시안 이미지가 없어서 위치는 못 찍어요 · 내용만 적어주세요'); $('banner').scrollIntoView({ behavior: 'smooth', block: 'center' }); return; }
   if (to === '#figma') { $('figmaBox').hidden = false; $('figmaNew').value = cur.fields.figma || ''; $('figmaNew').focus(); return; }
   setStatus(to, ''); };
-$('reviseCancel').onclick = () => { $('reviseBox').hidden = true; };
-$('reviseSend').onclick = () => { const n = $('reviseNote').value.trim(); if (!n) { $('reviseNote').focus(); toast('수정사항을 적어주세요'); return; } setStatus(noteTo || 'client_revise', n); };
+$('reviseCancel').onclick = () => { $('reviseBox').hidden = true; setPinMode(false); };
+$('reviseSend').onclick = async () => { const n = $('reviseNote').value.trim(), pins = draftPins.filter((p) => p.t.trim());
+  if (draftPins.some((p) => !p.t.trim())) { toast('번호마다 수정 내용을 적어주세요 (필요 없으면 × 로 빼기)'); return; }
+  if (!n && !pins.length) { toast('위치를 찍어 내용을 적거나 전체 의견을 적어주세요'); return; }
+  $('reviseSend').disabled = true; const snap = pins.length ? await snapHash() : '';
+  await setStatus(noteTo || 'client_revise', n, { pins, snap }); $('reviseSend').disabled = false; };
 $('figmaCancel').onclick = () => { $('figmaBox').hidden = true; };
 $('figmaSend').onclick = async () => { const u = $('figmaNew').value.trim();
   if (!/^https?:\/\/\S+$/.test(u)) { $('figmaNew').focus(); toast('피그마 소재 링크(https://…)를 붙여넣어 주세요'); return; }
@@ -455,10 +504,10 @@ $('figmaSend').onclick = async () => { const u = $('figmaNew').value.trim();
   if (norm(cur.item.status) === 'design') await setStatus('design_done', '피그마 소재 링크: ' + u); else { drawFigma(); toast('피그마 링크를 바꿨어요'); } };
 $('figmaIn').addEventListener('input', () => onField('figma', $('figmaIn').value.trim()));
 $('stSel').onchange = () => { const v = $('stSel').value; if (v !== norm(cur.item.status)) setStatus(v, '상태 직접 변경'); };
-async function setStatus(to, note) {
+async function setStatus(to, note, extra = {}) {
   if (!needName()) return; await flushSave();
-  try { const j = await api('/' + encodeURIComponent(cur.id) + '/status', { method: 'POST', body: JSON.stringify({ status: to, by: me(), note }) });
-    cur.item = j.item; cur.history = j.history; $('reviseBox').hidden = true; $('reviseNote').value = ''; drawStatus();
+  try { const j = await api('/' + encodeURIComponent(cur.id) + '/status', { method: 'POST', body: JSON.stringify({ status: to, by: me(), note, ...extra }) });
+    cur.item = j.item; cur.history = j.history; $('reviseBox').hidden = true; $('reviseNote').value = ''; setPinMode(false); drawStatus();
     toast({ client: '광고주 기획 확인 단계로 바꿨어요', client_revise: '광고주 수정 요청을 남겼어요', design: '디자인 제작 단계로 넘겼어요', design_done: '소재 완성 · 피그마 링크를 남겼어요', final: '광고주 최종 확인 단계로 바꿨어요', final_revise: '광고주 소재 수정 요청을 남겼어요', done: '종료했어요', draft: '작성중으로 돌렸어요' }[to] || '상태를 바꿨어요'); }
   catch (e) { toast('상태를 바꾸지 못했어요. 잠시 뒤 다시 해주세요'); }
 }
@@ -602,6 +651,61 @@ async function importOne(p, status) {
 }
 
 $('stSel').innerHTML = Object.entries(ST).map(([k, n]) => `<option value="${k}">${n}</option>`).join('');
+
+/* ---------- T&D 초안: 작업화면 소재 텍스트 → 제목(32자 이내) · 문구 ---------- */
+function copyBlocks(copy) { const o = {}; String(copy || '').split(/\n\s*\n/).forEach((b) => { const m = b.match(/^\[([^\]]+)\]\s*([\s\S]*)$/); if (!m) return; const k = m[1].trim(), v = m[2].replace(/\n\s*\(강조:[^)]*\)/g, '').trim(); if (k === '사용 소스 · 받기 링크' || !v) return; (o[k] = o[k] || []).push(v); }); return o; }
+const oneLine = (t) => String(t || '').replace(/\s*\n\s*/g, ' ').replace(/\s+/g, ' ').trim();
+const cutCta = (t) => oneLine(t).replace(/\s*[>›»→]+\s*$/, '').replace(/\s+로\s+/, ' ').trim();
+function periodDays(p) { const m = String(p || '').match(/(\d{1,2})\/(\d{1,2})[^~]*~\s*(?:(\d{1,2})\/(\d{1,2})|(\d{1,2})(?!\s*:|\d))/); if (!m) return 0;
+  const y = new Date().getFullYear(), a = new Date(y, +m[1] - 1, +m[2]); let b = new Date(y, (m[3] ? +m[3] : +m[1]) - 1, +(m[4] || m[5])); if (b < a) b = new Date(y + 1, b.getMonth(), b.getDate());
+  const d = Math.round((b - a) / 864e5) + 1; return d > 0 && d < 60 ? d : 0; }
+function tdDraft(copy, f) {
+  const B = copyBlocks(copy), get = (k) => (B[k] || []).map(oneLine).filter(Boolean);
+  const all = Object.values(B).flat().join(' ');
+  const brand = f.brand || (get('로고')[0] || '').split(/[,·]/)[0].trim() || '';
+  const ch = String(f.channel || '').split('·')[0].trim();
+  const chName = ch === '자사몰' ? '공식몰' : ch;
+  const pcts = [...all.matchAll(/(\d{1,2})\s*%/g)].map((m) => +m[1]); const pct = pcts.length ? Math.max(...pcts) : 0;
+  const price = (all.match(/\d{1,3}(?:,\d{3})+\s*원|\d{3,}\s*원/) || [''])[0].replace(/\s/g, '');
+  const head = get('헤드라인')[0] || get('서브 카피')[0] || '';
+  const sub = get('서브 카피').find((x) => x !== head) || '';
+  const period = f.period || get('날짜·기간')[0] || '';
+  const time = get('방송 시간')[0] || '';
+  const days = periodDays(period);
+  const ctaRaw = get('버튼')[0] || get('추가 문구').find((x) => /구매|보러|확인|입장|받기|구경/.test(x)) || get('하단 바').find((x) => /[>›»]\s*$/.test(x)) || '';
+  const product = (B['헤드라인'] || [''])[0].split('\n').map((x) => x.trim()).filter(Boolean).pop() || '';
+  // 제목: 32자 이내에서 가장 정보가 많은 것
+  const cands = [];
+  if (pct) cands.push(`최대 ${pct}% 할인! ${[brand, chName].filter(Boolean).join(' ')} 특가`, `[최대 ${pct}%] ${[chName, brand].filter(Boolean).join(' X ')}`, `최대 ${pct}% ${brand} 특가`);
+  if (price) cands.push(`${price} 특가! ${head}`, `${price} 특가! ${product}`, `${price} 특가! ${brand} ${chName}`.trim());
+  if (/live|라이브|방송/i.test(all) && brand) cands.push(`${time ? '단 1시간! ' : ''}${brand} ${chName} LIVE 특가`.replace(/\s+/g, ' '));
+  cands.push(head, `${brand} ${chName} 특가`.trim());
+  const title = (cands.map(oneLine).find((t) => t && [...t].length <= 32) || [...oneLine(head)].slice(0, 32).join('')).trim();
+  // 문구: 첫 줄 · 기간 · 혜택 · CTA
+  const L = [];
+  const first = oneLine([head, sub].filter(Boolean).join(' '));
+  if (first) L.push(first + (pct && !first.includes('%') ? ` 최대 ${pct}% SALE` : ''));
+  if (period) L.push(`⏰ ${days ? `단 ${days}일! ` : ''}${period}`);
+  else if (time) L.push(`⏰ ${time}`);
+  const perks = [...get('혜택 문구'), ...get('원형 배지'), ...get('할인율·강조'), ...get('하단 바'), ...get('추가 문구').filter((x) => x !== ctaRaw && !/^[>›»→\s]+$/.test(x))]
+    .map((x) => cutCta(x)).filter((x, i, a) => x && a.indexOf(x) === i && x !== cutCta(ctaRaw) && !/^[~\s]*[\d,.]+\s*(원|%)?$/.test(x) && !L.some((l) => l.includes(x)));
+  if (price && !L.some((l) => l.includes(price)) && !perks.some((x) => x.includes(price))) { if (perks.length) perks[0] = `${perks[0]} ${price} 특가`; else perks.unshift(`${price} 특가`); }
+  const cards = (B['상품 카드'] || []).join('\n').split('\n').map((x) => x.replace(/^\d+\.\s*/, '').trim()).filter(Boolean);
+  if (perks.length || cards.length) { L.push(''); perks.slice(0, 4).forEach((x) => L.push(`💖 ${x}`)); if (cards.length) L.push(`💖 ${cards.slice(0, 6).map((c) => c.split(' / ')[0]).join(', ')} 특가`); }
+  L.push(''); L.push(`👉 ${ctaRaw ? cutCta(ctaRaw) : `지금 ${chName || brand || ''} 혜택 보러가기`.replace(/\s+/g, ' ')}`);
+  return { title, body: L.join('\n').replace(/\n{3,}/g, '\n\n').trim() };
+}
+let tdArm = 0;
+function fillTd(auto) {
+  const copy = cur.editor && cur.editor.copy; if (!copy) return false;
+  const d = tdDraft(copy, cur.fields), tEl = document.querySelector('[data-f="tdTitle"]'), bEl = document.querySelector('[data-f="tdBody"]');
+  tEl.value = d.title; bEl.value = d.body; onField('tdTitle', d.title); onField('tdBody', d.body); tdCount();
+  toast(auto ? '소재 텍스트로 T&D 초안을 적었어요 · 꼭 검토해 주세요' : 'T&D 초안을 다시 적었어요'); return true;
+}
+$('tdGen').onclick = () => { const filled = (cur.fields.tdTitle || cur.fields.tdBody || dirty.tdTitle || dirty.tdBody);
+  if (filled && !tdArm) { tdArm = setTimeout(() => { tdArm = 0; $('tdGen').textContent = '✨ 소재 텍스트로 T&D 초안 쓰기'; }, 3500); $('tdGen').textContent = '한 번 더 누르면 지금 내용을 바꿔요'; return; }
+  clearTimeout(tdArm); tdArm = 0; $('tdGen').textContent = '✨ 소재 텍스트로 T&D 초안 쓰기'; fillTd(false); };
+
 /* 시작 */
 const qid = new URLSearchParams(location.search).get('id');
 if (qid && /^[a-z0-9-]{6,64}$/i.test(qid)) { loadList(); openPlan(qid); } else loadList();
