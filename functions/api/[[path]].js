@@ -17,6 +17,9 @@
 //   PUT    /api/live/:eid/full       저장한 소재의 큰 이미지 올리기     PUT /api/live/:eid/svg  올린 SVG 원본 (?svg=1 로 받기)
 //   (소재 갤러리에서 기존 소재를 올릴 때도 ?event=1 에 type:"upload", made(제작일) 로 기록해요)
 //   GET    /api/fonts                팀 폰트 목록   GET /api/fonts/:id 파일   POST /api/fonts?family=&weight=&style=&name= (본문 = 폰트 파일)   DELETE /api/fonts/:id
+//   기획안 보드 ─ GET /api/plans 목록 · POST /api/plans 새 기획안({from} 이면 복제) · GET|PATCH|DELETE /api/plans/:id
+//               GET /api/plans/:id/thumb · /full 시안 이미지 · GET|PUT /api/plans/:id/banner 편집기 상태(자동 동기화)
+//               POST /api/plans/:id/status {status,by,note} · POST /api/plans/:id/comments {by,text} 또는 {resolve,done}
 //   GET    /api/meta/data · POST /api/meta/refresh · GET /api/meta/img/:adId   Meta 성과 (아래 meta() 참고)
 
 const KEEP_DAYS = 30;
@@ -359,6 +362,140 @@ async function meta(req, env, id, sub) {
   return new Response(res.body, { status: res.status, headers: h });
 }
 
+
+/* ---------- 기획안 보드 ---------- */
+// 상태: 작성중 → 컨펌 요청 → (수정 요청) → 컨펌 완료
+const PLAN_STATUS = ["draft", "review", "revise", "approved"];
+const PLAN_TEXT = { title: 60, brand: 20, channel: 30, period: 40, size: 80, direction: 3000, sources: 3000, tdTitle: 64, tdBody: 3000, memo: 1000 };
+const MAX_PLAN_IMG = 900 * 1024;
+function jpegOk(d, max) { const b = jpegBytes(d); return b && b.length > 3 && b.length <= max && b[0] === 0xff && b[1] === 0xd8 && b[2] === 0xff ? b : null; }
+function planFields(b) {
+  const out = {};
+  for (const [k, n] of Object.entries(PLAN_TEXT)) if (b && k in b) out[k] = clip(b[k], n);
+  if (b && Array.isArray(b.refs)) out.refs = b.refs.filter((r) => r && okHash(r.hash)).slice(0, 8).map((r) => ({ hash: r.hash, note: clip(r.note, 40) }));
+  return out;
+}
+const planMeta = (f, m) => ({ ...m, title: f.title || "이름 없는 기획안", brand: f.brand || "", channel: f.channel || "", period: f.period || "", size: f.size || "" });
+const cmtRange = (pid) => [pid + ".", pid + "/"];
+
+async function plans(req, env, id, sub, password) {
+  const db = env.DB, url = new URL(req.url), now = Date.now();
+  const readJson = async (max) => { const t = await req.text(); if (t.length > max) throw { status: 413 }; try { return JSON.parse(t) || {}; } catch { throw { status: 400 }; } };
+  try {
+    if (!id) {
+      if (req.method === "GET") return json({ ok: true, items: await listMeta(db, "plan") });
+      if (req.method !== "POST") return json({ code: "bad_request" }, 400);
+      const b = await readJson(64 * 1024), pid = "p-" + newId(), by = clip(b.by, 30);
+      let fields = planFields(b), banner = null, thumb = null;
+      if (b.from) {
+        if (!okId(b.from)) return json({ code: "bad_request" }, 400);
+        const src = await db.prepare("SELECT body, bin FROM items WHERE ns='plan' AND id=?").bind(b.from).first();
+        if (!src) return json({ code: "not_found" }, 404);
+        const sf = parse(src.body).fields || {};
+        fields = { ...sf, ...fields, title: clip(b.title || (sf.title || "") + " 복사", PLAN_TEXT.title) };
+        thumb = src.bin ? new Uint8Array(src.bin) : null;
+        banner = await db.prepare("SELECT body, bin FROM items WHERE ns='pban' AND id=?").bind(b.from).first();
+      }
+      const meta = planMeta(fields, { status: "draft", author: by, created: now, updated: now, statusAt: now, statusBy: by, banner: !!banner, cid: "" });
+      const body = { fields, history: [{ status: "draft", by, time: now, note: b.from ? "기존 기획안에서 복제" : "새 기획안" }] };
+      await put(db, "plan", pid, now, meta, JSON.stringify(body), thumb);
+      if (banner) await put(db, "pban", pid, now, { updated: now }, banner.body, banner.bin ? new Uint8Array(banner.bin) : null);
+      return json({ ok: true, item: { id: pid, ...meta } });
+    }
+
+    if (!okId(id)) return json({ code: "bad_request" }, 400);
+    const row = await db.prepare("SELECT meta, body FROM items WHERE ns='plan' AND id=?").bind(id).first();
+    if (!row) return json({ code: "not_found" }, 404);
+    const meta = parse(row.meta), body = parse(row.body);
+    body.fields = body.fields || {}; body.history = body.history || [];
+
+    if (req.method === "GET" && !sub) {
+      const [a, z] = cmtRange(id);
+      const { results } = await db.prepare("SELECT id, meta FROM items WHERE ns='pcm' AND id>? AND id<? ORDER BY t ASC LIMIT 500").bind(a, z).all();
+      return json({ ok: true, item: { id, ...meta }, fields: body.fields, history: body.history.slice(-50), comments: results.map((r) => ({ id: r.id, ...parse(r.meta) })) });
+    }
+    if (req.method === "GET" && sub === "thumb") {
+      const r = await db.prepare("SELECT bin FROM items WHERE ns='plan' AND id=?").bind(id).first();
+      return r && r.bin ? bin(new Uint8Array(r.bin), "image/jpeg", "no-cache") : notFound();
+    }
+    if (req.method === "GET" && sub === "full") {
+      const r = await db.prepare("SELECT bin FROM items WHERE ns='pban' AND id=?").bind(id).first();
+      return r && r.bin ? bin(new Uint8Array(r.bin), "image/jpeg", "no-cache") : notFound();
+    }
+    if (req.method === "GET" && sub === "banner") {
+      const r = await db.prepare("SELECT body FROM items WHERE ns='pban' AND id=?").bind(id).first();
+      if (!r || !r.body) return json({ code: "not_found" }, 404);
+      return json({ ok: true, cid: meta.cid || "", ...parse(r.body) });
+    }
+
+    // 편집기 자동 동기화: 시안 상태 + 큰 이미지 + 미리보기
+    if (req.method === "PUT" && sub === "banner") {
+      const b = await readJson(MAX_BODY + 2 * MAX_PLAN_IMG);
+      if (typeof b.state !== "string" || b.state.length > MAX_BODY) return json({ code: "bad_request" }, 400);
+      const full = jpegOk(b.full, MAX_PLAN_IMG), thumb = jpegOk(b.thumb, 200 * 1024);
+      if (!full) return json({ code: "bad_type" }, 415);
+      const imgs = b.imgs && typeof b.imgs === "object" ? b.imgs : null;
+      await put(db, "pban", id, now, { updated: now, by: clip(b.by, 30) }, JSON.stringify({ state: b.state, imgs }), full);
+      const next = { ...meta, banner: true, bannerAt: now, bannerBy: clip(b.by, 30), cid: okId(b.cid) ? b.cid : meta.cid || "", updated: now };
+      await put(db, "plan", id, now, next, null, thumb);
+      return json({ ok: true, bannerAt: now });
+    }
+
+    if (req.method === "PATCH" && !sub) {
+      const b = await readJson(64 * 1024), f = planFields(b.fields || {});
+      if (!Object.keys(f).length) return json({ code: "bad_request" }, 400);
+      body.fields = { ...body.fields, ...f };
+      const next = planMeta(body.fields, { ...meta, updated: now, editedBy: clip(b.by, 30) });
+      await put(db, "plan", id, now, next, JSON.stringify(body));
+      return json({ ok: true, item: { id, ...next } });
+    }
+
+    if (req.method === "POST" && sub === "status") {
+      const b = await readJson(8 * 1024);
+      if (!PLAN_STATUS.includes(b.status)) return json({ code: "bad_request" }, 400);
+      const by = clip(b.by, 30);
+      body.history = [...body.history, { status: b.status, by, time: now, note: clip(b.note, 300) }].slice(-50);
+      const next = { ...meta, status: b.status, statusBy: by, statusAt: now, updated: now };
+      await put(db, "plan", id, now, next, JSON.stringify(body));
+      return json({ ok: true, item: { id, ...next }, history: body.history });
+    }
+
+    if (req.method === "POST" && sub === "comments") {
+      const b = await readJson(8 * 1024);
+      if (b.resolve) {
+        const [a, z] = cmtRange(id);
+        if (typeof b.resolve !== "string" || !(b.resolve > a && b.resolve < z) || !/^[a-z0-9.\-]{6,90}$/i.test(b.resolve)) return json({ code: "bad_request" }, 400);
+        const cm = await metaOf(db, "pcm", b.resolve); if (!cm) return json({ code: "not_found" }, 404);
+        const nm = { ...cm, done: !!b.done, doneBy: clip(b.by, 30), doneAt: now };
+        await db.prepare("UPDATE items SET meta=? WHERE ns='pcm' AND id=?").bind(JSON.stringify(nm), b.resolve).run();
+        return json({ ok: true, comment: { id: b.resolve, ...nm } });
+      }
+      const text = clip(b.text, 1000).trim();
+      if (!text) return json({ code: "bad_request" }, 400);
+      const cid = id + "." + now.toString(36) + Math.random().toString(36).slice(2, 6);
+      const cm = { by: clip(b.by, 30) || "이름 없음", text, time: now, done: false };
+      await put(db, "pcm", cid, now, cm);
+      await db.prepare("UPDATE items SET meta=? WHERE ns='plan' AND id=?").bind(JSON.stringify({ ...meta, comments: (meta.comments || 0) + 1, updated: now }), id).run();
+      return json({ ok: true, comment: { id: cid, ...cm } });
+    }
+
+    if (req.method === "DELETE" && !sub) {
+      if (password && req.headers.get("x-team-password") !== password) return json({ code: "bad_password" }, 401);
+      const [a, z] = cmtRange(id);
+      await db.batch([
+        db.prepare("DELETE FROM items WHERE ns='plan' AND id=?").bind(id),
+        db.prepare("DELETE FROM items WHERE ns='pban' AND id=?").bind(id),
+        db.prepare("DELETE FROM items WHERE ns='pcm' AND id>? AND id<?").bind(a, z),
+      ]);
+      return json({ ok: true });
+    }
+    return json({ code: "bad_request" }, 400);
+  } catch (e) {
+    if (e && e.status) return json({ code: e.status === 413 ? "too_large" : "bad_request" }, e.status);
+    throw e;
+  }
+}
+
 export async function onRequest({ request, env, params }) {
   const [area0, id0, sub0] = (params.path || []).map((s) => decodeURIComponent(s));
   if (area0 === "meta") {
@@ -374,6 +511,7 @@ export async function onRequest({ request, env, params }) {
     if (area === "fonts") return await fonts(request, env, id, password);
     if (area === "works") return await works(request, env, id, password);
     if (area === "live") return await live(request, env, id, sub, password);
+    if (area === "plans") return await plans(request, env, id, sub, password);
     if (area === "wimg" || area === "limg") {
       if (request.method === "GET") return okHash(id) ? await file(env, "img/" + id) : json({ code: "bad_request" }, 400);
       if (request.method === "PUT") {
@@ -383,6 +521,6 @@ export async function onRequest({ request, env, params }) {
     }
     return json({ code: "not_found" }, 404);
   } catch (e) {
-    return json({ code: "server_error", message: String(e && e.message || e) }, 500);
+    return json({ code: "server_error", message: "잠시 뒤 다시 시도해 주세요" }, 500);
   }
 }
