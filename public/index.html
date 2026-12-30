@@ -37,7 +37,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 .sn-tab{display:flex;align-items:center;gap:9px;padding:6px 14px 6px 6px;border-radius:9px;color:rgba(255,255,255,.86)!important;transition:background .12s}
 .sn-tab:hover{background:rgba(255,255,255,.1)}
 .sn-ic{width:32px;height:32px;border-radius:8px;display:grid;place-items:center;color:#fff;flex:none}
-.sn-tab.t-make .sn-ic{background:#0EA5A4} .sn-tab.t-gal .sn-ic{background:#8B5CF6} .sn-tab.t-dash .sn-ic{background:#3B82F6} .sn-tab.t-lib .sn-ic{background:#F59E0B}
+.sn-tab.t-make .sn-ic{background:#0EA5A4} .sn-tab.t-gal .sn-ic{background:#8B5CF6} .sn-tab.t-dash .sn-ic{background:#3B82F6} .sn-tab.t-lib .sn-ic{background:#F59E0B} .sn-tab.t-plan .sn-ic{background:#F43F5E}
 .sn-tab b{display:block;font-size:13.5px;line-height:1.25;font-weight:700}
 .sn-tab small{display:block;font-size:11px;opacity:.7;line-height:1.3;white-space:nowrap}
 .sn-tab[aria-current="page"]{background:#fff;color:#0E2A47!important;box-shadow:0 2px 8px rgba(0,0,0,.18)}
@@ -293,6 +293,8 @@ aside.panel:not(.insp) .sec>*{max-width:100%}
 .dgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:6px}
 body.picking #stage{cursor:crosshair}
 .tplmode{font-size:11px;font-weight:600}.tplmode button{padding:3px 8px}
+.pbchip{white-space:nowrap}.pbchip.on{border-color:#F43F5E;color:#E11D48;background:#FFF1F3}.pbchip.err{border-color:#d97706;color:#b45309}
+.pb-list{display:flex;flex-direction:column;gap:6px;max-height:300px;overflow:auto;margin:4px 0}.pb-item{display:flex;gap:10px;align-items:center;text-align:left;border:1px solid var(--line);background:var(--panel);border-radius:8px;padding:6px;cursor:pointer;color:var(--fg)}.pb-item:hover{border-color:#F43F5E}.pb-item img{width:46px;height:46px;object-fit:cover;border-radius:6px;background:var(--stage,#eee);flex:none}.pb-item b{display:block;font-size:13px}.pb-item span{font-size:11.5px;color:var(--muted)}
 .refpin{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--panel);border-radius:8px;padding:3px 8px 3px 3px;cursor:pointer;font-size:12px;color:var(--fg);max-width:260px}
 .refpin img{width:34px;height:34px;object-fit:cover;border-radius:5px;background:var(--check)}
 .refpin span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -421,7 +423,7 @@ input[type=range]{width:100%;accent-color:var(--accent)}
 
 <nav class="sn" aria-label="사이트 메뉴">
   <a class="sn-brand" href="/"><span class="sn-logo">B</span><span><b>배너 스튜디오</b><small>NEOPHARM AD TEAM</small></span></a>
-  <div class="sn-tabs"><a class="sn-tab t-make" href="/" aria-current="page"><span class="sn-ic"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></span><span><b>배너 만들기</b><small>템플릿으로 소재 제작</small></span></a><a class="sn-tab t-lib" href="/?lib=1"><span class="sn-ic"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg></span><span><b>라이브러리</b><small>상품컷 · 배경 이미지</small></span></a><a class="sn-tab t-gal" href="/gallery.html"><span class="sn-ic"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg></span><span><b>소재 갤러리</b><small>만든 소재 · 실제 성과</small></span></a><a class="sn-tab t-dash" href="/dashboard.html"><span class="sn-ic"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 6-7"/></svg></span><span><b>성과 대시보드</b><small>Meta 소재별 성과 순위</small></span></a></div>
+  <div class="sn-tabs"><a class="sn-tab t-make" href="/" aria-current="page"><span class="sn-ic"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></span><span><b>배너 만들기</b><small>템플릿으로 소재 제작</small></span></a><a class="sn-tab t-lib" href="/?lib=1"><span class="sn-ic"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg></span><span><b>라이브러리</b><small>상품컷 · 배경 이미지</small></span></a><a class="sn-tab t-plan" href="/plans.html"><span class="sn-ic"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1"/><path d="M9 10h6M9 14h6M9 18h3"/></svg></span><span><b>기획안 보드</b><small>기획안 · 디자인 컨펌</small></span></a><a class="sn-tab t-gal" href="/gallery.html"><span class="sn-ic"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg></span><span><b>소재 갤러리</b><small>만든 소재 · 실제 성과</small></span></a><a class="sn-tab t-dash" href="/dashboard.html"><span class="sn-ic"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 6-7"/></svg></span><span><b>성과 대시보드</b><small>Meta 소재별 성과 순위</small></span></a></div>
   <div class="sn-right"><div class="liveme" id="liveBar" hidden>
     <button type="button" class="livechip" id="liveInfo" title="팀 현황 공유 안내"><span class="dot"></span>팀 현황에 공유 중</button>
     <label for="myName">내 이름</label><input type="text" id="myName" placeholder="이름을 적어주세요" autocomplete="off">
@@ -560,7 +562,7 @@ input[type=range]{width:100%;accent-color:var(--accent)}
   <!-- CENTER: stage -->
   <main class="stagecol" style="min-width:0">
     <div class="toolbar">
-      <div class="tleft"><div class="cname"><label for="cName">소재명</label><input type="text" id="cName" maxlength="40" placeholder="소재명을 적어주세요" autocomplete="off"></div><span id="autoSt" class="hint" role="status" aria-live="polite"></span><span id="sizeInfo"></span><button type="button" class="refpin" id="refPin" hidden title="기획 템플릿의 레퍼런스 소재 · 눌러서 크게 보기"><img alt=""><span>레퍼런스</span></button></div>
+      <div class="tleft"><div class="cname"><label for="cName">소재명</label><input type="text" id="cName" maxlength="40" placeholder="소재명을 적어주세요" autocomplete="off"></div><span id="autoSt" class="hint" role="status" aria-live="polite"></span><button type="button" class="btn small pbchip" id="pbChip" hidden title="이 소재를 기획안 보드의 기획안과 연결해 자동으로 동기화해요">📋 기획안 연결</button><span id="sizeInfo"></span><button type="button" class="refpin" id="refPin" hidden title="기획 템플릿의 레퍼런스 소재 · 눌러서 크게 보기"><img alt=""><span>레퍼런스</span></button></div>
       <div class="actions tgroups" role="toolbar" aria-label="편집기 도구">
         <div class="tg tg-load" role="group" aria-label="불러오기"><span class="tg-cap">불러오기</span><div class="tg-row">
           <button class="btn small" id="galleryBtn" type="button" hidden title="지금까지 만든 소재를 불러와 이어서 수정"><span class="bi">🖼️</span>소재 갤러리</button>
@@ -3859,7 +3861,7 @@ async function liveEvent(type){ if(!LIVE.on) return;
   }catch(e){} }
 async function liveInit(){
   try{ const r=await fetch('/api/live',{cache:'no-store'}); if(!r.ok) return; const j=await r.json(); if(!j||!j.ok) return; }catch(e){ return; }
-  LIVE.on=true; if(TW.on===null) twLoad(); $('liveBar').hidden=false; $('teamBtn').hidden=false; $('galleryBtn').hidden=false;
+  LIVE.on=true; if(TW.on===null) twLoad(); $('liveBar').hidden=false; $('teamBtn').hidden=false; $('pbChip').hidden=false; $('pbChip').onclick=showPlanLink; planChip(); $('galleryBtn').hidden=false;
   $('galleryBtn').onclick=()=>showGalleryPicker();
   $('planBtn').onclick=()=>{ const i=document.createElement('input'); i.type='file'; i.accept='.json,application/json'; i.onchange=()=>openLocalFile(i.files[0]); i.click(); };
   const f=$('myName'); f.value=myName(); f.classList.toggle('need',!f.value);
@@ -3875,7 +3877,8 @@ async function liveInit(){
   liveSoon(); livePing();
   { const q=new URLSearchParams(location.search), ra=q.get('ref'); // 성과 대시보드 ‘이 소재로 편집하기’로 열면 그 광고를 레퍼런스로 보여줘요
     if(ra&&/^\d{1,30}$/.test(ra)){ PLANREF={src:'/api/meta/img/'+ra,name:String(q.get('rname')||'').slice(0,80),metrics:String(q.get('rm')||'').slice(0,80),why:'성과 대시보드에서 고른 소재',_url:true}; showRefPin(); } }
-  const openId=new URLSearchParams(location.search).get('open'); if(openId) openFromGallery(openId);
+  const planQ=new URLSearchParams(location.search).get('plan'); if(planQ&&/^[a-z0-9-]{6,64}$/i.test(planQ)) openFromPlan(planQ);
+  const openId=planQ?null:new URLSearchParams(location.search).get('open'); if(openId) openFromGallery(openId);
   const metaQ=new URLSearchParams(location.search), metaId=metaQ.get('meta'); if(!openId && metaId && /^\d{1,30}$/.test(metaId)) openFromMeta(metaId, metaQ.get('name')||'');
   else if(!S.cname) setTimeout(()=>{ if(!document.querySelector('.modal')&&!S.cname) askName('new'); },900);
 }
@@ -3930,6 +3933,81 @@ async function showTeam(){
   m.querySelectorAll('#tmRange button').forEach(x=>x.setAttribute('aria-pressed',+x.dataset.v===teamRange));
   await load(); teamTimer=setInterval(()=>{ if(document.visibilityState==='visible') load(); },20000);
 }
+
+/* ---------- 기획안 보드 연결: 이 소재(S.cid)를 기획안 하나와 묶어 시안을 자동 동기화 ---------- */
+const PLAN_ST={draft:'작성중',review:'컨펌 요청',revise:'수정 요청',approved:'컨펌 완료'};
+const PB={timer:0,busy:false,sig:'',last:0,err:''};
+const pbHm=t=>{ const d=new Date(t||Date.now()); return `${d.getHours()}:${String(d.getMinutes()).padStart(2,'0')}`; };
+function planLinks(){ try{ return JSON.parse(localStorage.getItem('banner-studio-planlink')||'{}')||{}; }catch(e){ return {}; } }
+function planSetLink(cid,v){ const m=planLinks(); if(v) m[cid]=v; else delete m[cid]; try{ localStorage.setItem('banner-studio-planlink',JSON.stringify(m)); }catch(e){} planChip(); }
+function planLinked(){ return S.cid ? planLinks()[S.cid]||null : null; }
+function planChip(){ const b=$('pbChip'); if(!b) return; const l=planLinked();
+  b.classList.toggle('on',!!l); b.classList.toggle('err',!!(l&&PB.err));
+  b.textContent = !l ? '📋 기획안 연결' : PB.err ? '📋 기획안 동기화 실패 · 다시 시도' : `📋 ${String(l.title||'기획안').slice(0,14)}${PB.last?' · 동기화 '+pbHm(PB.last):''}`; }
+function planSoon(){ if(!LIVE.on||!planLinked()) return; clearTimeout(PB.timer); const wait=Math.max(4000,PB.last+12000-Date.now()); PB.timer=setTimeout(planSync,wait); }
+async function planSync(force){
+  const l=planLinked(); if(!LIVE.on||!l||PB.busy) return; PB.busy=true;
+  try{
+    const imgs=await liveImgs(), state=snapshot(), sig=state+JSON.stringify(imgs);
+    if(!force && sig===PB.sig) return;
+    let full=sceneJpeg(1080,.85); if(full.length>1150000) full=sceneJpeg(1080,.68); if(full.length>1150000) full=sceneJpeg(900,.6);
+    const r=await fetch('/api/plans/'+encodeURIComponent(l.id)+'/banner',{method:'PUT',headers:{'content-type':'application/json'},body:JSON.stringify({state,imgs,full,thumb:sceneJpeg(420,.8),cid:S.cid,by:myName()})});
+    if(r.status===404){ planSetLink(S.cid,null); toast('연결된 기획안이 삭제돼서 연결을 풀었어요'); return; }
+    if(!r.ok) throw 0;
+    PB.sig=sig; PB.last=Date.now(); PB.err='';
+  }catch(e){ PB.err='fail'; }
+  finally{ PB.busy=false; planChip(); }
+}
+async function planCreate(title, brand){
+  const r=await fetch('/api/plans',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({title,brand,by:myName(),size:`${W()}×${H()}`})});
+  if(!r.ok) throw 0; return (await r.json()).item;
+}
+function planLinkTo(item){ if(!S.cid){ S.cid=newCid(); save(); } planSetLink(S.cid,{id:item.id,title:item.title}); PB.sig=''; planSync(true); }
+async function showPlanLink(){
+  const l=planLinked();
+  if(l){
+    const m=openModal(`<div class="head"><h3>기획안 연결됨</h3><button class="btn small" data-close type="button">닫기</button></div>
+      <p style="margin:0"><b>${esc(l.title||'기획안')}</b></p>
+      <p class="hint" style="margin:0">이 화면을 고치면 기획안 보드의 시안이 자동으로 바뀌어요 (몇 초 간격). ${PB.last?'마지막 동기화 '+pbHm(PB.last):''}</p>
+      <div class="row" style="flex-wrap:wrap;gap:6px"><a class="btn small primary" href="/plans.html?id=${encodeURIComponent(l.id)}" target="_blank" rel="noopener">기획안 보드에서 보기 ↗</a><button class="btn small" id="pbNow" type="button">지금 동기화</button><button class="btn small" id="pbOff" type="button">연결 끊기</button></div>`);
+    m.querySelector('#pbNow').onclick=async()=>{ await planSync(true); toast(PB.err?'동기화하지 못했어요. 잠시 뒤 다시 해주세요':'기획안 시안을 지금 화면으로 바꿨어요'); closeModal(); };
+    m.querySelector('#pbOff').onclick=()=>{ planSetLink(S.cid,null); closeModal(); toast('연결을 끊었어요 · 기획안 보드의 시안은 마지막 상태로 남아요'); };
+    return;
+  }
+  const m=openModal(`<div class="head"><h3>기획안 보드에 연결</h3><button class="btn small" data-close type="button">닫기</button></div>
+    <p class="hint" style="margin:0">연결하면 이 화면이 기획안의 <b>시안</b>으로 자동 동기화돼요. 요청방향·T&amp;D는 기획안 보드에서 적어요.</p>
+    <h4 style="margin:6px 0 0;font-size:13px">새 기획안 만들기</h4>
+    <div class="row" style="gap:6px;flex-wrap:wrap"><input type="text" id="pbTitle" maxlength="60" placeholder="기획안 제목" style="flex:1;min-width:200px" value="${esc(S.cname||'')}"><input type="text" id="pbBrand" maxlength="20" placeholder="브랜드 (예: 아토팜)" style="width:150px" list="pbBrands"><datalist id="pbBrands"><option>아토팜</option><option>더마비</option><option>리얼베리어</option><option>제로이드</option></datalist><button class="btn small primary" id="pbNew" type="button">만들고 연결</button></div>
+    <h4 style="margin:10px 0 0;font-size:13px">기존 기획안에 연결 <span class="hint" style="font-weight:400">· 그 기획안의 시안이 지금 화면으로 바뀌어요</span></h4>
+    <div class="pb-list" id="pbList"><p class="hint">불러오는 중…</p></div>`);
+  m.querySelector('.box').style.width='min(620px,100%)';
+  m.querySelector('#pbNew').onclick=async()=>{ const t=m.querySelector('#pbTitle').value.trim(); if(!t){ m.querySelector('#pbTitle').focus(); toast('기획안 제목을 적어주세요'); return; }
+    try{ const it=await planCreate(t, m.querySelector('#pbBrand').value.trim()); planLinkTo(it); closeModal(); toast('기획안을 만들고 연결했어요 · 기획안 보드에서 요청방향·T&D를 적어주세요'); }catch(e){ toast('기획안을 만들지 못했어요. 잠시 뒤 다시 해주세요'); } };
+  try{ const j=await fetch('/api/plans',{cache:'no-store'}).then(r=>r.json()); const items=(j.items||[]).slice(0,80);
+    const box=m.querySelector('#pbList');
+    box.innerHTML=items.length?items.map(it=>`<button type="button" class="pb-item" data-id="${esc(it.id)}"><img alt="" loading="lazy" src="${it.banner?'/api/plans/'+encodeURIComponent(it.id)+'/thumb?v='+(it.bannerAt||0):'data:,'}"><span style="flex:1;min-width:0"><b>${esc(it.title)}</b><span>${esc([it.brand,PLAN_ST[it.status]||'',it.author].filter(Boolean).join(' · '))} · ${ago(it.updated)}</span></span></button>`).join(''):'<p class="hint">아직 기획안이 없어요. 위에서 새로 만들어 주세요.</p>';
+    box.onclick=e=>{ const b=e.target.closest('.pb-item'); if(!b) return; const it=items.find(x=>x.id===b.dataset.id); if(!it) return;
+      if(it.banner && b.dataset.arm!=='1'){ b.dataset.arm='1'; b.querySelector('span span').textContent='이미 시안이 있어요 · 한 번 더 누르면 지금 화면으로 바꿔요'; return; }
+      planLinkTo(it); closeModal(); toast('기획안에 연결했어요'); };
+  }catch(e){ m.querySelector('#pbList').innerHTML='<p class="hint">기획안 목록을 불러오지 못했어요.</p>'; }
+}
+/* opened from the 기획안 보드 with ?plan=<id>: load that plan's 시안 and keep it linked */
+async function openFromPlan(id){
+  try{ history.replaceState(null,'',location.pathname); }catch(e){}
+  toast('기획안을 불러오는 중…');
+  let info=null; try{ const r=await fetch('/api/plans/'+encodeURIComponent(id),{cache:'no-store'}); if(r.ok) info=await r.json(); }catch(e){}
+  if(!info){ toast('기획안을 찾지 못했어요'); return; }
+  const item=info.item||{}, title=(info.fields&&info.fields.title)||item.title||'기획안';
+  let d=null; try{ const r=await fetch('/api/plans/'+encodeURIComponent(id)+'/banner',{cache:'no-store'}); if(r.ok) d=await r.json(); }catch(e){}
+  try{
+    if(d&&d.state){ const cur=await foreignParts(d); takeForeign(cur); S.cid=(d.cid&&/^[a-z0-9-]{6,64}$/i.test(d.cid))?d.cid:S.cid; if(!S.cname) setCname(title); save();
+      planSetLink(S.cid,{id,title}); PB.sig=snapshot()+JSON.stringify(await liveImgs()); PB.last=Date.now(); planChip(); toast('기획안 시안을 불러왔어요 · 고치면 기획안 보드에 자동 반영돼요'); return; }
+    // 시안이 아직 없는 기획안: 지금 화면을 이 기획안의 시안으로 연결
+    const prev=planLinked(); if(prev&&prev.id!==id){ S.cid=newCid(); }
+    if(!S.cname) setCname(title); planLinkTo({id,title}); toast('이 기획안에는 아직 시안이 없어요 · 지금 화면이 시안으로 동기화돼요');
+  }catch(e){ toast('기획안 시안을 불러오지 못했어요'); }
+}
+
 /* draw someone else's state onto a canvas by briefly swapping the editor's globals */
 const foreignImgCache={};
 function foreignImg(h){ return foreignImgCache[h] || (foreignImgCache[h]=new Promise((res,rej)=>{ const im=new Image(); im.onload=()=>res(im); im.onerror=rej; im.src='/api/limg/'+h; })); }
@@ -4628,7 +4706,7 @@ function drawLayerThumbs(box){
 }
 let tT=0; function toast(m){ const t=$('toast'); t.textContent=m; t.classList.add('show'); clearTimeout(tT); tT=setTimeout(()=>t.classList.remove('show'),2200); }
 let sT=0;
-function save(){ histSoon(); autoSave(); liveSoon(); autoWorkSoon(); clearTimeout(sT); sT=setTimeout(()=>{ try{ localStorage.setItem('banner-studio-v3',JSON.stringify(S)); }catch(e){} },400); }
+function save(){ histSoon(); autoSave(); liveSoon(); autoWorkSoon(); planSoon(); clearTimeout(sT); sT=setTimeout(()=>{ try{ localStorage.setItem('banner-studio-v3',JSON.stringify(S)); }catch(e){} },400); }
 function restore(){
   try{ const raw=localStorage.getItem('banner-studio-v3'); if(!raw) return false; const d=JSON.parse(raw);
     if(!d||!d.els||!SIZES[d.size]||!TPL.find(t=>t.id===d.tid)) return false;

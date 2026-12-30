@@ -1,0 +1,474 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>기획안 보드 · 배너 스튜디오</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap">
+<style>
+:root{
+  --bg:#F2F5F9; --panel:#FFFFFF; --line:#DFE4EC; --fg:#1A2230; --muted:#64708A;
+  --accent:#E11D48; --accent-fg:#FFFFFF; --accent-soft:#FFE4E9; --stage:#EEF1F6;
+  --ui:"IBM Plex Sans KR","Noto Sans KR","Malgun Gothic",system-ui,sans-serif;
+  --st-draft:#64748B; --st-review:#2563EB; --st-revise:#D97706; --st-approved:#059669;
+}
+*{box-sizing:border-box}
+html,body{background:var(--bg);color:var(--fg);margin:0}
+body{font-family:var(--ui);font-size:13px;line-height:1.45;padding:18px max(16px,env(safe-area-inset-left,0px)) 40px max(16px,env(safe-area-inset-right,0px))}
+button,input,select,textarea{font:inherit;color:inherit}
+[hidden]{display:none!important}
+.pagehead{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:0 2px 12px}
+.pagehead h1{display:flex;align-items:center;gap:8px;font-size:19px;margin:0}
+.pagehead h1::before{content:"";width:10px;height:22px;border-radius:3px;background:#F43F5E}
+.pagehead p{margin:4px 0 0;color:var(--muted)}
+.hint{color:var(--muted);font-size:12px}
+.btn{border:1px solid var(--line);background:var(--panel);border-radius:8px;padding:7px 12px;cursor:pointer;font-weight:500;white-space:nowrap;text-decoration:none;display:inline-flex;align-items:center;gap:6px;color:var(--fg)}
+.btn:hover{border-color:#B8C1D1}
+.btn.primary{background:var(--accent);color:var(--accent-fg);border-color:var(--accent)}
+.btn.ok{background:var(--st-approved);color:#fff;border-color:var(--st-approved)}
+.btn.warn{background:#FFF7E6;color:#92400E;border-color:#F5C46B}
+.btn.danger{color:#B91C1C}
+.btn.danger.arm{background:#B91C1C;color:#fff;border-color:#B91C1C}
+.btn.small{padding:4px 9px;font-size:12px}
+.row{display:flex;gap:8px;align-items:center;justify-content:space-between;margin-top:6px}
+input[type=text],input[type=search],select,textarea{border:1px solid var(--line);background:var(--panel);border-radius:8px;padding:7px 9px;width:100%}
+textarea{resize:vertical;line-height:1.55}
+input:focus,textarea:focus,select:focus{outline:2px solid #FDA4AF;outline-offset:0;border-color:#FB7185}
+.bar{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.tabs{display:flex;gap:4px;flex-wrap:wrap;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:3px}
+.tab{border:0;background:none;border-radius:7px;padding:6px 11px;cursor:pointer;color:var(--muted);font-weight:600}
+.tab[aria-selected="true"]{background:var(--fg);color:var(--bg)}
+.tab i{font-style:normal;opacity:.7;margin-left:3px}
+.filters{display:flex;gap:8px}.filters select{width:140px}.filters input{width:220px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow:hidden;cursor:pointer;text-align:left;padding:0;display:flex;flex-direction:column;transition:box-shadow .12s,border-color .12s}
+.card:hover,.card:focus-visible{border-color:#FB7185;box-shadow:0 6px 18px rgba(26,34,48,.08);outline:none}
+.card .th{aspect-ratio:1/1;background:var(--stage);display:grid;place-items:center;color:var(--muted);font-size:12px;overflow:hidden}
+.card .th img{width:100%;height:100%;object-fit:contain}
+.card .bd{padding:10px 11px 11px;display:flex;flex-direction:column;gap:4px}
+.card b{font-size:14px;line-height:1.35}
+.card .sub{color:var(--muted);font-size:12px}
+.chip{display:inline-flex;align-items:center;gap:5px;border-radius:999px;padding:2px 9px;font-size:11.5px;font-weight:700;color:#fff;background:var(--st-draft);width:max-content}
+.chip.review{background:var(--st-review)}.chip.revise{background:var(--st-revise)}.chip.approved{background:var(--st-approved)}
+.empty{grid-column:1/-1;background:var(--panel);border:1px dashed var(--line);border-radius:12px;padding:40px;text-align:center;color:var(--muted)}
+
+.dhead{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+.title-in{flex:1;min-width:240px;font-size:18px!important;font-weight:700;border-color:transparent!important;background:transparent!important}
+.title-in:hover{border-color:var(--line)!important;background:var(--panel)!important}
+.dact{display:flex;gap:6px;margin-left:auto}
+.flow{display:flex;gap:0;margin:0 0 12px;background:var(--panel);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.flow span{flex:1;text-align:center;padding:8px 6px;font-size:12px;font-weight:600;color:var(--muted);position:relative}
+.flow span+span{border-left:1px solid var(--line)}
+.flow span.done{color:var(--st-approved)}.flow span.cur{background:var(--fg);color:var(--bg)}
+.dwrap{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:14px;align-items:start}
+@media (max-width:1180px){.dwrap{grid-template-columns:1fr}}
+.sheet{background:#fff;color:#111;border-radius:6px;box-shadow:0 2px 12px rgba(0,0,0,.08);overflow:hidden}
+.sheet-top{height:34px;background:#F25C5C}
+.sheet-meta{display:flex;gap:10px;padding:14px 22px 0;flex-wrap:wrap}
+.sheet-meta label{display:flex;flex-direction:column;gap:3px;font-size:11.5px;color:#555;flex:1;min-width:150px}
+.sheet input,.sheet textarea{background:#fff;color:#111;border-color:#E3E6EC}
+.cols{display:grid;grid-template-columns:1fr 1fr 1fr;gap:22px;padding:14px 22px 26px}
+.cols .col.td{border-left:1px solid #DADDE3;padding-left:22px}
+@media (max-width:900px){.cols{grid-template-columns:1fr}.cols .col.td{border-left:0;padding-left:0}}
+.tag{display:inline-block;background:#111;color:#fff;font-size:15px;font-weight:800;padding:4px 12px;margin:14px 0 8px;letter-spacing:-.01em}
+.tag small{font-size:10px;font-weight:700;margin-left:2px}
+.col .tag:first-child{margin-top:4px}
+.banner{aspect-ratio:1/1;background:#F4F5F7;border:1px solid #E5E7EB;display:grid;place-items:center;overflow:hidden;text-align:center;color:#777;font-size:12.5px;padding:0}
+.banner img{width:100%;height:100%;object-fit:contain;display:block;cursor:zoom-in}
+.banner .ph{padding:18px;line-height:1.6}
+.refs{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.ref{position:relative;border:1px solid #E5E7EB;background:#F4F5F7;aspect-ratio:1/1;overflow:hidden}
+.ref img{width:100%;height:100%;object-fit:cover;cursor:zoom-in}
+.ref input{position:absolute;left:0;right:0;bottom:0;border-radius:0;border:0;border-top:1px solid #E5E7EB;font-size:11px;padding:3px 6px;background:rgba(255,255,255,.92)}
+.ref .x{position:absolute;top:4px;right:4px;width:22px;height:22px;border-radius:50%;border:0;background:rgba(0,0,0,.6);color:#fff;cursor:pointer;line-height:22px;padding:0}
+.refadd{border:1px dashed #C8CDD6;background:#FAFBFC;aspect-ratio:1/1;cursor:pointer;color:#666;font-size:12px}
+.refadd.drag{border-color:#F43F5E;background:#FFF1F3}
+.td label{display:block;margin:10px 0 4px;font-weight:800;font-size:16px}
+.td label.red{color:#E11D1D}
+#tdCount{font-size:13px}
+#tdCount.over{color:#fff;background:#E11D1D;border-radius:4px;padding:0 5px}
+.links{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.links a{font-size:11.5px;color:#2563EB;background:#EFF4FF;border-radius:6px;padding:2px 7px;text-decoration:none;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.side{display:flex;flex-direction:column;gap:12px;position:sticky;top:12px}
+.box{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px}
+.box h3{margin:0 0 8px;font-size:14px}
+.acts{display:flex;flex-direction:column;gap:6px}
+.acts .btn{justify-content:center}
+.hist{list-style:none;margin:10px 0 0;padding:0;display:flex;flex-direction:column;gap:7px;max-height:220px;overflow:auto}
+.hist li{font-size:12px;border-left:3px solid var(--line);padding:1px 0 1px 8px}
+.hist li.review{border-color:var(--st-review)}.hist li.revise{border-color:var(--st-revise)}.hist li.approved{border-color:var(--st-approved)}
+.hist li q{display:block;color:var(--fg);quotes:none;margin-top:2px;white-space:pre-wrap}
+.cmts{display:flex;flex-direction:column;gap:8px;max-height:380px;overflow:auto;margin-bottom:8px}
+.cmt{border:1px solid var(--line);border-radius:9px;padding:8px 9px;font-size:12.5px}
+.cmt.done{opacity:.55}
+.cmt .who{display:flex;justify-content:space-between;gap:6px;color:var(--muted);font-size:11.5px;margin-bottom:3px}
+.cmt .who b{color:var(--fg)}
+.cmt p{margin:0;white-space:pre-wrap;word-break:break-word}
+.cmt button{border:0;background:none;color:var(--muted);cursor:pointer;font-size:11.5px;padding:0}
+.cmt button:hover{color:var(--accent)}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%) translateY(20px);background:var(--fg);color:var(--bg);padding:8px 14px;border-radius:8px;opacity:0;transition:.2s;pointer-events:none;z-index:60}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.modal{position:fixed;inset:0;background:rgba(10,14,22,.5);display:grid;place-items:center;z-index:50;padding:16px}
+.modal .mbox{background:var(--panel);border-radius:14px;padding:18px;width:min(560px,100%);max-height:92vh;overflow:auto;display:flex;flex-direction:column;gap:10px}
+.modal .mbox h2{margin:0;font-size:16px}
+.modal .mbox label{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--muted)}
+.modal.zoom .mbox{width:min(1100px,100%);padding:10px;background:#111}
+.modal.zoom img{max-width:100%;max-height:86vh;display:block;margin:auto}
+@media (prefers-reduced-motion:reduce){.toast,.card{transition:none}}
+
+/* ── 공통 상단 메뉴 (배너 만들기 · 소재 갤러리 · 성과 대시보드) ── */
+.sn{display:flex;align-items:center;gap:14px;flex-wrap:wrap;background:linear-gradient(115deg,#0E2A47 0%,#123E5E 55%,#0F5C6E 100%);color:#fff;border-radius:14px;padding:8px 10px 8px 14px;margin-bottom:14px;box-shadow:0 6px 18px rgba(14,42,71,.18);font-family:"IBM Plex Sans KR","Noto Sans KR","Malgun Gothic",system-ui,sans-serif}
+.sn a{text-decoration:none;color:inherit}
+.sn-brand{display:flex;align-items:center;gap:9px;padding-right:6px}
+.sn-logo{width:30px;height:30px;border-radius:9px;background:linear-gradient(135deg,#2DD4BF,#3B82F6);display:grid;place-items:center;font-weight:800;font-size:15px;color:#fff;box-shadow:inset 0 0 0 1px rgba(255,255,255,.25)}
+.sn-brand b{display:block;font-size:14px;line-height:1.2;letter-spacing:-.01em}
+.sn-brand small{display:block;font-size:10.5px;opacity:.65;letter-spacing:.04em}
+.sn-tabs{display:flex;gap:4px;flex-wrap:wrap;background:rgba(255,255,255,.07);padding:4px;border-radius:12px}
+.sn-tab{display:flex;align-items:center;gap:9px;padding:6px 14px 6px 6px;border-radius:9px;color:rgba(255,255,255,.86)!important;transition:background .12s}
+.sn-tab:hover{background:rgba(255,255,255,.1)}
+.sn-ic{width:32px;height:32px;border-radius:8px;display:grid;place-items:center;color:#fff;flex:none}
+.sn-tab.t-make .sn-ic{background:#0EA5A4} .sn-tab.t-gal .sn-ic{background:#8B5CF6} .sn-tab.t-dash .sn-ic{background:#3B82F6} .sn-tab.t-lib .sn-ic{background:#F59E0B} .sn-tab.t-plan .sn-ic{background:#F43F5E}
+.sn-tab b{display:block;font-size:13.5px;line-height:1.25;font-weight:700}
+.sn-tab small{display:block;font-size:11px;opacity:.7;line-height:1.3;white-space:nowrap}
+.sn-tab[aria-current="page"]{background:#fff;color:#0E2A47!important;box-shadow:0 2px 8px rgba(0,0,0,.18)}
+.sn-tab[aria-current="page"] small{opacity:.65}
+.sn-right{margin-left:auto;display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:12px}
+.sn-right .sn-btn{border:1px solid rgba(255,255,255,.28);background:rgba(255,255,255,.08);color:#fff;border-radius:8px;padding:6px 11px;font-size:12px;font-weight:600;cursor:pointer;white-space:nowrap;display:inline-flex;align-items:center;gap:6px}
+.sn-right .sn-btn:hover{background:rgba(255,255,255,.18)}
+.sn-right .sn-btn.hot{background:#fff;color:#0E2A47;border-color:#fff}
+.sn-right .sn-btn[disabled]{opacity:.5;cursor:default}
+.sn-right .sn-meta{color:rgba(255,255,255,.72);font-size:11.5px;text-align:right}
+.sn a:focus-visible,.sn button:focus-visible{outline:2px solid #5EEAD4;outline-offset:2px}
+@media (max-width:980px){.sn-tab small{display:none}.sn-brand small{display:none}}
+@media (max-width:640px){.sn-brand b{display:none}.sn-tab{padding-right:10px}.sn-tab b{font-size:12.5px}}
+
+
+</style>
+</head>
+<body>
+<nav class="sn" aria-label="사이트 메뉴">
+  <a class="sn-brand" href="/"><span class="sn-logo">B</span><span><b>배너 스튜디오</b><small>NEOPHARM AD TEAM</small></span></a>
+  <div class="sn-tabs"><a class="sn-tab t-make" href="/"><span class="sn-ic"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></span><span><b>배너 만들기</b><small>템플릿으로 소재 제작</small></span></a><a class="sn-tab t-lib" href="/?lib=1"><span class="sn-ic"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg></span><span><b>라이브러리</b><small>상품컷 · 배경 이미지</small></span></a><a class="sn-tab t-plan" href="/plans.html" aria-current="page"><span class="sn-ic"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1"/><path d="M9 10h6M9 14h6M9 18h3"/></svg></span><span><b>기획안 보드</b><small>기획안 · 디자인 컨펌</small></span></a><a class="sn-tab t-gal" href="/gallery.html"><span class="sn-ic"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg></span><span><b>소재 갤러리</b><small>만든 소재 · 실제 성과</small></span></a><a class="sn-tab t-dash" href="/dashboard.html"><span class="sn-ic"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 6-7"/></svg></span><span><b>성과 대시보드</b><small>Meta 소재별 성과 순위</small></span></a></div>
+  <div class="sn-right"><span class="sn-meta" id="status"></span><label for="myName" style="color:rgba(255,255,255,.75)">내 이름</label><input type="text" id="myName" maxlength="30" placeholder="이름" autocomplete="off" style="width:110px;border:1px solid rgba(255,255,255,.3);background:rgba(255,255,255,.1);color:#fff;border-radius:7px;padding:5px 8px;font-size:12px"><a class="sn-btn" href="/logout">로그아웃</a></div>
+</nav>
+<div class="pagehead" id="listHead">
+  <div>
+    <h1>기획안 보드</h1>
+    <p>기획안을 한곳에서 쓰고, 디자인팀 컨펌까지 받아요. 배너 시안은 편집기에서 연결해 두면 자동으로 바뀌어요.</p>
+  </div>
+  <button class="btn primary" type="button" id="newBtn">＋ 새 기획안</button>
+</div>
+
+<section id="listView">
+  <div class="bar" role="search">
+    <div class="tabs" id="tabs" role="tablist"></div>
+    <div class="filters">
+      <select id="fBrand" aria-label="브랜드"><option value="">모든 브랜드</option></select>
+      <input type="search" id="fQ" placeholder="제목·채널 검색" aria-label="검색">
+    </div>
+  </div>
+  <div id="list" class="grid" aria-live="polite"><p class="hint">불러오는 중…</p></div>
+</section>
+
+<section id="detailView" hidden>
+  <div class="dhead">
+    <button class="btn" type="button" id="backBtn">← 목록</button>
+    <input type="text" id="dTitle" class="title-in" maxlength="60" aria-label="기획안 제목" placeholder="기획안 제목">
+    <span class="chip" id="dStatus"></span>
+    <span class="hint" id="saveSt" role="status" aria-live="polite"></span>
+    <div class="dact">
+      <a class="btn primary" id="editBtn" href="#">✏️ 편집기에서 시안 수정</a>
+      <button class="btn" type="button" id="copyBtn" title="이 기획안을 복제해서 새 기획안을 만들어요">복제</button>
+      <button class="btn danger" type="button" id="delBtn">삭제</button>
+    </div>
+  </div>
+
+  <div class="flow" id="flow"></div>
+
+  <div class="dwrap">
+    <article class="sheet" aria-label="기획안">
+      <div class="sheet-top"></div>
+      <div class="sheet-meta">
+        <label>브랜드<input type="text" data-f="brand" maxlength="20" list="brands"></label>
+        <label>채널·매체<input type="text" data-f="channel" maxlength="30" placeholder="예: 메타, 무신사, 브랜드검색"></label>
+        <label>기간<input type="text" data-f="period" maxlength="40" placeholder="예: 1/7(목)~1/14(목)"></label>
+      </div>
+      <div class="cols">
+        <div class="col">
+          <h3 class="tag">기획안<small>(네오팜컨펌)</small></h3>
+          <div class="banner" id="banner"></div>
+          <p class="hint" id="bannerInfo"></p>
+          <h3 class="tag">레퍼런스</h3>
+          <div class="refs" id="refs"></div>
+          <input type="file" id="refFile" accept="image/png,image/jpeg,image/webp" multiple hidden>
+        </div>
+        <div class="col">
+          <h3 class="tag">요청방향</h3>
+          <textarea data-f="direction" maxlength="3000" rows="7" placeholder="• ‘양껏 담아양! 새해 특가’ 폰트 양털 느낌으로 제작&#10;• MLE 크림 1+1 강조"></textarea>
+          <h3 class="tag">사이즈</h3>
+          <input type="text" data-f="size" maxlength="80" placeholder="1080×1080">
+          <h3 class="tag">디자인소스</h3>
+          <textarea data-f="sources" maxlength="3000" rows="5" placeholder="• 유로모니터 로고&#10;• AI 활용 메인이미지 (드라이브 링크)"></textarea>
+          <div class="links" id="srcLinks"></div>
+        </div>
+        <div class="col td">
+          <h3 class="tag">T&amp;D<small>(네오팜컨펌)</small></h3>
+          <label class="red">제목 <span id="tdCount">(32자 이내)</span></label>
+          <input type="text" data-f="tdTitle" maxlength="64" placeholder="최대 55% 할인! 아토팜 공식몰 특가">
+          <label class="red">문구</label>
+          <textarea data-f="tdBody" maxlength="3000" rows="11" placeholder="오직 아토팜 공식몰에서만! 최대 55% 할인 특가&#10;⏰ 단 8일! 1/7(목)~1/14(목)"></textarea>
+        </div>
+      </div>
+    </article>
+
+    <aside class="side" aria-label="컨펌과 댓글">
+      <section class="box">
+        <h3>컨펌</h3>
+        <div id="actions" class="acts"></div>
+        <div id="reviseBox" hidden>
+          <textarea id="reviseNote" rows="3" maxlength="300" placeholder="수정할 내용을 적어주세요"></textarea>
+          <div class="row"><button class="btn" type="button" id="reviseCancel">취소</button><button class="btn warn" type="button" id="reviseSend">수정 요청 보내기</button></div>
+        </div>
+        <ol class="hist" id="hist"></ol>
+      </section>
+      <section class="box">
+        <h3>댓글 <span class="hint" id="cmtCount"></span></h3>
+        <div class="cmts" id="cmts"></div>
+        <textarea id="cmtText" rows="3" maxlength="1000" placeholder="의견을 남겨주세요 (Ctrl+Enter로 등록)"></textarea>
+        <div class="row"><label class="hint"><input type="checkbox" id="showDone"> 해결된 댓글 보기</label><button class="btn primary" type="button" id="cmtSend">등록</button></div>
+      </section>
+    </aside>
+  </div>
+</section>
+
+<datalist id="brands"><option>아토팜</option><option>더마비</option><option>리얼베리어</option><option>제로이드</option></datalist>
+<div class="toast" id="toast" role="status"></div>
+<div class="modal" id="modal" hidden></div>
+
+<script>
+(() => {
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const ST = { draft: '작성중', review: '컨펌 요청', revise: '수정 요청', approved: '컨펌 완료' };
+const FLOW = ['draft', 'review', 'approved'];
+const TEXT_FIELDS = ['title', 'brand', 'channel', 'period', 'size', 'direction', 'sources', 'tdTitle', 'tdBody'];
+let items = [], tab = 'all', cur = null, dirty = {}, saveT = 0, pollT = 0, lastBannerAt = -1;
+let tT = 0; const toast = (m) => { const t = $('toast'); t.textContent = m; t.classList.add('show'); clearTimeout(tT); tT = setTimeout(() => t.classList.remove('show'), 2400); };
+const ago = (t) => { const s = Math.max(0, Math.round((Date.now() - t) / 1000)); if (s < 60) return '방금 전'; if (s < 3600) return `${Math.floor(s / 60)}분 전`; if (s < 86400) return `${Math.floor(s / 3600)}시간 전`; return `${Math.floor(s / 86400)}일 전`; };
+const when = (t) => { const d = new Date(t); return `${d.getMonth() + 1}/${d.getDate()} ${d.getHours()}:${String(d.getMinutes()).padStart(2, '0')}`; };
+const me = () => { try { return localStorage.getItem('banner-studio-author') || ''; } catch (e) { return ''; } };
+const teamPw = () => { try { return localStorage.getItem('banner-studio-teampw') || ''; } catch (e) { return ''; } };
+async function api(path, opt = {}) {
+  const r = await fetch('/api/plans' + path, { cache: 'no-store', ...opt, headers: { 'content-type': 'application/json', ...(opt.headers || {}) } });
+  if (r.status === 401) { location.href = '/login?next=' + encodeURIComponent(location.pathname + location.search); throw { code: 'login' }; }
+  let j = {}; try { j = await r.json(); } catch (e) {}
+  if (!r.ok) throw { status: r.status, code: j.code };
+  return j;
+}
+function needName() { if (me()) return true; const f = $('myName'); f.focus(); f.style.outline = '2px solid #FDA4AF'; toast('오른쪽 위 ‘내 이름’을 먼저 적어주세요'); return false; }
+
+/* ---------- 이름 ---------- */
+{ const f = $('myName'); f.value = me(); f.oninput = () => { try { localStorage.setItem('banner-studio-author', f.value.trim()); } catch (e) {} f.style.outline = ''; }; }
+
+/* ---------- 목록 ---------- */
+async function loadList() {
+  try { const j = await api(''); items = j.items || []; } catch (e) { if (e.code !== 'login') $('list').innerHTML = '<p class="empty">기획안 목록을 불러오지 못했어요. 잠시 뒤 새로고침해 주세요.</p>'; return; }
+  const brands = [...new Set(items.map((i) => i.brand).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'ko'));
+  const fb = $('fBrand'), keep = fb.value; fb.innerHTML = '<option value="">모든 브랜드</option>' + brands.map((b) => `<option>${esc(b)}</option>`).join(''); fb.value = brands.includes(keep) ? keep : '';
+  $('status').textContent = `기획안 ${items.length}개`;
+  drawList();
+}
+function drawList() {
+  const counts = { all: items.length }; items.forEach((i) => { counts[i.status] = (counts[i.status] || 0) + 1; });
+  $('tabs').innerHTML = [['all', '전체'], ...Object.entries(ST)].map(([k, n]) => `<button class="tab" role="tab" type="button" data-t="${k}" aria-selected="${tab === k}">${n}<i>${counts[k] || 0}</i></button>`).join('');
+  const b = $('fBrand').value, q = $('fQ').value.trim().toLowerCase();
+  const list = items.filter((i) => (tab === 'all' || i.status === tab) && (!b || i.brand === b) && (!q || [i.title, i.channel, i.brand, i.author].join(' ').toLowerCase().includes(q)))
+    .sort((x, y) => (y.updated || 0) - (x.updated || 0));
+  $('list').innerHTML = list.length ? list.map((i) => `<button class="card" type="button" data-id="${esc(i.id)}">
+      <div class="th">${i.banner ? `<img alt="" loading="lazy" src="/api/plans/${encodeURIComponent(i.id)}/thumb?v=${i.bannerAt || 0}">` : '시안 없음'}</div>
+      <div class="bd"><span class="chip ${esc(i.status)}">${ST[i.status] || ''}</span><b>${esc(i.title)}</b>
+      <span class="sub">${esc([i.brand, i.channel, i.period].filter(Boolean).join(' · ') || '정보 없음')}</span>
+      <span class="sub">${esc(i.author || '이름 없음')} · ${ago(i.updated)} 수정${i.comments ? ` · 💬 ${i.comments}` : ''}</span></div></button>`).join('')
+    : `<p class="empty">${items.length ? '조건에 맞는 기획안이 없어요.' : '아직 기획안이 없어요. 오른쪽 위 ‘＋ 새 기획안’으로 시작해 보세요.'}</p>`;
+}
+$('tabs').onclick = (e) => { const b = e.target.closest('.tab'); if (!b) return; tab = b.dataset.t; drawList(); };
+$('fBrand').onchange = drawList; $('fQ').oninput = drawList;
+$('list').onclick = (e) => { const c = e.target.closest('.card'); if (c) openPlan(c.dataset.id); };
+
+/* ---------- 새 기획안 ---------- */
+function modal(html, cls = '') { const m = $('modal'); m.className = 'modal ' + cls; m.innerHTML = `<div class="mbox" role="dialog" aria-modal="true">${html}</div>`; m.hidden = false;
+  m.onclick = (e) => { if (e.target === m || e.target.closest('[data-close]')) closeModal(); }; return m; }
+function closeModal() { const m = $('modal'); m.hidden = true; m.innerHTML = ''; }
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !$('modal').hidden) closeModal(); });
+$('newBtn').onclick = () => {
+  if (!needName()) return;
+  const recent = items.slice().sort((a, b) => (b.updated || 0) - (a.updated || 0)).slice(0, 60);
+  const m = modal(`<h2>새 기획안</h2>
+    <label>시작 방법<select id="nFrom"><option value="">빈 기획안</option>${recent.map((i) => `<option value="${esc(i.id)}">복제: ${esc(i.title)}${i.brand ? ' · ' + esc(i.brand) : ''}</option>`).join('')}</select></label>
+    <label>기획안 제목<input type="text" id="nTitle" maxlength="60" placeholder="예: 2701 아토팜 무신사 뷰티위크 메타"></label>
+    <div style="display:flex;gap:8px"><label style="flex:1">브랜드<input type="text" id="nBrand" maxlength="20" list="brands"></label><label style="flex:1">채널·매체<input type="text" id="nChannel" maxlength="30"></label></div>
+    <p class="hint" style="margin:0">복제하면 요청방향·사이즈·디자인소스·T&amp;D·레퍼런스·시안이 그대로 복사돼요. 기간·혜택만 고치면 돼요.</p>
+    <div class="row"><button class="btn" type="button" data-close>취소</button><button class="btn primary" type="button" id="nGo">만들기</button></div>`);
+  const from = m.querySelector('#nFrom');
+  from.onchange = () => { const s = items.find((i) => i.id === from.value); if (s) { m.querySelector('#nTitle').value = s.title + ' 복사'; m.querySelector('#nBrand').value = s.brand || ''; m.querySelector('#nChannel').value = s.channel || ''; } };
+  m.querySelector('#nTitle').focus();
+  m.querySelector('#nGo').onclick = async () => {
+    const title = m.querySelector('#nTitle').value.trim(); if (!title) { m.querySelector('#nTitle').focus(); toast('기획안 제목을 적어주세요'); return; }
+    const body = { title, brand: m.querySelector('#nBrand').value.trim(), channel: m.querySelector('#nChannel').value.trim(), by: me() };
+    if (from.value) body.from = from.value;
+    try { const j = await api('', { method: 'POST', body: JSON.stringify(body) }); closeModal(); toast(from.value ? '기획안을 복제했어요' : '기획안을 만들었어요'); openPlan(j.item.id); }
+    catch (e) { toast('기획안을 만들지 못했어요. 잠시 뒤 다시 해주세요'); }
+  };
+};
+
+/* ---------- 상세 ---------- */
+function showList() { clearInterval(pollT); cur = null; $('detailView').hidden = true; $('listView').hidden = false; $('listHead').hidden = false; try { history.replaceState(null, '', location.pathname); } catch (e) {} loadList(); }
+$('backBtn').onclick = async () => { await flushSave(); showList(); };
+async function openPlan(id) {
+  try { history.replaceState(null, '', '?id=' + encodeURIComponent(id)); } catch (e) {}
+  $('listView').hidden = true; $('listHead').hidden = true; $('detailView').hidden = false; window.scrollTo(0, 0);
+  cur = { id }; dirty = {}; lastBannerAt = -1; $('saveSt').textContent = '불러오는 중…';
+  await refresh(true);
+  clearInterval(pollT); pollT = setInterval(() => { if (document.visibilityState === 'visible') refresh(false); }, 8000);
+}
+async function refresh(first) {
+  if (!cur) return; const id = cur.id;
+  let j; try { j = await api('/' + encodeURIComponent(id)); } catch (e) {
+    if (e.status === 404) { toast('삭제된 기획안이에요'); showList(); } else if (first) $('saveSt').textContent = '불러오지 못했어요';
+    return; }
+  if (!cur || cur.id !== id) return;
+  cur = { id, item: j.item, fields: j.fields || {}, history: j.history || [], comments: j.comments || [] };
+  // 다른 사람이 고친 칸은 반영하되, 내가 쓰고 있는 칸은 그대로 둬요
+  TEXT_FIELDS.forEach((k) => { const el = k === 'title' ? $('dTitle') : document.querySelector(`[data-f="${k}"]`); if (!el || dirty[k] !== undefined || document.activeElement === el) return; const v = cur.fields[k] || ''; if (el.value !== v) el.value = v; });
+  if (first) $('saveSt').textContent = j.item.editedBy ? `${j.item.editedBy} · ${ago(j.item.updated)} 수정` : '';
+  if (dirty.refs !== undefined) cur.fields.refs = dirty.refs;
+  if (!$('refs').contains(document.activeElement)) drawRefs();
+  drawLinks(); tdCount(); drawBanner(); drawStatus(); drawComments();
+  $('editBtn').href = '/?plan=' + encodeURIComponent(id);
+  document.title = (cur.fields.title || '기획안') + ' · 기획안 보드';
+}
+function drawBanner() {
+  const it = cur.item, b = $('banner');
+  if (!it.banner) { b.innerHTML = `<div class="ph">아직 시안이 없어요.<br><b>✏️ 편집기에서 시안 수정</b>을 누르면 편집기가 열리고,<br>거기서 만든 배너가 여기로 자동 동기화돼요.</div>`; $('bannerInfo').textContent = ''; lastBannerAt = 0; return; }
+  if (it.bannerAt !== lastBannerAt) { lastBannerAt = it.bannerAt; b.innerHTML = `<img alt="기획안 시안" src="/api/plans/${encodeURIComponent(cur.id)}/full?v=${it.bannerAt}">`; }
+  $('bannerInfo').innerHTML = `편집기에서 자동 동기화 · ${esc(it.bannerBy || '')} ${ago(it.bannerAt)} · <a href="/api/plans/${encodeURIComponent(cur.id)}/full?v=${it.bannerAt}" download="${esc((cur.fields.title || '기획안').replace(/[\\/:*?"<>|]/g, '_'))}.jpg">시안 이미지 받기</a>`;
+}
+$('banner').onclick = (e) => { const im = e.target.closest('img'); if (im) zoom(im.src); };
+function zoom(src) { modal(`<img alt="" src="${esc(src)}">`, 'zoom'); }
+
+/* 상태와 컨펌 */
+function drawStatus() {
+  const s = cur.item.status || 'draft', st = $('dStatus'); st.className = 'chip ' + s; st.textContent = ST[s];
+  const idx = s === 'revise' ? 1 : FLOW.indexOf(s);
+  $('flow').innerHTML = [['draft', '① 작성중'], ['review', s === 'revise' ? '② 수정 요청' : '② 디자인팀 컨펌 요청'], ['approved', '③ 컨펌 완료']]
+    .map(([k, n], i) => `<span class="${i < idx || s === 'approved' && i <= idx ? 'done' : ''} ${i === idx && s !== 'approved' ? 'cur' : ''}">${i < idx || s === 'approved' ? '✓ ' : ''}${n}</span>`).join('');
+  const A = (label, cls, to) => `<button class="btn ${cls}" type="button" data-to="${to}">${label}</button>`;
+  $('actions').innerHTML = s === 'draft' ? A('디자인팀에 컨펌 요청', 'primary', 'review')
+    : s === 'revise' ? A('수정 반영 · 다시 컨펌 요청', 'primary', 'review') + A('작성중으로 돌리기', '', 'draft')
+    : s === 'review' ? A('✓ 컨펌 완료', 'ok', 'approved') + A('수정 요청', 'warn', '#revise') + A('요청 취소 · 작성중으로', '', 'draft')
+    : A('다시 수정하기 (작성중으로)', '', 'draft');
+  $('hist').innerHTML = cur.history.slice().reverse().map((h) => `<li class="${esc(h.status)}"><b>${ST[h.status] || ''}</b> · ${esc(h.by || '이름 없음')} · ${when(h.time)}${h.note ? `<q>${esc(h.note)}</q>` : ''}</li>`).join('');
+}
+$('actions').onclick = async (e) => { const b = e.target.closest('[data-to]'); if (!b) return;
+  if (b.dataset.to === '#revise') { $('reviseBox').hidden = false; $('reviseNote').focus(); return; }
+  setStatus(b.dataset.to, ''); };
+$('reviseCancel').onclick = () => { $('reviseBox').hidden = true; };
+$('reviseSend').onclick = () => { const n = $('reviseNote').value.trim(); if (!n) { $('reviseNote').focus(); toast('수정할 내용을 적어주세요'); return; } setStatus('revise', n); };
+async function setStatus(to, note) {
+  if (!needName()) return; await flushSave();
+  try { const j = await api('/' + encodeURIComponent(cur.id) + '/status', { method: 'POST', body: JSON.stringify({ status: to, by: me(), note }) });
+    cur.item = j.item; cur.history = j.history; $('reviseBox').hidden = true; $('reviseNote').value = ''; drawStatus();
+    toast({ review: '컨펌을 요청했어요', revise: '수정을 요청했어요', approved: '컨펌 완료했어요', draft: '작성중으로 돌렸어요' }[to]); }
+  catch (e) { toast('상태를 바꾸지 못했어요. 잠시 뒤 다시 해주세요'); }
+}
+
+/* 칸 자동 저장 */
+function onField(k, v) { dirty[k] = v; clearTimeout(saveT); $('saveSt').textContent = '저장 중…'; saveT = setTimeout(flushSave, 900); if (k === 'tdTitle') tdCount(); if (k === 'sources') drawLinks(); }
+document.querySelectorAll('[data-f]').forEach((el) => { el.addEventListener('input', () => onField(el.dataset.f, el.value)); });
+$('dTitle').addEventListener('input', () => onField('title', $('dTitle').value));
+async function flushSave() {
+  clearTimeout(saveT); if (!cur || !Object.keys(dirty).length) return;
+  const send = dirty; dirty = {};
+  try { const j = await api('/' + encodeURIComponent(cur.id), { method: 'PATCH', body: JSON.stringify({ fields: send, by: me() }) });
+    cur.item = j.item; Object.assign(cur.fields, send); const d = new Date(); $('saveSt').textContent = `저장됨 ${d.getHours()}:${String(d.getMinutes()).padStart(2, '0')}`; }
+  catch (e) { dirty = { ...send, ...dirty }; $('saveSt').textContent = '저장하지 못했어요 · 다시 시도할게요'; saveT = setTimeout(flushSave, 5000); }
+}
+window.addEventListener('beforeunload', (e) => { if (Object.keys(dirty).length) { flushSave(); e.preventDefault(); e.returnValue = ''; } });
+function tdCount() { const v = document.querySelector('[data-f="tdTitle"]').value, n = [...v].length, c = $('tdCount');
+  c.textContent = `(${n}/32자)`; c.classList.toggle('over', n > 32); }
+function drawLinks() { const v = document.querySelector('[data-f="sources"]').value; const urls = [...new Set(v.match(/https?:\/\/[^\s<>"')]+/g) || [])].slice(0, 12);
+  $('srcLinks').innerHTML = urls.map((u) => `<a href="${esc(u)}" target="_blank" rel="noopener noreferrer">${esc(u.replace(/^https?:\/\//, '').slice(0, 48))}</a>`).join(''); }
+
+/* 레퍼런스: 이미지는 팀 이미지 저장소(/api/limg)에 한 번만 올라가요 */
+function drawRefs() {
+  const refs = cur.fields.refs || [];
+  $('refs').innerHTML = refs.map((r, i) => `<div class="ref"><img alt="레퍼런스 ${i + 1}" loading="lazy" src="/api/limg/${esc(r.hash)}"><button class="x" type="button" data-del="${i}" aria-label="레퍼런스 빼기">×</button><input type="text" maxlength="40" value="${esc(r.note || '')}" data-note="${i}" placeholder="메모 (예: 전체 색감)"></div>`).join('')
+    + (refs.length < 8 ? '<button class="refadd" type="button" id="refAdd">＋ 레퍼런스 추가<br><span class="hint">클릭하거나 이미지를 끌어다 놓기</span></button>' : '');
+}
+$('refs').onclick = (e) => {
+  if (e.target.closest('#refAdd')) { $('refFile').click(); return; }
+  const d = e.target.closest('[data-del]'); if (d) { const refs = (cur.fields.refs || []).slice(); refs.splice(+d.dataset.del, 1); cur.fields.refs = refs; drawRefs(); onField('refs', refs); return; }
+  const im = e.target.closest('img'); if (im) zoom(im.src);
+};
+$('refs').addEventListener('change', (e) => { const n = e.target.closest('[data-note]'); if (!n) return; const refs = (cur.fields.refs || []).map((r) => ({ ...r })); refs[+n.dataset.note].note = n.value; cur.fields.refs = refs; onField('refs', refs); });
+['dragover', 'dragleave', 'drop'].forEach((ev) => $('refs').addEventListener(ev, (e) => { const a = $('refAdd'); if (!a) return; e.preventDefault(); a.classList.toggle('drag', ev === 'dragover'); if (ev === 'drop') addRefs(e.dataTransfer.files); }));
+$('refFile').onchange = () => { addRefs($('refFile').files); $('refFile').value = ''; };
+async function addRefs(files) {
+  const list = [...files].filter((f) => /^image\/(png|jpeg|webp)$/.test(f.type));
+  if (!list.length) { toast('PNG·JPG·WEBP 이미지만 넣을 수 있어요'); return; }
+  const refs = (cur.fields.refs || []).slice();
+  for (const f of list) {
+    if (refs.length >= 8) { toast('레퍼런스는 8개까지 넣을 수 있어요'); break; }
+    try { const b = await shrink(f); const h = [...new Uint8Array(await crypto.subtle.digest('SHA-256', await b.arrayBuffer()))].map((x) => x.toString(16).padStart(2, '0')).join('');
+      const r = await fetch('/api/limg/' + h, { method: 'PUT', headers: { 'content-type': b.type }, body: b }); if (!r.ok) throw 0;
+      refs.push({ hash: h, note: '' }); } catch (e) { toast(`${f.name}을(를) 올리지 못했어요`); }
+  }
+  cur.fields.refs = refs; drawRefs(); onField('refs', refs);
+}
+// 큰 이미지는 긴 변 1600px JPEG로 줄여서 올려요 (무료 저장 공간 아끼기)
+async function shrink(f) {
+  if (f.size < 900 * 1024) return f;
+  const bmp = await createImageBitmap(f), k = Math.min(1, 1600 / Math.max(bmp.width, bmp.height)), c = document.createElement('canvas');
+  c.width = Math.round(bmp.width * k); c.height = Math.round(bmp.height * k); const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.drawImage(bmp, 0, 0, c.width, c.height);
+  return await new Promise((r) => c.toBlob(r, 'image/jpeg', 0.85));
+}
+
+/* 댓글 */
+function drawComments() {
+  const all = cur.comments, open = all.filter((c) => !c.done), show = $('showDone').checked ? all : open;
+  $('cmtCount').textContent = all.length ? `${open.length}개 열림${all.length - open.length ? ` · ${all.length - open.length}개 해결` : ''}` : '';
+  const box = $('cmts'), atEnd = box.scrollHeight - box.scrollTop - box.clientHeight < 30;
+  box.innerHTML = show.length ? show.map((c) => `<div class="cmt ${c.done ? 'done' : ''}"><div class="who"><span><b>${esc(c.by)}</b> · ${when(c.time)}</span><button type="button" data-res="${esc(c.id)}" data-done="${c.done ? 0 : 1}">${c.done ? '다시 열기' : '✓ 해결'}</button></div><p>${esc(c.text)}</p>${c.done && c.doneBy ? `<span class="hint">${esc(c.doneBy)}님이 해결 처리</span>` : ''}</div>`).join('') : '<p class="hint" style="margin:0">아직 댓글이 없어요.</p>';
+  if (atEnd) box.scrollTop = box.scrollHeight;
+}
+$('showDone').onchange = drawComments;
+$('cmts').onclick = async (e) => { const b = e.target.closest('[data-res]'); if (!b) return;
+  try { const j = await api('/' + encodeURIComponent(cur.id) + '/comments', { method: 'POST', body: JSON.stringify({ resolve: b.dataset.res, done: b.dataset.done === '1', by: me() }) });
+    const i = cur.comments.findIndex((c) => c.id === j.comment.id); if (i >= 0) cur.comments[i] = j.comment; drawComments(); } catch (e) { toast('처리하지 못했어요'); } };
+async function sendComment() { const t = $('cmtText').value.trim(); if (!t) return; if (!needName()) return;
+  $('cmtSend').disabled = true;
+  try { const j = await api('/' + encodeURIComponent(cur.id) + '/comments', { method: 'POST', body: JSON.stringify({ text: t, by: me() }) }); cur.comments.push(j.comment); $('cmtText').value = ''; drawComments(); $('cmts').scrollTop = 1e9; }
+  catch (e) { toast('댓글을 남기지 못했어요'); } finally { $('cmtSend').disabled = false; } }
+$('cmtSend').onclick = sendComment;
+$('cmtText').onkeydown = (e) => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); sendComment(); } };
+
+/* 복제·삭제 */
+$('copyBtn').onclick = async () => { if (!needName()) return; await flushSave();
+  try { const j = await api('', { method: 'POST', body: JSON.stringify({ from: cur.id, by: me() }) }); toast('복제했어요 · 기간·혜택만 고쳐주세요'); openPlan(j.item.id); } catch (e) { toast('복제하지 못했어요'); } };
+let delArm = 0;
+$('delBtn').onclick = async () => { const b = $('delBtn');
+  if (!b.classList.contains('arm')) { b.classList.add('arm'); b.textContent = '한 번 더 누르면 삭제'; clearTimeout(delArm); delArm = setTimeout(() => { b.classList.remove('arm'); b.textContent = '삭제'; }, 3500); return; }
+  clearTimeout(delArm); b.classList.remove('arm'); b.textContent = '삭제';
+  try { const pw = teamPw(); await api('/' + encodeURIComponent(cur.id), { method: 'DELETE', headers: pw ? { 'x-team-password': pw } : {} }); dirty = {}; toast('기획안을 삭제했어요'); showList(); }
+  catch (e) { toast(e.code === 'bad_password' ? '팀 비밀번호가 필요해요' : '삭제하지 못했어요'); } };
+
+/* 시작 */
+const qid = new URLSearchParams(location.search).get('id');
+if (qid && /^[a-z0-9-]{6,64}$/i.test(qid)) { loadList(); openPlan(qid); } else loadList();
+})();
+
+</script>
+</body>
+</html>
