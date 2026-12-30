@@ -379,8 +379,33 @@ function planFields(b) {
 }
 const planMeta = (f, m) => ({ ...m, title: f.title || "이름 없는 기획안", brand: f.brand || "", channel: f.channel || "", period: f.period || "", size: f.size || "", source: f.source || "", figma: f.figma ? 1 : 0 });
 const cmtRange = (pid) => [pid + ".", pid + "/"];
+const PLAN_LABEL = { draft: "작성중", client: "광고주 기획 확인 중", client_revise: "광고주 수정 요청", design: "디자인 제작 중", design_done: "소재 완성", final: "광고주 최종 확인 중", final_revise: "광고주 소재 수정 요청", done: "종료", review: "광고주 기획 확인 중", revise: "광고주 수정 요청", approved: "종료" };
+const PLAN_COLOR = { client_revise: "orange", final_revise: "orange", done: "green", design: "purple", design_done: "purple" };
+// 메일에 바로 붙여넣을 소재 완성 안내 문구 (제목의 '2701_' 같은 앞 번호와 ' · 시안1' 은 빼요)
+const mailName = (t) => String(t || "").replace(/\s*·\s*시안\s*\d+\s*$/, "").replace(/^\d{4}[_\s-]+/, "").replace(/_/g, " ").replace(/\s+/g, " ").trim();
+// 두레이 메신저 알림 (수신 웹훅 주소는 코드에 쓰지 않고 환경 변수 DOORAY_HOOK_URL 에서 읽어요)
+async function notifyDooray(env, origin, id, meta, fields, from, to, by, note) {
+  const hook = String(env.DOORAY_HOOK_URL || "");
+  if (!/^https:\/\/[a-z0-9.-]+\.dooray\.com\/services\/\S+$/i.test(hook)) return;
+  const lines = [`변경한 사람: ${by || "이름 없음"}`];
+  const info = [fields.brand, fields.channel, fields.period].filter(Boolean).join(" · ");
+  if (info) lines.push(`정보: ${info}`);
+  if (note) lines.push(`메모: ${note}`);
+  if (fields.figma && /^https?:\/\//.test(fields.figma)) lines.push(`피그마: ${fields.figma}`);
+  const head = `[${PLAN_LABEL[to] || to}] ${fields.title || meta.title || "기획안"}`;
+  const figma = fields.figma && /^https?:\/\/\S+$/.test(fields.figma) ? fields.figma : "";
+  const mail = to === "design_done" && figma
+    ? `\n\n📧 메일 문구 (복사해서 쓰세요)\n${mailName(fields.title || meta.title)} 소재 제작 완료되어 공유드립니다.\n[링크](${figma}) 확인 부탁드리며, 수정 필요한 부분은 말씀 부탁드립니다.`
+    : "";
+  const body = {
+    botName: "기획안 보드",
+    text: head + mail,
+    attachments: [{ title: `${PLAN_LABEL[from] || "작성중"} → ${PLAN_LABEL[to] || to}`, titleLink: `${origin}/plans.html?id=${encodeURIComponent(id)}`, text: lines.join("\n"), color: PLAN_COLOR[to] || "blue" }],
+  };
+  try { await fetch(hook, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body), signal: AbortSignal.timeout(5000) }); } catch (e) { /* 알림 실패는 상태 변경에 영향을 주지 않아요 */ }
+}
 
-async function plans(req, env, id, sub, password) {
+async function plans(req, env, id, sub, password, waitUntil) {
   const db = env.DB, url = new URL(req.url), now = Date.now();
   const readJson = async (max) => { const t = await req.text(); if (t.length > max) throw { status: 413 }; try { return JSON.parse(t) || {}; } catch { throw { status: 400 }; } };
   try {
@@ -476,6 +501,10 @@ async function plans(req, env, id, sub, password) {
       body.history = [...body.history, { status: b.status, by, time: now, note: clip(b.note, 300) }].slice(-50);
       const next = { ...meta, status: b.status, statusBy: by, statusAt: now, updated: now };
       await put(db, "plan", id, now, next, JSON.stringify(body));
+      if (!b.quiet && b.status !== meta.status) {
+        const job = notifyDooray(env, url.origin, id, meta, body.fields, meta.status, b.status, by, clip(b.note, 300));
+        if (waitUntil) waitUntil(job); else await job;
+      }
       return json({ ok: true, item: { id, ...next }, history: body.history });
     }
 
@@ -515,7 +544,7 @@ async function plans(req, env, id, sub, password) {
   }
 }
 
-export async function onRequest({ request, env, params }) {
+export async function onRequest({ request, env, params, waitUntil }) {
   const [area0, id0, sub0] = (params.path || []).map((s) => decodeURIComponent(s));
   if (area0 === "meta") {
     try { return await meta(request, env, id0, sub0); }
@@ -530,7 +559,7 @@ export async function onRequest({ request, env, params }) {
     if (area === "fonts") return await fonts(request, env, id, password);
     if (area === "works") return await works(request, env, id, password);
     if (area === "live") return await live(request, env, id, sub, password);
-    if (area === "plans") return await plans(request, env, id, sub, password);
+    if (area === "plans") return await plans(request, env, id, sub, password, waitUntil);
     if (area === "wimg" || area === "limg") {
       if (request.method === "GET") return okHash(id) ? await file(env, "img/" + id) : json({ code: "bad_request" }, 400);
       if (request.method === "PUT") {
