@@ -51,7 +51,7 @@ input:focus,textarea:focus,select:focus{outline:2px solid #FDA4AF;outline-offset
 .card b{font-size:14px;line-height:1.35}
 .card .sub{color:var(--muted);font-size:12px}
 .chip{display:inline-flex;align-items:center;gap:5px;border-radius:999px;padding:2px 9px;font-size:11.5px;font-weight:700;color:#fff;background:var(--st-draft);width:max-content}
-.chip.review{background:var(--st-review)}.chip.revise{background:var(--st-revise)}.chip.approved{background:var(--st-approved)}
+.chip.client,.chip.final{background:var(--st-review)}.chip.client_revise,.chip.final_revise{background:var(--st-revise)}.chip.design,.chip.design_done{background:#7C3AED}.chip.done{background:var(--st-approved)}
 .empty{grid-column:1/-1;background:var(--panel);border:1px dashed var(--line);border-radius:12px;padding:40px;text-align:center;color:var(--muted)}
 
 .dhead{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}
@@ -98,7 +98,13 @@ input:focus,textarea:focus,select:focus{outline:2px solid #FDA4AF;outline-offset
 .acts .btn{justify-content:center}
 .hist{list-style:none;margin:10px 0 0;padding:0;display:flex;flex-direction:column;gap:7px;max-height:220px;overflow:auto}
 .hist li{font-size:12px;border-left:3px solid var(--line);padding:1px 0 1px 8px}
-.hist li.review{border-color:var(--st-review)}.hist li.revise{border-color:var(--st-revise)}.hist li.approved{border-color:var(--st-approved)}
+.hist li.client,.hist li.final{border-color:var(--st-review)}.hist li.client_revise,.hist li.final_revise{border-color:var(--st-revise)}.hist li.design,.hist li.design_done{border-color:#7C3AED}.hist li.done{border-color:var(--st-approved)}
+.hist q a{color:#2563EB}
+.flow span.warn{background:#B45309;color:#fff}
+.figbar{display:flex;gap:8px;align-items:center;background:#F5F3FF;border:1px solid #DDD6FE;border-radius:10px;padding:8px 10px;margin:0 0 12px}.figbar b{white-space:nowrap;color:#5B21B6}.figbar input{flex:1}
+.ref.auto{outline:2px solid #FDA4AF}.ref .badge{position:absolute;top:4px;left:4px;background:#E11D48;color:#fff;font-size:10.5px;font-weight:700;border-radius:4px;padding:1px 6px}
+.edcopy{margin-top:10px;border:1px solid #E5E7EB;border-radius:6px;background:#FAFAFB}.edcopy .eh{display:flex;gap:6px;align-items:center;padding:6px 8px;border-bottom:1px solid #EEE}.edcopy .eh b{font-size:12.5px}.edcopy .eh .hint{flex:1;font-size:11px}.edcopy pre{margin:0;padding:8px;white-space:pre-wrap;font:12px/1.55 var(--ui);max-height:220px;overflow:auto;color:#222}
+.edsrcs{display:flex;flex-direction:column;gap:3px;margin-top:8px;font-size:12px;background:#FAFAFB;border:1px solid #E5E7EB;border-radius:6px;padding:7px 9px}.edsrcs b{font-size:12px}.edsrcs a{color:#2563EB;text-decoration:none}.edsrcs span{color:#666}
 .hist li q{display:block;color:var(--fg);quotes:none;margin-top:2px;white-space:pre-wrap}
 .cmts{display:flex;flex-direction:column;gap:8px;max-height:380px;overflow:auto;margin-bottom:8px}
 .cmt{border:1px solid var(--line);border-radius:9px;padding:8px 9px;font-size:12.5px}
@@ -114,6 +120,9 @@ input:focus,textarea:focus,select:focus{outline:2px solid #FDA4AF;outline-offset
 .modal .mbox{background:var(--panel);border-radius:14px;padding:18px;width:min(560px,100%);max-height:92vh;overflow:auto;display:flex;flex-direction:column;gap:10px}
 .modal .mbox h2{margin:0;font-size:16px}
 .modal .mbox label{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--muted)}
+.prog{height:8px;background:var(--stage);border-radius:99px;overflow:hidden}.prog i{display:block;height:100%;width:0;background:var(--accent);transition:width .2s}
+.imp-list{max-height:260px;overflow:auto;border:1px solid var(--line);border-radius:8px;padding:6px 10px;font-size:12px;line-height:1.8}
+.imp-list .skip{color:var(--muted);text-decoration:line-through}
 .modal.zoom .mbox{width:min(1100px,100%);padding:10px;background:#111}
 .modal.zoom img{max-width:100%;max-height:86vh;display:block;margin:auto}
 @media (prefers-reduced-motion:reduce){.toast,.card{transition:none}}
@@ -150,15 +159,16 @@ input:focus,textarea:focus,select:focus{outline:2px solid #FDA4AF;outline-offset
 <body>
 <nav class="sn" aria-label="사이트 메뉴">
   <a class="sn-brand" href="/"><span class="sn-logo">B</span><span><b>배너 스튜디오</b><small>NEOPHARM AD TEAM</small></span></a>
-  <div class="sn-tabs"><a class="sn-tab t-make" href="/"><span class="sn-ic"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></span><span><b>배너 만들기</b><small>템플릿으로 소재 제작</small></span></a><a class="sn-tab t-lib" href="/?lib=1"><span class="sn-ic"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg></span><span><b>라이브러리</b><small>상품컷 · 배경 이미지</small></span></a><a class="sn-tab t-plan" href="/plans.html" aria-current="page"><span class="sn-ic"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1"/><path d="M9 10h6M9 14h6M9 18h3"/></svg></span><span><b>기획안 보드</b><small>기획안 · 디자인 컨펌</small></span></a><a class="sn-tab t-gal" href="/gallery.html"><span class="sn-ic"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg></span><span><b>소재 갤러리</b><small>만든 소재 · 실제 성과</small></span></a><a class="sn-tab t-dash" href="/dashboard.html"><span class="sn-ic"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 6-7"/></svg></span><span><b>성과 대시보드</b><small>Meta 소재별 성과 순위</small></span></a></div>
+  <div class="sn-tabs"><a class="sn-tab t-make" href="/"><span class="sn-ic"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></span><span><b>배너 만들기</b><small>템플릿으로 소재 제작</small></span></a><a class="sn-tab t-lib" href="/?lib=1"><span class="sn-ic"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg></span><span><b>라이브러리</b><small>상품컷 · 배경 이미지</small></span></a><a class="sn-tab t-plan" href="/plans.html" aria-current="page"><span class="sn-ic"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1"/><path d="M9 10h6M9 14h6M9 18h3"/></svg></span><span><b>기획안 보드</b><small>기획안 · 진행 관리</small></span></a><a class="sn-tab t-gal" href="/gallery.html"><span class="sn-ic"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg></span><span><b>소재 갤러리</b><small>만든 소재 · 실제 성과</small></span></a><a class="sn-tab t-dash" href="/dashboard.html"><span class="sn-ic"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 6-7"/></svg></span><span><b>성과 대시보드</b><small>Meta 소재별 성과 순위</small></span></a></div>
   <div class="sn-right"><span class="sn-meta" id="status"></span><label for="myName" style="color:rgba(255,255,255,.75)">내 이름</label><input type="text" id="myName" maxlength="30" placeholder="이름" autocomplete="off" style="width:110px;border:1px solid rgba(255,255,255,.3);background:rgba(255,255,255,.1);color:#fff;border-radius:7px;padding:5px 8px;font-size:12px"><a class="sn-btn" href="/logout">로그아웃</a></div>
 </nav>
 <div class="pagehead" id="listHead">
   <div>
     <h1>기획안 보드</h1>
-    <p>기획안을 한곳에서 쓰고, 디자인팀 컨펌까지 받아요. 배너 시안은 편집기에서 연결해 두면 자동으로 바뀌어요.</p>
+    <p>기획안 작성 → 광고주 기획 컨펌 → 디자인 제작 → 광고주 최종 컨펌 → 종료까지 한곳에서 관리해요. 배너 시안은 편집기에서 연결해 두면 자동으로 바뀌어요.</p>
   </div>
-  <button class="btn primary" type="button" id="newBtn">＋ 새 기획안</button>
+  <div style="display:flex;gap:8px"><button class="btn" type="button" id="impBtn" title="Claude가 만든 기획안 백업 파일(.json)을 한 번에 가져와요">📦 백업 불러오기</button><button class="btn primary" type="button" id="newBtn">＋ 새 기획안</button></div>
+  <input type="file" id="impFile" accept=".json,application/json" hidden>
 </div>
 
 <section id="listView">
@@ -186,6 +196,7 @@ input:focus,textarea:focus,select:focus{outline:2px solid #FDA4AF;outline-offset
   </div>
 
   <div class="flow" id="flow"></div>
+  <div class="figbar" id="figmaBar" hidden><b>🎨 디자인 소재 (피그마)</b><input type="text" id="figmaIn" maxlength="500" placeholder="디자인팀이 공유한 피그마 소재 링크를 붙여넣어 주세요"><a class="btn small" id="figmaOpen" target="_blank" rel="noopener noreferrer" hidden>피그마에서 열기 ↗</a></div>
 
   <div class="dwrap">
     <article class="sheet" aria-label="기획안">
@@ -203,34 +214,42 @@ input:focus,textarea:focus,select:focus{outline:2px solid #FDA4AF;outline-offset
           <h3 class="tag">레퍼런스</h3>
           <div class="refs" id="refs"></div>
           <input type="file" id="refFile" accept="image/png,image/jpeg,image/webp" multiple hidden>
+          <div class="edcopy" id="edCopy" hidden><div class="eh"><b>소재 텍스트</b><span class="hint"></span><button class="btn small" type="button" id="edCopyBtn">복사</button></div><pre></pre></div>
         </div>
         <div class="col">
           <h3 class="tag">요청방향</h3>
-          <textarea data-f="direction" maxlength="3000" rows="7" placeholder="• ‘양껏 담아양! 새해 특가’ 폰트 양털 느낌으로 제작&#10;• MLE 크림 1+1 강조"></textarea>
+          <textarea data-f="direction" maxlength="3000" rows="7" placeholder="예) • 타이틀 폰트 양털 느낌으로 제작&#10;• MLE 크림 1+1 강조"></textarea>
           <h3 class="tag">사이즈</h3>
-          <input type="text" data-f="size" maxlength="80" placeholder="1080×1080">
+          <input type="text" data-f="size" maxlength="80" placeholder="예) 1080×1080">
           <h3 class="tag">디자인소스</h3>
-          <textarea data-f="sources" maxlength="3000" rows="5" placeholder="• 유로모니터 로고&#10;• AI 활용 메인이미지 (드라이브 링크)"></textarea>
+          <textarea data-f="sources" maxlength="3000" rows="5" placeholder="예) • 유로모니터 로고&#10;• AI 활용 메인이미지 (드라이브 링크)"></textarea>
           <div class="links" id="srcLinks"></div>
+          <div class="edsrcs" id="edSrcs" hidden></div>
+          <button class="btn small" type="button" id="edSrcFill" style="margin-top:6px" title="작업화면에서 사용한 소스의 받기 링크를 디자인소스 칸에 넣어요">↳ 작업화면 소스를 디자인소스에 넣기</button>
         </div>
         <div class="col td">
           <h3 class="tag">T&amp;D<small>(네오팜컨펌)</small></h3>
           <label class="red">제목 <span id="tdCount">(32자 이내)</span></label>
-          <input type="text" data-f="tdTitle" maxlength="64" placeholder="최대 55% 할인! 아토팜 공식몰 특가">
+          <input type="text" data-f="tdTitle" maxlength="64" placeholder="예) 최대 55% 할인! 아토팜 공식몰 특가">
           <label class="red">문구</label>
-          <textarea data-f="tdBody" maxlength="3000" rows="11" placeholder="오직 아토팜 공식몰에서만! 최대 55% 할인 특가&#10;⏰ 단 8일! 1/7(목)~1/14(목)"></textarea>
+          <textarea data-f="tdBody" maxlength="3000" rows="11" placeholder="예) 오직 아토팜 공식몰에서만! 최대 55% 할인 특가&#10;⏰ 단 8일! 1/7(목)~1/14(목)"></textarea>
         </div>
       </div>
     </article>
 
     <aside class="side" aria-label="컨펌과 댓글">
       <section class="box">
-        <h3>컨펌</h3>
+        <h3>진행 단계</h3>
         <div id="actions" class="acts"></div>
+        <div id="figmaBox" hidden>
+          <input type="text" id="figmaNew" maxlength="500" placeholder="https://www.figma.com/…">
+          <div class="row"><button class="btn" type="button" id="figmaCancel">취소</button><button class="btn primary" type="button" id="figmaSend">링크 등록</button></div>
+        </div>
         <div id="reviseBox" hidden>
           <textarea id="reviseNote" rows="3" maxlength="300" placeholder="수정할 내용을 적어주세요"></textarea>
-          <div class="row"><button class="btn" type="button" id="reviseCancel">취소</button><button class="btn warn" type="button" id="reviseSend">수정 요청 보내기</button></div>
+          <div class="row"><button class="btn" type="button" id="reviseCancel">취소</button><button class="btn warn" type="button" id="reviseSend">수정 요청 남기기</button></div>
         </div>
+        <label class="hint" style="display:flex;gap:6px;align-items:center;margin-top:8px">상태 직접 바꾸기<select id="stSel" style="flex:1;padding:4px 6px"></select></label>
         <ol class="hist" id="hist"></ol>
       </section>
       <section class="box">
@@ -251,9 +270,13 @@ input:focus,textarea:focus,select:focus{outline:2px solid #FDA4AF;outline-offset
 (() => {
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const ST = { draft: '작성중', review: '컨펌 요청', revise: '수정 요청', approved: '컨펌 완료' };
-const FLOW = ['draft', 'review', 'approved'];
-const TEXT_FIELDS = ['title', 'brand', 'channel', 'period', 'size', 'direction', 'sources', 'tdTitle', 'tdBody'];
+const ST = { draft: '작성중', client: '광고주 기획 확인 중', client_revise: '광고주 수정 요청', design: '디자인 제작 중', design_done: '소재 완성', final: '광고주 최종 확인 중', final_revise: '광고주 소재 수정 요청', done: '종료' };
+const LEGACY = { review: 'client', revise: 'client_revise', approved: 'done' };
+const norm = (s) => LEGACY[s] || (ST[s] ? s : 'draft');
+// 목록 탭 = 단계
+const STAGES = [['draft', '작성중', ['draft']], ['client', '광고주 기획 확인', ['client', 'client_revise']], ['design', '디자인 제작', ['design', 'design_done']], ['final', '광고주 최종 확인', ['final', 'final_revise']], ['done', '종료', ['done']]];
+const STEP = { draft: 0, client: 1, client_revise: 1, design: 2, design_done: 2, final: 3, final_revise: 3, done: 4 };
+const TEXT_FIELDS = ['title', 'brand', 'channel', 'period', 'size', 'direction', 'sources', 'tdTitle', 'tdBody', 'figma'];
 let items = [], tab = 'all', cur = null, dirty = {}, saveT = 0, pollT = 0, lastBannerAt = -1;
 let tT = 0; const toast = (m) => { const t = $('toast'); t.textContent = m; t.classList.add('show'); clearTimeout(tT); tT = setTimeout(() => t.classList.remove('show'), 2400); };
 const ago = (t) => { const s = Math.max(0, Math.round((Date.now() - t) / 1000)); if (s < 60) return '방금 전'; if (s < 3600) return `${Math.floor(s / 60)}분 전`; if (s < 86400) return `${Math.floor(s / 3600)}시간 전`; return `${Math.floor(s / 86400)}일 전`; };
@@ -281,16 +304,17 @@ async function loadList() {
   drawList();
 }
 function drawList() {
-  const counts = { all: items.length }; items.forEach((i) => { counts[i.status] = (counts[i.status] || 0) + 1; });
-  $('tabs').innerHTML = [['all', '전체'], ...Object.entries(ST)].map(([k, n]) => `<button class="tab" role="tab" type="button" data-t="${k}" aria-selected="${tab === k}">${n}<i>${counts[k] || 0}</i></button>`).join('');
+  const stageOf = (i) => (STAGES.find((g) => g[2].includes(norm(i.status))) || STAGES[0])[0];
+  const counts = { all: items.length }; items.forEach((i) => { const g = stageOf(i); counts[g] = (counts[g] || 0) + 1; });
+  $('tabs').innerHTML = [['all', '전체'], ...STAGES.map((g) => [g[0], g[1]])].map(([k, n]) => `<button class="tab" role="tab" type="button" data-t="${k}" aria-selected="${tab === k}">${n}<i>${counts[k] || 0}</i></button>`).join('');
   const b = $('fBrand').value, q = $('fQ').value.trim().toLowerCase();
-  const list = items.filter((i) => (tab === 'all' || i.status === tab) && (!b || i.brand === b) && (!q || [i.title, i.channel, i.brand, i.author].join(' ').toLowerCase().includes(q)))
+  const list = items.filter((i) => (tab === 'all' || stageOf(i) === tab) && (!b || i.brand === b) && (!q || [i.title, i.channel, i.brand, i.author].join(' ').toLowerCase().includes(q)))
     .sort((x, y) => (y.updated || 0) - (x.updated || 0));
   $('list').innerHTML = list.length ? list.map((i) => `<button class="card" type="button" data-id="${esc(i.id)}">
       <div class="th">${i.banner ? `<img alt="" loading="lazy" src="/api/plans/${encodeURIComponent(i.id)}/thumb?v=${i.bannerAt || 0}">` : '시안 없음'}</div>
-      <div class="bd"><span class="chip ${esc(i.status)}">${ST[i.status] || ''}</span><b>${esc(i.title)}</b>
+      <div class="bd"><span class="chip ${norm(i.status)}">${ST[norm(i.status)]}</span><b>${esc(i.title)}</b>
       <span class="sub">${esc([i.brand, i.channel, i.period].filter(Boolean).join(' · ') || '정보 없음')}</span>
-      <span class="sub">${esc(i.author || '이름 없음')} · ${ago(i.updated)} 수정${i.comments ? ` · 💬 ${i.comments}` : ''}</span></div></button>`).join('')
+      <span class="sub">${esc(i.author || '이름 없음')} · ${ago(i.updated)} 수정${i.comments ? ` · 💬 ${i.comments}` : ''}${i.figma ? ' · 🎨 피그마' : ''}</span></div></button>`).join('')
     : `<p class="empty">${items.length ? '조건에 맞는 기획안이 없어요.' : '아직 기획안이 없어요. 오른쪽 위 ‘＋ 새 기획안’으로 시작해 보세요.'}</p>`;
 }
 $('tabs').onclick = (e) => { const b = e.target.closest('.tab'); if (!b) return; tab = b.dataset.t; drawList(); };
@@ -339,13 +363,13 @@ async function refresh(first) {
     if (e.status === 404) { toast('삭제된 기획안이에요'); showList(); } else if (first) $('saveSt').textContent = '불러오지 못했어요';
     return; }
   if (!cur || cur.id !== id) return;
-  cur = { id, item: j.item, fields: j.fields || {}, history: j.history || [], comments: j.comments || [] };
+  cur = { id, item: j.item, fields: j.fields || {}, editor: j.editor || null, history: j.history || [], comments: j.comments || [] };
   // 다른 사람이 고친 칸은 반영하되, 내가 쓰고 있는 칸은 그대로 둬요
   TEXT_FIELDS.forEach((k) => { const el = k === 'title' ? $('dTitle') : document.querySelector(`[data-f="${k}"]`); if (!el || dirty[k] !== undefined || document.activeElement === el) return; const v = cur.fields[k] || ''; if (el.value !== v) el.value = v; });
   if (first) $('saveSt').textContent = j.item.editedBy ? `${j.item.editedBy} · ${ago(j.item.updated)} 수정` : '';
   if (dirty.refs !== undefined) cur.fields.refs = dirty.refs;
   if (!$('refs').contains(document.activeElement)) drawRefs();
-  drawLinks(); tdCount(); drawBanner(); drawStatus(); drawComments();
+  drawLinks(); tdCount(); drawBanner(); drawStatus(); drawComments(); drawEditor();
   $('editBtn').href = '/?plan=' + encodeURIComponent(id);
   document.title = (cur.fields.title || '기획안') + ' · 기획안 보드';
 }
@@ -353,36 +377,74 @@ function drawBanner() {
   const it = cur.item, b = $('banner');
   if (!it.banner) { b.innerHTML = `<div class="ph">아직 시안이 없어요.<br><b>✏️ 편집기에서 시안 수정</b>을 누르면 편집기가 열리고,<br>거기서 만든 배너가 여기로 자동 동기화돼요.</div>`; $('bannerInfo').textContent = ''; lastBannerAt = 0; return; }
   if (it.bannerAt !== lastBannerAt) { lastBannerAt = it.bannerAt; b.innerHTML = `<img alt="기획안 시안" src="/api/plans/${encodeURIComponent(cur.id)}/full?v=${it.bannerAt}">`; }
-  $('bannerInfo').innerHTML = `편집기에서 자동 동기화 · ${esc(it.bannerBy || '')} ${ago(it.bannerAt)} · <a href="/api/plans/${encodeURIComponent(cur.id)}/full?v=${it.bannerAt}" download="${esc((cur.fields.title || '기획안').replace(/[\\/:*?"<>|]/g, '_'))}.jpg">시안 이미지 받기</a>`;
+  $('bannerInfo').innerHTML = `${it.imageOnly ? '백업으로 가져온 시안 이미지' : '편집기에서 자동 동기화'} · ${esc(it.bannerBy || '')} ${ago(it.bannerAt)} · <a href="/api/plans/${encodeURIComponent(cur.id)}/full?v=${it.bannerAt}" download="${esc((cur.fields.title || '기획안').replace(/[\\/:*?"<>|]/g, '_'))}.jpg">시안 이미지 받기</a>`;
 }
 $('banner').onclick = (e) => { const im = e.target.closest('img'); if (im) zoom(im.src); };
 function zoom(src) { modal(`<img alt="" src="${esc(src)}">`, 'zoom'); }
 
 /* 상태와 컨펌 */
 function drawStatus() {
-  const s = cur.item.status || 'draft', st = $('dStatus'); st.className = 'chip ' + s; st.textContent = ST[s];
-  const idx = s === 'revise' ? 1 : FLOW.indexOf(s);
-  $('flow').innerHTML = [['draft', '① 작성중'], ['review', s === 'revise' ? '② 수정 요청' : '② 디자인팀 컨펌 요청'], ['approved', '③ 컨펌 완료']]
-    .map(([k, n], i) => `<span class="${i < idx || s === 'approved' && i <= idx ? 'done' : ''} ${i === idx && s !== 'approved' ? 'cur' : ''}">${i < idx || s === 'approved' ? '✓ ' : ''}${n}</span>`).join('');
-  const A = (label, cls, to) => `<button class="btn ${cls}" type="button" data-to="${to}">${label}</button>`;
-  $('actions').innerHTML = s === 'draft' ? A('디자인팀에 컨펌 요청', 'primary', 'review')
-    : s === 'revise' ? A('수정 반영 · 다시 컨펌 요청', 'primary', 'review') + A('작성중으로 돌리기', '', 'draft')
-    : s === 'review' ? A('✓ 컨펌 완료', 'ok', 'approved') + A('수정 요청', 'warn', '#revise') + A('요청 취소 · 작성중으로', '', 'draft')
-    : A('다시 수정하기 (작성중으로)', '', 'draft');
-  $('hist').innerHTML = cur.history.slice().reverse().map((h) => `<li class="${esc(h.status)}"><b>${ST[h.status] || ''}</b> · ${esc(h.by || '이름 없음')} · ${when(h.time)}${h.note ? `<q>${esc(h.note)}</q>` : ''}</li>`).join('');
+  const s = norm(cur.item.status), st = $('dStatus'); st.className = 'chip ' + s; st.textContent = ST[s];
+  const idx = STEP[s], warn = /revise/.test(s);
+  $('flow').innerHTML = ['① 기획안 작성', '② 광고주 기획 컨펌', '③ 디자인 제작', '④ 광고주 최종 컨펌', '⑤ 종료']
+    .map((n, i) => `<span class="${i < idx || s === 'done' ? 'done' : ''} ${i === idx && s !== 'done' ? 'cur' : ''} ${i === idx && warn ? 'warn' : ''}">${i < idx || s === 'done' ? '✓ ' : ''}${n}${i === idx && warn ? ' · 수정 요청' : ''}</span>`).join('');
+  const A = (label, cls, to, extra = '') => `<button class="btn ${cls}" type="button" data-to="${to}" ${extra}>${label}</button>`;
+  const acts = {
+    draft: A('광고주에게 기획안 공유했어요', 'primary', 'client'),
+    client: A('✓ 광고주 컨펌 · 디자인팀에 제작 요청', 'ok', 'design') + A('광고주 수정 요청 적기', 'warn', '#note:client_revise'),
+    client_revise: A('수정 반영 · 광고주에게 다시 공유', 'primary', 'client') + A('작성중으로 돌리기', '', 'draft'),
+    design: A('🎨 소재 완성 · 피그마 링크 등록', 'primary', '#figma'),
+    design_done: A('광고주에게 최종 소재 공유했어요', 'primary', 'final') + A('피그마 링크 바꾸기', '', '#figma'),
+    final: A('✓ 최종 컨펌 완료 · 종료', 'ok', 'done') + A('광고주 소재 수정 요청 적기', 'warn', '#note:final_revise'),
+    final_revise: A('디자인팀에 수정 요청', 'primary', 'design'),
+    done: A('다시 열기 (광고주 최종 확인으로)', '', 'final'),
+  };
+  $('actions').innerHTML = `<p class="hint" style="margin:0 0 2px">지금 단계: <b>${ST[s]}</b></p>` + acts[s];
+  $('hist').innerHTML = cur.history.slice().reverse().map((h) => `<li class="${norm(h.status)}"><b>${ST[norm(h.status)]}</b> · ${esc(h.by || '이름 없음')} · ${when(h.time)}${h.note ? `<q>${linkify(h.note)}</q>` : ''}</li>`).join('');
+  $('stSel').value = s;
+  drawFigma();
 }
-$('actions').onclick = async (e) => { const b = e.target.closest('[data-to]'); if (!b) return;
-  if (b.dataset.to === '#revise') { $('reviseBox').hidden = false; $('reviseNote').focus(); return; }
-  setStatus(b.dataset.to, ''); };
+function linkify(t) { return esc(t).replace(/https?:\/\/[^\s<>"']+/g, (u) => `<a href="${u}" target="_blank" rel="noopener noreferrer">${u.length > 60 ? u.slice(0, 60) + '…' : u}</a>`); }
+function drawFigma() {
+  const u = (cur.fields.figma || '').trim(), box = $('figmaBar');
+  box.hidden = !u && !['design', 'design_done', 'final', 'final_revise', 'done'].includes(norm(cur.item.status));
+  if (document.activeElement !== $('figmaIn') && dirty.figma === undefined) $('figmaIn').value = u;
+  $('figmaOpen').hidden = !/^https?:\/\//.test(u); $('figmaOpen').href = /^https?:\/\//.test(u) ? u : '#';
+}
+let noteTo = '';
+$('actions').onclick = async (e) => { const b = e.target.closest('[data-to]'); if (!b) return; const to = b.dataset.to;
+  if (to.startsWith('#note:')) { noteTo = to.slice(6); $('reviseBox').hidden = false; $('reviseNote').placeholder = noteTo === 'final_revise' ? '광고주가 요청한 소재 수정사항을 적어주세요' : '광고주가 요청한 기획안 수정사항을 적어주세요'; $('reviseNote').focus(); return; }
+  if (to === '#figma') { $('figmaBox').hidden = false; $('figmaNew').value = cur.fields.figma || ''; $('figmaNew').focus(); return; }
+  setStatus(to, ''); };
 $('reviseCancel').onclick = () => { $('reviseBox').hidden = true; };
-$('reviseSend').onclick = () => { const n = $('reviseNote').value.trim(); if (!n) { $('reviseNote').focus(); toast('수정할 내용을 적어주세요'); return; } setStatus('revise', n); };
+$('reviseSend').onclick = () => { const n = $('reviseNote').value.trim(); if (!n) { $('reviseNote').focus(); toast('수정사항을 적어주세요'); return; } setStatus(noteTo || 'client_revise', n); };
+$('figmaCancel').onclick = () => { $('figmaBox').hidden = true; };
+$('figmaSend').onclick = async () => { const u = $('figmaNew').value.trim();
+  if (!/^https?:\/\/\S+$/.test(u)) { $('figmaNew').focus(); toast('피그마 소재 링크(https://…)를 붙여넣어 주세요'); return; }
+  dirty.figma = u; await flushSave(); cur.fields.figma = u; $('figmaBox').hidden = true;
+  if (norm(cur.item.status) === 'design') await setStatus('design_done', '피그마 소재 링크: ' + u); else { drawFigma(); toast('피그마 링크를 바꿨어요'); } };
+$('figmaIn').addEventListener('input', () => onField('figma', $('figmaIn').value.trim()));
+$('stSel').onchange = () => { const v = $('stSel').value; if (v !== norm(cur.item.status)) setStatus(v, '상태 직접 변경'); };
 async function setStatus(to, note) {
   if (!needName()) return; await flushSave();
   try { const j = await api('/' + encodeURIComponent(cur.id) + '/status', { method: 'POST', body: JSON.stringify({ status: to, by: me(), note }) });
     cur.item = j.item; cur.history = j.history; $('reviseBox').hidden = true; $('reviseNote').value = ''; drawStatus();
-    toast({ review: '컨펌을 요청했어요', revise: '수정을 요청했어요', approved: '컨펌 완료했어요', draft: '작성중으로 돌렸어요' }[to]); }
+    toast({ client: '광고주 기획 확인 단계로 바꿨어요', client_revise: '광고주 수정 요청을 남겼어요', design: '디자인 제작 단계로 넘겼어요', design_done: '소재 완성 · 피그마 링크를 남겼어요', final: '광고주 최종 확인 단계로 바꿨어요', final_revise: '광고주 소재 수정 요청을 남겼어요', done: '종료했어요', draft: '작성중으로 돌렸어요' }[to] || '상태를 바꿨어요'); }
   catch (e) { toast('상태를 바꾸지 못했어요. 잠시 뒤 다시 해주세요'); }
 }
+
+/* 작업화면(편집기)에서 함께 온 것: 레퍼런스 · 소재 텍스트 · 사용한 소스 */
+function drawEditor() {
+  const ed = cur.editor || {};
+  const box = $('edCopy'); box.hidden = !ed.copy;
+  if (ed.copy) { box.querySelector('pre').textContent = ed.copy; box.querySelector('.hint').textContent = `작업화면에서 자동 · ${ago(ed.at)}`; }
+  const sl = $('edSrcs'), srcs = ed.srcs || []; sl.hidden = !srcs.length; $('edSrcFill').hidden = !srcs.length;
+  sl.innerHTML = srcs.length ? `<b>작업화면에서 사용한 소스</b>` + srcs.map((x) => x.url ? `<a href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.kind ? x.kind + ' · ' : '')}${esc(x.name)} ⬇</a>` : `<span>${esc(x.kind ? x.kind + ' · ' : '')}${esc(x.name)} (라이브러리에 없음)</span>`).join('') : '';
+}
+$('edCopyBtn').onclick = async () => { const t = (cur.editor && cur.editor.copy) || ''; try { await navigator.clipboard.writeText(t); toast('소재 텍스트를 복사했어요'); } catch (e) { toast('복사하지 못했어요'); } };
+$('edSrcFill').onclick = () => { const srcs = (cur.editor && cur.editor.srcs) || []; if (!srcs.length) return;
+  const el = document.querySelector('[data-f="sources"]'), add = srcs.map((x) => `• ${x.kind ? x.kind + ': ' : ''}${x.name}${x.url ? ' ' + x.url : ''}`).filter((l) => !el.value.includes(l.split(' http')[0].replace('• ', '')));
+  if (!add.length) { toast('이미 다 들어 있어요'); return; } el.value = (el.value.trim() ? el.value.trimEnd() + '\n' : '') + add.join('\n'); onField('sources', el.value); toast(`${add.length}개를 디자인소스에 넣었어요`); };
 
 /* 칸 자동 저장 */
 function onField(k, v) { dirty[k] = v; clearTimeout(saveT); $('saveSt').textContent = '저장 중…'; saveT = setTimeout(flushSave, 900); if (k === 'tdTitle') tdCount(); if (k === 'sources') drawLinks(); }
@@ -403,8 +465,8 @@ function drawLinks() { const v = document.querySelector('[data-f="sources"]').va
 
 /* 레퍼런스: 이미지는 팀 이미지 저장소(/api/limg)에 한 번만 올라가요 */
 function drawRefs() {
-  const refs = cur.fields.refs || [];
-  $('refs').innerHTML = refs.map((r, i) => `<div class="ref"><img alt="레퍼런스 ${i + 1}" loading="lazy" src="/api/limg/${esc(r.hash)}"><button class="x" type="button" data-del="${i}" aria-label="레퍼런스 빼기">×</button><input type="text" maxlength="40" value="${esc(r.note || '')}" data-note="${i}" placeholder="메모 (예: 전체 색감)"></div>`).join('')
+  const refs = cur.fields.refs || [], er = cur.editor && cur.editor.ref;
+  $('refs').innerHTML = (er ? `<div class="ref auto"><img alt="작업화면 레퍼런스" loading="lazy" src="/api/limg/${esc(er.hash)}"><span class="badge">작업화면</span><input type="text" readonly value="${esc(['레퍼런스', er.name].filter(Boolean).join(' · '))}" title="${esc([er.name, er.note].filter(Boolean).join(' · '))}"></div>` : '') + refs.map((r, i) => `<div class="ref"><img alt="레퍼런스 ${i + 1}" loading="lazy" src="/api/limg/${esc(r.hash)}"><button class="x" type="button" data-del="${i}" aria-label="레퍼런스 빼기">×</button><input type="text" maxlength="40" value="${esc(r.note || '')}" data-note="${i}" placeholder="메모 (예: 전체 색감)"></div>`).join('')
     + (refs.length < 8 ? '<button class="refadd" type="button" id="refAdd">＋ 레퍼런스 추가<br><span class="hint">클릭하거나 이미지를 끌어다 놓기</span></button>' : '');
 }
 $('refs').onclick = (e) => {
@@ -464,6 +526,52 @@ $('delBtn').onclick = async () => { const b = $('delBtn');
   try { const pw = teamPw(); await api('/' + encodeURIComponent(cur.id), { method: 'DELETE', headers: pw ? { 'x-team-password': pw } : {} }); dirty = {}; toast('기획안을 삭제했어요'); showList(); }
   catch (e) { toast(e.code === 'bad_password' ? '팀 비밀번호가 필요해요' : '삭제하지 못했어요'); } };
 
+
+/* ---------- 백업 불러오기 (피그마 기획안 → 기획안 보드) ---------- */
+$('impBtn').onclick = () => { if (needName()) $('impFile').click(); };
+$('impFile').onchange = async () => {
+  const f = $('impFile').files[0]; $('impFile').value = ''; if (!f) return;
+  let data; try { data = JSON.parse(await f.text()); } catch (e) { toast('백업 파일을 읽지 못했어요'); return; }
+  if (!data || data.format !== 'banner-studio-plan-backup' || !Array.isArray(data.plans)) { toast('기획안 백업 파일이 아니에요'); return; }
+  await loadList();
+  const have = new Set(items.map((i) => i.source).filter(Boolean));
+  const todo = data.plans.filter((p) => !have.has(p.source)), skip = data.plans.length - todo.length;
+  const m = modal(`<h2>📦 기획안 백업 불러오기</h2>
+    <p class="hint" style="margin:0">${data.plans.length}개 중 <b>${todo.length}개</b>를 새로 가져와요.${skip ? ` 이미 가져온 ${skip}개는 건너뛰어요.` : ''}</p>
+    <div class="imp-list">${data.plans.map((p) => `<div class="${have.has(p.source) ? 'skip' : ''}">${esc(p.title)}</div>`).join('')}</div>
+    <label>가져온 기획안 상태<select id="impSt"><option value="done">종료 (지난 기획안 보관용)</option><option value="draft">작성중</option></select></label>
+    <div class="prog" hidden id="impProg"><i></i></div><p class="hint" id="impMsg" style="margin:0"></p>
+    <div class="row"><button class="btn" type="button" data-close id="impClose">닫기</button><button class="btn primary" type="button" id="impGo" ${todo.length ? '' : 'disabled'}>가져오기</button></div>`);
+  m.querySelector('#impGo').onclick = async () => {
+    const st = m.querySelector('#impSt').value, go = m.querySelector('#impGo'), bar = m.querySelector('#impProg'), msg = m.querySelector('#impMsg');
+    go.disabled = true; m.querySelector('#impClose').disabled = true; bar.hidden = false; let ok = 0, fail = [];
+    for (const [k, p] of todo.entries()) {
+      msg.textContent = `${k + 1}/${todo.length} · ${p.title}`; bar.firstChild.style.width = `${Math.round(k / todo.length * 100)}%`;
+      try { await importOne(p, st); ok++; } catch (e) { fail.push(p.title); }
+    }
+    bar.firstChild.style.width = '100%';
+    msg.innerHTML = `${ok}개를 가져왔어요.${fail.length ? `<br>가져오지 못한 ${fail.length}개: ${fail.map(esc).join(', ')} · 다시 불러오면 이어서 가져와요` : ''}`;
+    m.querySelector('#impClose').disabled = false; loadList();
+  };
+};
+const dataBlob = async (u) => (await fetch(u)).blob();
+async function thumbOf(u) { const bmp = await createImageBitmap(await dataBlob(u)), k = Math.min(1, 420 / Math.max(bmp.width, bmp.height)), c = document.createElement('canvas');
+  c.width = Math.round(bmp.width * k); c.height = Math.round(bmp.height * k); const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.drawImage(bmp, 0, 0, c.width, c.height); return c.toDataURL('image/jpeg', 0.8); }
+async function importOne(p, status) {
+  const by = me(), fields = {}; ['title', 'brand', 'channel', 'period', 'size', 'direction', 'sources', 'tdTitle', 'tdBody', 'source'].forEach((k) => { if (p[k]) fields[k] = p[k]; });
+  const j = await api('', { method: 'POST', body: JSON.stringify({ ...fields, by }) }); const id = encodeURIComponent(j.item.id);
+  const refs = [];
+  for (const r of (p.refs || []).slice(0, 8)) {
+    const b = await dataBlob(r.img), h = [...new Uint8Array(await crypto.subtle.digest('SHA-256', await b.arrayBuffer()))].map((x) => x.toString(16).padStart(2, '0')).join('');
+    const res = await fetch('/api/limg/' + h, { method: 'PUT', headers: { 'content-type': 'image/jpeg' }, body: b }); if (!res.ok) throw 0;
+    refs.push({ hash: h, note: String(r.note || '').slice(0, 40) });
+  }
+  if (refs.length) await api('/' + id, { method: 'PATCH', body: JSON.stringify({ fields: { refs }, by }) });
+  if (p.banner) await api('/' + id + '/image', { method: 'PUT', body: JSON.stringify({ full: p.banner, thumb: await thumbOf(p.banner), by }) });
+  if (status === 'done') await api('/' + id + '/status', { method: 'POST', body: JSON.stringify({ status: 'done', by, note: '피그마 기획안 백업에서 가져옴' }) });
+}
+
+$('stSel').innerHTML = Object.entries(ST).map(([k, n]) => `<option value="${k}">${n}</option>`).join('');
 /* 시작 */
 const qid = new URLSearchParams(location.search).get('id');
 if (qid && /^[a-z0-9-]{6,64}$/i.test(qid)) { loadList(); openPlan(qid); } else loadList();
