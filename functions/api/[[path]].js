@@ -19,6 +19,7 @@
 //   GET    /api/fonts                팀 폰트 목록   GET /api/fonts/:id 파일   POST /api/fonts?family=&weight=&style=&name= (본문 = 폰트 파일)   DELETE /api/fonts/:id
 //   기획안 보드 ─ GET /api/plans 목록 · POST /api/plans 새 기획안({from} 이면 복제) · GET|PATCH|DELETE /api/plans/:id
 //               GET /api/plans/:id/thumb · /full 시안 이미지 · GET|PUT /api/plans/:id/banner 편집기 상태(자동 동기화)
+//               PUT /api/plans/:id/image 완성 이미지만 시안으로 (백업 가져오기)
 //               POST /api/plans/:id/status {status,by,note} · POST /api/plans/:id/comments {by,text} 또는 {resolve,done}
 //   GET    /api/meta/data · POST /api/meta/refresh · GET /api/meta/img/:adId   Meta 성과 (아래 meta() 참고)
 
@@ -364,9 +365,10 @@ async function meta(req, env, id, sub) {
 
 
 /* ---------- 기획안 보드 ---------- */
-// 상태: 작성중 → 컨펌 요청 → (수정 요청) → 컨펌 완료
-const PLAN_STATUS = ["draft", "review", "revise", "approved"];
-const PLAN_TEXT = { title: 60, brand: 20, channel: 30, period: 40, size: 80, direction: 3000, sources: 3000, tdTitle: 64, tdBody: 3000, memo: 1000 };
+// 상태: 작성중 → 광고주 기획 확인(수정 요청) → 디자인 제작 → 소재 완성(피그마 링크) → 광고주 최종 확인(수정 요청) → 종료
+// (review·revise·approved 는 예전 이름이라 그대로 받아요)
+const PLAN_STATUS = ["draft", "client", "client_revise", "design", "design_done", "final", "final_revise", "done", "review", "revise", "approved"];
+const PLAN_TEXT = { title: 60, brand: 20, channel: 30, period: 40, size: 80, direction: 3000, sources: 3000, tdTitle: 64, tdBody: 3000, memo: 1000, source: 200, figma: 500 };
 const MAX_PLAN_IMG = 900 * 1024;
 function jpegOk(d, max) { const b = jpegBytes(d); return b && b.length > 3 && b.length <= max && b[0] === 0xff && b[1] === 0xd8 && b[2] === 0xff ? b : null; }
 function planFields(b) {
@@ -375,7 +377,7 @@ function planFields(b) {
   if (b && Array.isArray(b.refs)) out.refs = b.refs.filter((r) => r && okHash(r.hash)).slice(0, 8).map((r) => ({ hash: r.hash, note: clip(r.note, 40) }));
   return out;
 }
-const planMeta = (f, m) => ({ ...m, title: f.title || "이름 없는 기획안", brand: f.brand || "", channel: f.channel || "", period: f.period || "", size: f.size || "" });
+const planMeta = (f, m) => ({ ...m, title: f.title || "이름 없는 기획안", brand: f.brand || "", channel: f.channel || "", period: f.period || "", size: f.size || "", source: f.source || "", figma: f.figma ? 1 : 0 });
 const cmtRange = (pid) => [pid + ".", pid + "/"];
 
 async function plans(req, env, id, sub, password) {
@@ -412,7 +414,7 @@ async function plans(req, env, id, sub, password) {
     if (req.method === "GET" && !sub) {
       const [a, z] = cmtRange(id);
       const { results } = await db.prepare("SELECT id, meta FROM items WHERE ns='pcm' AND id>? AND id<? ORDER BY t ASC LIMIT 500").bind(a, z).all();
-      return json({ ok: true, item: { id, ...meta }, fields: body.fields, history: body.history.slice(-50), comments: results.map((r) => ({ id: r.id, ...parse(r.meta) })) });
+      return json({ ok: true, item: { id, ...meta }, fields: body.fields, editor: body.editor || null, history: body.history.slice(-50), comments: results.map((r) => ({ id: r.id, ...parse(r.meta) })) });
     }
     if (req.method === "GET" && sub === "thumb") {
       const r = await db.prepare("SELECT bin FROM items WHERE ns='plan' AND id=?").bind(id).first();
@@ -436,7 +438,24 @@ async function plans(req, env, id, sub, password) {
       if (!full) return json({ code: "bad_type" }, 415);
       const imgs = b.imgs && typeof b.imgs === "object" ? b.imgs : null;
       await put(db, "pban", id, now, { updated: now, by: clip(b.by, 30) }, JSON.stringify({ state: b.state, imgs }), full);
-      const next = { ...meta, banner: true, bannerAt: now, bannerBy: clip(b.by, 30), cid: okId(b.cid) ? b.cid : meta.cid || "", updated: now };
+      // 작업화면의 소재 텍스트 · 사용한 소스 · 레퍼런스도 기획안에 함께 남겨요
+      const srcs = Array.isArray(b.srcs) ? b.srcs.slice(0, 30).map((x) => ({ kind: clip(x && x.kind, 10), name: clip(x && x.name, 80), url: /^https:\/\/[^\s"<>]+$/.test(String(x && x.url || "")) ? clip(x.url, 300) : "" })).filter((x) => x.name) : [];
+      const ref = b.ref && okHash(b.ref.hash) ? { hash: b.ref.hash, name: clip(b.ref.name, 60), note: clip(b.ref.note, 80) } : null;
+      body.editor = { copy: clip(b.copy, 3000), srcs, ref, at: now };
+      if (!String(body.fields.sources || "").trim() && srcs.length)
+        body.fields.sources = srcs.map((x) => `• ${x.kind ? x.kind + ": " : ""}${x.name}${x.url ? " " + x.url : ""}`).join("\n");
+      const next = { ...meta, banner: true, imageOnly: false, bannerAt: now, bannerBy: clip(b.by, 30), cid: okId(b.cid) ? b.cid : meta.cid || "", updated: now };
+      await put(db, "plan", id, now, next, JSON.stringify(body), thumb);
+      return json({ ok: true, bannerAt: now });
+    }
+
+    // 백업 가져오기: 편집기 상태 없이 완성 이미지만 시안으로 저장해요 (편집기에서 열면 배경 이미지로 열려요)
+    if (req.method === "PUT" && sub === "image") {
+      const b = await readJson(2 * MAX_PLAN_IMG + 300 * 1024);
+      const full = jpegOk(b.full, MAX_PLAN_IMG), thumb = jpegOk(b.thumb, 200 * 1024);
+      if (!full) return json({ code: "bad_type" }, 415);
+      await put(db, "pban", id, now, { updated: now, by: clip(b.by, 30) }, JSON.stringify({ state: null, image: true }), full);
+      const next = { ...meta, banner: true, imageOnly: true, bannerAt: now, bannerBy: clip(b.by, 30), updated: now };
       await put(db, "plan", id, now, next, null, thumb);
       return json({ ok: true, bannerAt: now });
     }
