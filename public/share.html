@@ -44,6 +44,16 @@ button,input,textarea,select{font:inherit;color:inherit}
 .btn[disabled]{opacity:.5;cursor:default}
 .figma{display:flex;gap:8px;align-items:center;margin-top:10px;background:#F5F3FF;border:1px solid #DDD6FE;border-radius:10px;padding:10px}
 .figma b{color:#5B21B6;flex:1}
+.bsx{margin-top:12px;border:1px solid #EEF0F3;border-radius:10px;padding:10px;background:#FAFBFC}
+.bsx .bh{display:flex;align-items:center;gap:8px;margin-bottom:8px}.bsx .bh h3{font-size:13px;margin:0}
+.bsx .seg{display:inline-flex;border:1px solid var(--line);border-radius:7px;overflow:hidden;background:#fff}
+.bsx .seg button{border:0;background:none;padding:3px 12px;font-weight:700;color:var(--muted);cursor:pointer;font-size:12px}
+.bsx .seg button[aria-selected="true"]{background:#111;color:#fff}
+.bsx .top2{display:grid;grid-template-columns:var(--mw,180px) 1fr;gap:12px;align-items:start}
+.bsx .im{background:#fff;border:1px dashed #C7CEDB;border-radius:6px;overflow:hidden;display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:11.5px;text-align:center}
+.bsx .im img{width:100%;height:100%;object-fit:cover;display:block}
+.bsx .sub{color:#DC2626;font-size:12.5px}.bsx .tt{color:#1D4ED8;font-weight:700;font-size:16px;line-height:1.35}.bsx .ds{font-size:13px;color:#374151}
+.bsx .th{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}.bsx .th p{margin:4px 0 0;text-align:center;font-size:12.5px}
 .sec{margin-top:12px}.sec h3{font-size:13px;margin:0 0 4px;color:#111}
 .sec .box{white-space:pre-wrap;word-break:break-word;background:#FAFBFC;border:1px solid #EEF0F3;border-radius:8px;padding:9px 11px;font-size:13.5px}
 .td-title{font-weight:700;font-size:15px}
@@ -83,6 +93,7 @@ input:focus,textarea:focus{outline:2px solid #FDA4AF;border-color:#FB7185}
         <div class="stage" id="stage"><div class="inner" id="inner"><img id="img" alt="기획안 시안"></div></div>
         <p class="hint" id="imgHint" style="margin:6px 0 0"></p>
         <div class="figma" id="figma" hidden><b>🎨 디자인 소재 (피그마)</b><a class="btn" id="figmaA" target="_blank" rel="noopener noreferrer">피그마에서 보기 ↗</a></div>
+        <div class="bsx" id="bsx" hidden><div class="bh"><h3>브랜드검색 구성</h3><div class="seg" id="bsxDev" role="tablist" aria-label="기기"></div></div><div id="bsxBody"></div></div>
         <div class="sec"><h3>T&amp;D 제목</h3><div class="box td-title" id="tdTitle"></div></div>
         <div class="sec"><h3>T&amp;D 문구</h3><div class="box" id="tdBody"></div></div>
         <div class="sec" id="dirSec"><h3>요청방향</h3><div class="box" id="dir"></div></div>
@@ -140,6 +151,21 @@ async function load() {
   if (!r.ok) return fail('찾을 수 없는 링크예요. 공유가 중지되었거나 주소가 바뀌었을 수 있어요.');
   D = await r.json(); draw();
 }
+// 브랜드검색 구성 (메인이미지 + 썸네일 3개)
+const BSX = { pc: { main: [472, 472], th: [232, 152], mw: 180 }, mo: { main: [208, 208], th: [240, 240], mw: 120 } };
+let bsxDev = null;
+function drawBsx(b) {
+  const has = (s) => s && ((s.main && (s.main.hash || s.main.title)) || (s.th || []).some((t) => t && (t.hash || t.text)));
+  const devs = ['pc', 'mo'].filter((d) => b && has(b[d]));
+  $('bsx').hidden = !devs.length; if (!devs.length) return;
+  if (!devs.includes(bsxDev)) bsxDev = devs.includes(b.dev) ? b.dev : devs[0];
+  $('bsxDev').innerHTML = devs.map((d) => `<button type="button" role="tab" data-d="${d}" aria-selected="${d === bsxDev}">${d.toUpperCase()}</button>`).join('');
+  const c = BSX[bsxDev], s = b[bsxDev], m = s.main || {};
+  const im = (h, w, hh, label) => `<div class="im" style="aspect-ratio:${w}/${hh}">${h ? `<img alt="${esc(label)}" loading="lazy" src="/api/share/${token}/img?h=${esc(h)}">` : `${esc(label)}<br>${w}×${hh}`}</div>`;
+  $('bsxBody').innerHTML = `<div class="top2" style="--mw:${c.mw}px">${im(m.hash, c.main[0], c.main[1], '메인이미지')}<div>${m.sub ? `<div class="sub">${esc(m.sub)}</div>` : ''}<div class="tt">${esc(m.title || '')}</div>${[m.d1, m.d2].filter(Boolean).map((x) => `<div class="ds">${esc(x)}</div>`).join('')}${m.bottom ? `<div class="ds" style="color:var(--muted)">하단: ${esc(m.bottom)}</div>` : ''}</div></div>`
+    + `<div class="th">${(s.th || []).map((t, i) => `<div>${im(t && t.hash, c.th[0], c.th[1], '썸네일 ' + (i + 1))}<p>${esc((t && t.text) || '')}</p></div>`).join('')}</div>`;
+}
+document.addEventListener('click', (e) => { const x = e.target.closest('#bsxDev [data-d]'); if (!x) return; bsxDev = x.dataset.d; drawBsx((cur && cur.fields || {}).bsl); });
 function fail(msg) { $('main').hidden = true; $('err').hidden = false; $('err').textContent = msg; }
 function draw() {
   $('err').hidden = true; $('main').hidden = false;
@@ -159,6 +185,7 @@ function draw() {
   $('tdTitle').textContent = f.tdTitle || '—'; $('tdBody').textContent = f.tdBody || '—';
   $('dir').textContent = f.direction || ''; $('dirSec').hidden = !f.direction;
   $('size').textContent = f.size || ''; $('sizeSec').hidden = !f.size;
+  drawBsx(f.bsl);
   // 안내
   const n = $('notice');
   if (D.waiting) { n.className = 'notice wait'; n.innerHTML = D.stage === 'final' ? '🎨 <b>최종 소재</b>가 준비됐어요. 확인 후 컨펌하시거나 수정할 곳을 찍어 남겨 주세요.' : '📋 <b>기획안</b>을 확인해 주세요. 괜찮으면 컨펌, 고칠 곳이 있으면 위치를 찍어 수정 요청을 남겨 주세요.'; }

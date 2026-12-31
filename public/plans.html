@@ -86,6 +86,32 @@ input:focus,textarea:focus,select:focus{outline:2px solid #FDA4AF;outline-offset
 .rev ol{margin:4px 0;padding-left:0;list-style:none}.rev ol li{margin:2px 0}.rev ol li b{display:inline-grid;place-items:center;width:18px;height:18px;border-radius:50%;background:#E11D48;color:#fff;font-size:10px;margin-right:5px}
 .banner img{width:100%;height:100%;object-fit:contain;display:block;cursor:zoom-in}
 .banner .ph{padding:18px;line-height:1.6}
+.bsl{border:1px solid #E5E7EB;background:#FAFBFC;padding:4px 16px 16px;margin:0 0 6px}
+.bsl-h{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.bsl-h .tag{margin-right:4px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:#fff}
+.seg button{border:0;background:transparent;padding:6px 16px;font:inherit;font-weight:700;color:var(--muted);cursor:pointer;position:relative}
+.seg button[aria-selected="true"]{background:#111;color:#fff}
+.seg button .dot{display:inline-block;width:6px;height:6px;border-radius:50%;background:#10B981;margin-left:6px;vertical-align:middle}
+.bsl-top{display:grid;grid-template-columns:var(--bsl-main,220px) 1fr;gap:16px;align-items:start;margin-top:8px}
+.bsl-th{display:grid;grid-template-columns:repeat(3,minmax(0,240px));gap:12px;margin-top:14px}
+.bslot{position:relative;border:2px dashed #C7CEDB;background:#fff;display:flex;align-items:center;justify-content:center;text-align:center;color:var(--muted);font-size:12px;cursor:pointer;overflow:hidden;border-radius:6px}
+.bslot:hover,.bslot.drag{border-color:var(--accent);color:var(--accent)}
+.bslot.has{border-style:solid;border-color:#E5E7EB;cursor:zoom-in}
+.bslot img{width:100%;height:100%;object-fit:cover;display:block}
+.bslot b{display:block;font-size:13px;color:var(--fg)}
+.bslot .sz{position:absolute;left:6px;top:6px;background:rgba(17,17,17,.72);color:#fff;font-size:11px;padding:1px 6px;border-radius:4px}
+.bslot .x{position:absolute;right:4px;top:4px;width:24px;height:24px;border:0;border-radius:50%;background:rgba(17,17,17,.72);color:#fff;cursor:pointer;font-size:14px;line-height:1}
+.bsl-f{display:grid;gap:6px}
+.bsl-f label,.bsl-tf label{display:flex;flex-direction:column;gap:2px;font-size:12px;color:var(--muted);font-weight:700}
+.bsl-f label .lh,.bsl-tf label .lh{display:flex;justify-content:space-between}
+.bsl-f input,.bsl-tf input,.bsl-f textarea,.bsl-tf textarea{font:inherit;font-size:14px;font-weight:400;color:var(--fg);border:1px solid var(--line);border-radius:6px;padding:6px 8px;background:#fff}
+.bsl-f input[data-bk="main.title"]{font-weight:800;color:#1D4ED8;font-size:16px}
+.bsl-f input[data-bk="main.sub"]{color:#DC2626}
+.bsl-tf{display:grid;gap:4px;margin-top:6px}
+.cnt{font-weight:400}.cnt.over{color:#DC2626;font-weight:800}
+.bsl textarea{resize:vertical;min-height:34px}
+@media (max-width:760px){.bsl-top{grid-template-columns:1fr}}
 .refs{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
 .ref{position:relative;border:1px solid #E5E7EB;background:#F4F5F7;aspect-ratio:1/1;overflow:hidden}
 .ref img{width:100%;height:100%;object-fit:cover;cursor:zoom-in}
@@ -103,6 +129,41 @@ input:focus,textarea:focus,select:focus{outline:2px solid #FDA4AF;outline-offset
 .box{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px}
 .box h3{margin:0 0 8px;font-size:14px}
 .acts{display:flex;flex-direction:column;gap:6px}
+.now{border:2px solid #FDA4AF;box-shadow:0 4px 14px rgba(225,29,72,.08)}
+.now h3{display:flex;align-items:center;gap:6px}
+.now .why{margin:0 0 8px;font-size:12.5px;color:var(--muted);line-height:1.5}
+.now .stnow{display:inline-block;font-size:12px;font-weight:700;background:#F1F5F9;border-radius:999px;padding:1px 9px;margin-left:auto}
+.acts .btn.big{padding:12px 14px;font-size:14.5px;font-weight:800}
+.acts .btn.alt{font-size:13px;padding:8px 12px}
+.acts .doneMsg{margin:0;padding:10px;border-radius:8px;background:#ECFDF5;color:#047857;font-weight:700;text-align:center}
+.more{margin-top:8px;border-top:1px dashed var(--line);padding-top:6px}
+.more summary{cursor:pointer;font-size:12.5px;color:var(--muted);font-weight:600;list-style:none;padding:2px 0}
+.more summary::-webkit-details-marker{display:none}
+.more[open] summary{margin-bottom:6px}
+.more .acts .btn{font-size:12.5px;padding:7px 10px}
+.stabs{display:flex;gap:4px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:3px}
+.stabs button{flex:1;border:0;background:none;border-radius:7px;padding:7px 6px;cursor:pointer;color:var(--muted);font-weight:700;font-size:13px;white-space:nowrap}
+.stabs button[aria-selected="true"]{background:var(--fg);color:#fff}
+.stabs i{font-style:normal;display:inline-block;min-width:18px;margin-left:4px;padding:0 5px;border-radius:999px;background:#E11D48;color:#fff;font-size:11px;line-height:17px}
+.stabs i:empty{display:none}
+.stabs button[aria-selected="true"] i{background:#fff;color:#E11D48}
+.pane{display:flex;flex-direction:column;gap:12px}
+.pane .hist{max-height:none}
+.lhead-r{display:flex;gap:8px;align-items:center}
+.mgr{position:relative}
+.mgr summary{list-style:none}.mgr summary::-webkit-details-marker{display:none}
+.mgr .menu{position:absolute;right:0;top:calc(100% + 6px);z-index:20;background:var(--panel);border:1px solid var(--line);border-radius:10px;box-shadow:0 10px 30px rgba(15,23,42,.14);padding:6px;display:flex;flex-direction:column;gap:2px;min-width:220px}
+.mgr .menu .btn{border:0;justify-content:flex-start;background:none;text-align:left;width:100%}
+.mgr .menu .btn:hover{background:#F1F5F9}
+.mgr .menu small{display:block;color:var(--muted);font-weight:400;font-size:11.5px}
+.bar-r{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.bar-r input{width:220px}
+#fToggle.on{border-color:#FB7185;background:#FFF1F3;color:#BE123C}
+.tab.mine{color:#BE123C}.tab.mine.hot i{background:#E11D48;color:#fff;opacity:1;border-radius:999px;padding:0 6px}
+.tab.mine[aria-selected="true"]{background:#E11D48;color:#fff}
+.chipf{display:inline-flex;align-items:center;gap:4px;background:#FFF1F3;border:1px solid #FECDD3;color:#BE123C;border-radius:999px;padding:2px 4px 2px 10px;font-size:12px;font-weight:600}
+.chipf button{border:0;background:none;color:inherit;cursor:pointer;font-size:13px;padding:0 4px}
+#fChips{display:flex;gap:6px;flex-wrap:wrap;margin:-4px 0 10px}#fChips:empty{display:none}
 .acts .btn{justify-content:center}
 .hist{list-style:none;margin:10px 0 0;padding:0;display:flex;flex-direction:column;gap:7px;max-height:220px;overflow:auto}
 .hist li{font-size:12px;border-left:3px solid var(--line);padding:1px 0 1px 8px}
@@ -182,23 +243,29 @@ input:focus,textarea:focus,select:focus{outline:2px solid #FDA4AF;outline-offset
     <h1>기획안 보드</h1>
     <p>기획안 작성 → 광고주 기획 컨펌 → 디자인 제작 → 광고주 최종 컨펌 → 종료까지 한곳에서 관리해요. 배너 시안은 편집기에서 연결해 두면 자동으로 바뀌어요.</p>
   </div>
-  <div style="display:flex;gap:8px"><button class="btn" type="button" id="notiBtn" title="두레이 알림이 잘 가는지 테스트 메시지를 보내요">🔔 알림 테스트</button><button class="btn" type="button" id="impBtn" title="Claude가 만든 기획안 백업 파일(.json)을 한 번에 가져와요">📦 백업 불러오기</button><button class="btn primary" type="button" id="newBtn">＋ 새 기획안</button></div>
+  <div class="lhead-r">
+    <details class="mgr" id="mgr"><summary class="btn" title="담당자용 관리 기능">⚙ 관리</summary>
+      <div class="menu"><button class="btn" type="button" id="notiBtn">🔔 알림 테스트<small>두레이 알림이 잘 가는지 확인</small></button><button class="btn" type="button" id="impBtn">📦 백업 불러오기<small>Claude가 만든 기획안 백업(.json)</small></button></div>
+    </details>
+    <button class="btn primary" type="button" id="newBtn">＋ 새 기획안</button>
+  </div>
   <input type="file" id="impFile" accept=".json,application/json" hidden>
 </div>
 
 <section id="listView">
   <div class="bar" role="search">
     <div class="tabs" id="tabs" role="tablist"></div>
+    <div class="bar-r"><input type="search" id="fQ" placeholder="소재명·작성자 검색" aria-label="검색"><button class="btn" type="button" id="fToggle" aria-expanded="false" aria-controls="fbar">🔍 필터</button></div>
   </div>
-  <div class="fbar" id="fbar" role="search">
+  <div class="fbar" id="fbar" role="search" hidden>
     <select id="fYm" aria-label="기간(년도월)"></select>
     <select id="fBrand" aria-label="브랜드"></select>
     <select id="fCh" aria-label="채널"></select>
     <select id="fPromo" aria-label="프로모션명"></select>
     <select id="fMedia" aria-label="매체"></select>
-    <input type="search" id="fQ" placeholder="소재명·작성자 검색" aria-label="검색">
     <button class="btn small" type="button" id="fReset" hidden>초기화</button>
   </div>
+  <div id="fChips"></div>
   <div id="list" class="grid" aria-live="polite"><p class="hint">불러오는 중…</p></div>
 </section>
 
@@ -227,6 +294,11 @@ input:focus,textarea:focus,select:focus{outline:2px solid #FDA4AF;outline-offset
         <label>채널·매체<input type="text" data-f="channel" maxlength="30" placeholder="예: 메타, 무신사, 브랜드검색"></label>
         <label>기간<input type="text" data-f="period" maxlength="40" placeholder="예: 1/7(목)~1/14(목)"></label>
       </div>
+      <section class="bsl" id="bsl" hidden aria-label="브랜드검색 구성">
+        <div class="bsl-h"><h3 class="tag">브랜드검색 구성</h3><div class="seg" role="tablist" id="bslDev" aria-label="기기"><button type="button" role="tab" data-dev="pc">PC</button><button type="button" role="tab" data-dev="mo">MO</button></div><span class="hint" id="bslHint"></span></div>
+        <div id="bslBody"></div>
+        <input type="file" id="bslFile" accept="image/png,image/jpeg,image/webp" hidden>
+      </section>
       <div class="cols">
         <div class="col">
           <h3 class="tag">기획안<small>(네오팜컨펌)</small></h3>
@@ -259,9 +331,10 @@ input:focus,textarea:focus,select:focus{outline:2px solid #FDA4AF;outline-offset
       </div>
     </article>
 
-    <aside class="side" aria-label="컨펌과 댓글">
-      <section class="box">
-        <h3>진행 단계</h3>
+    <aside class="side" aria-label="진행과 댓글">
+      <section class="box now" id="nowBox">
+        <h3>👉 지금 할 일 <span class="stnow" id="stNow"></span></h3>
+        <p class="why" id="nowWhy"></p>
         <div id="actions" class="acts"></div>
         <div id="figmaBox" hidden>
           <input type="text" id="figmaNew" maxlength="500" placeholder="https://www.figma.com/…">
@@ -273,23 +346,40 @@ input:focus,textarea:focus,select:focus{outline:2px solid #FDA4AF;outline-offset
           <textarea id="reviseNote" rows="3" maxlength="1000" placeholder="전체 의견 (선택)"></textarea>
           <div class="row"><button class="btn" type="button" id="reviseCancel">취소</button><button class="btn warn" type="button" id="reviseSend">수정 요청 남기기</button></div>
         </div>
-        <label class="hint" style="display:flex;gap:6px;align-items:center;margin-top:8px">상태 직접 바꾸기<select id="stSel" style="flex:1;padding:4px 6px"></select></label>
-        <ol class="hist" id="hist"></ol>
+        <details class="more" id="moreBox"><summary>⋯ 다른 작업</summary>
+          <div id="moreActs" class="acts"></div>
+          <label class="hint" style="display:flex;gap:6px;align-items:center;margin-top:8px">상태 직접 바꾸기<select id="stSel" style="flex:1;padding:4px 6px"></select></label>
+        </details>
       </section>
-      <section class="box" id="shareBox">
-        <h3>🔗 광고주 공유 링크</h3>
-        <div id="shareBody"></div>
-      </section>
-      <section class="box">
-        <h3>수정 요청 기록 <span class="hint" id="revCount"></span></h3>
-        <div class="revs" id="revs"></div>
-      </section>
-      <section class="box">
-        <h3>댓글 <span class="hint" id="cmtCount"></span></h3>
-        <div class="cmts" id="cmts"></div>
-        <textarea id="cmtText" rows="3" maxlength="1000" placeholder="의견을 남겨주세요 (Ctrl+Enter로 등록)"></textarea>
-        <div class="row"><label class="hint"><input type="checkbox" id="showDone"> 해결된 댓글 보기</label><button class="btn primary" type="button" id="cmtSend">등록</button></div>
-      </section>
+      <div class="stabs" role="tablist" id="sideTabs" aria-label="기록 보기">
+        <button type="button" role="tab" data-p="prog">진행 기록</button>
+        <button type="button" role="tab" data-p="rev">수정 요청<i id="revBadge"></i></button>
+        <button type="button" role="tab" data-p="cmt">댓글<i id="cmtBadge"></i></button>
+      </div>
+      <div class="pane" data-pane="prog">
+        <section class="box" id="shareBox">
+          <h3>🔗 광고주 공유 링크</h3>
+          <div id="shareBody"></div>
+        </section>
+        <section class="box">
+          <h3>진행 기록</h3>
+          <ol class="hist" id="hist"></ol>
+        </section>
+      </div>
+      <div class="pane" data-pane="rev" hidden>
+        <section class="box">
+          <h3>수정 요청 기록 <span class="hint" id="revCount"></span></h3>
+          <div class="revs" id="revs"></div>
+        </section>
+      </div>
+      <div class="pane" data-pane="cmt" hidden>
+        <section class="box">
+          <h3>댓글 <span class="hint" id="cmtCount"></span></h3>
+          <div class="cmts" id="cmts"></div>
+          <textarea id="cmtText" rows="3" maxlength="1000" placeholder="의견을 남겨주세요 (Ctrl+Enter로 등록)"></textarea>
+          <div class="row"><label class="hint"><input type="checkbox" id="showDone"> 해결된 댓글 보기</label><button class="btn primary" type="button" id="cmtSend">등록</button></div>
+        </section>
+      </div>
     </aside>
   </div>
 </section>
@@ -349,21 +439,29 @@ function fillFilters() {
 function drawList() {
   const stageOf = (i) => (STAGES.find((g) => g[2].includes(norm(i.status))) || STAGES[0])[0];
   const counts = { all: items.length }; items.forEach((i) => { const g = stageOf(i); counts[g] = (counts[g] || 0) + 1; });
-  $('tabs').innerHTML = [['all', '전체'], ...STAGES.map((g) => [g[0], g[1]])].map(([k, n]) => `<button class="tab" role="tab" type="button" data-t="${k}" aria-selected="${tab === k}">${n}<i>${counts[k] || 0}</i></button>`).join('');
+  counts.mine = items.filter(isMine).length;
+  $('tabs').innerHTML = [['mine', '📌 내 차례'], ['all', '전체'], ...STAGES.map((g) => [g[0], g[1]])].map(([k, n]) => `<button class="tab${k === 'mine' ? ' mine' + (counts.mine ? ' hot' : '') : ''}" role="tab" type="button" data-t="${k}" aria-selected="${tab === k}" ${k === 'mine' ? `title="${ROLE_RO() ? '디자인 제작·수정 요청이 온 기획안' : '광고주 수정 요청 · 소재 완성처럼 우리가 처리할 기획안'}"` : ''}>${n}<i>${counts[k] || 0}</i></button>`).join('');
   const sel = FILTERS.map(([id, k]) => [k, $(id).value]).filter(([, v]) => v), q = $('fQ').value.trim().toLowerCase();
-  FILTERS.forEach(([id]) => $(id).classList.toggle('on', !!$(id).value)); $('fReset').hidden = !sel.length && !q;
-  const list = items.filter((i) => (tab === 'all' || stageOf(i) === tab) && sel.every(([k, v]) => i._n[k] === v) && (!q || [i.title, i.channel, i.brand, i.author].join(' ').toLowerCase().includes(q)))
+  FILTERS.forEach(([id]) => $(id).classList.toggle('on', !!$(id).value)); $('fReset').hidden = !sel.length;
+  $('fToggle').textContent = sel.length ? `🔍 필터 ${sel.length}` : '🔍 필터'; $('fToggle').classList.toggle('on', !!sel.length);
+  $('fChips').innerHTML = $('fbar').hidden ? FILTERS.filter(([id]) => $(id).value).map(([id]) => `<span class="chipf">${esc($(id).selectedOptions[0].textContent.replace(/\s*\(\d+\)$/, ''))}<button type="button" data-fx="${id}" aria-label="필터 빼기">×</button></span>`).join('') : '';
+  const list = items.filter((i) => (tab === 'all' || (tab === 'mine' ? isMine(i) : stageOf(i) === tab)) && sel.every(([k, v]) => i._n[k] === v) && (!q || [i.title, i.channel, i.brand, i.author].join(' ').toLowerCase().includes(q)))
     .sort((x, y) => (y.updated || 0) - (x.updated || 0));
   $('list').innerHTML = list.length ? list.map((i) => `<button class="card" type="button" data-id="${esc(i.id)}">
       <div class="th">${i.banner ? `<img alt="" loading="lazy" src="/api/plans/${encodeURIComponent(i.id)}/thumb?v=${i.bannerAt || 0}">` : '시안 없음'}</div>
       <div class="bd"><span class="chip ${norm(i.status)}">${ST[norm(i.status)]}</span><b>${esc(i.title)}</b>
       <span class="sub">${esc([i.brand, i.channel, i.period].filter(Boolean).join(' · ') || '정보 없음')}</span>
       <span class="sub">${esc(i.author || '이름 없음')} · ${ago(i.updated)} 수정${i.comments ? ` · 💬 ${i.comments}` : ''}${i.figma ? ' · 🎨 피그마' : ''}</span></div></button>`).join('')
-    : `<p class="empty">${items.length ? '조건에 맞는 기획안이 없어요.' : '아직 기획안이 없어요. 오른쪽 위 ‘＋ 새 기획안’으로 시작해 보세요.'}</p>`;
+    : `<p class="empty">${items.length ? (tab === 'mine' ? '지금 처리할 기획안이 없어요 👍' : '조건에 맞는 기획안이 없어요.') : '아직 기획안이 없어요. 오른쪽 위 ‘＋ 새 기획안’으로 시작해 보세요.'}</p>`;
 }
 $('tabs').onclick = (e) => { const b = e.target.closest('.tab'); if (!b) return; tab = b.dataset.t; drawList(); };
 FILTERS.forEach(([id]) => { $(id).onchange = drawList; }); $('fQ').oninput = drawList;
-$('fReset').onclick = () => { FILTERS.forEach(([id]) => { $(id).value = ''; }); $('fQ').value = ''; drawList(); };
+$('fReset').onclick = () => { FILTERS.forEach(([id]) => { $(id).value = ''; }); drawList(); };
+$('fToggle').onclick = () => { const h = !$('fbar').hidden; $('fbar').hidden = h; $('fToggle').setAttribute('aria-expanded', h ? 'false' : 'true'); drawList(); };
+$('fChips').onclick = (e) => { const x = e.target.closest('[data-fx]'); if (x) { $(x.dataset.fx).value = ''; drawList(); } };
+// 내 차례: MAP팀은 광고주 수정 요청·소재 완성, 디자인팀은 제작·수정 요청
+const MINE = { map: ['client_revise', 'design_done', 'final_revise'], design: ['design', 'final_revise'] };
+const isMine = (i) => (MINE[ROLE] || MINE.map).includes(norm(i.status));
 $('list').onclick = (e) => { const c = e.target.closest('.card'); if (c) openPlan(c.dataset.id); };
 
 /* ---------- 새 기획안 ---------- */
@@ -410,7 +508,7 @@ $('backBtn').onclick = async () => { await flushSave(); showList(); };
 async function openPlan(id) {
   try { history.replaceState(null, '', '?id=' + encodeURIComponent(id)); } catch (e) {}
   $('listView').hidden = true; $('listHead').hidden = true; $('detailView').hidden = false; window.scrollTo(0, 0);
-  cur = { id }; dirty = {}; lastBannerAt = -1; $('saveSt').textContent = '불러오는 중…';
+  cur = { id }; dirty = {}; lastBannerAt = -1; sideTabAuto = ''; setSideTab('prog'); $('moreBox').open = false; $('saveSt').textContent = '불러오는 중…';
   await refresh(true);
   clearInterval(pollT); pollT = setInterval(() => { if (document.visibilityState === 'visible') refresh(false); }, 8000);
 }
@@ -426,6 +524,7 @@ async function refresh(first) {
   if (first) $('saveSt').textContent = j.item.editedBy ? `${j.item.editedBy} · ${ago(j.item.updated)} 수정` : '';
   if (dirty.refs !== undefined) cur.fields.refs = dirty.refs;
   if (!$('refs').contains(document.activeElement)) drawRefs();
+  drawBsl();
   if (!nameBarBusy() && !['title', 'ym', 'brand', 'ch', 'promo', 'media'].some((k) => dirty[k] !== undefined) && document.activeElement !== $('dTitle')) drawNameBar();
   drawLinks(); tdCount(); drawBanner(); drawStatus(); drawComments(); drawEditor(); if (!revokeArm) drawShare();
   $('tdGen').hidden = !(cur.editor && cur.editor.copy);
@@ -472,25 +571,43 @@ function zoomPins(src, pins) { if (!pins || !pins.length) { zoom(src); return; }
 function zoom(src) { modal(`<img alt="" src="${esc(src)}">`, 'zoom'); }
 
 /* 상태와 컨펌 */
+/* 오른쪽 탭: 진행 기록 · 수정 요청 · 댓글 */
+let sideTab = 'prog', sideTabAuto = '';
+function setSideTab(p) { sideTab = p; document.querySelectorAll('#sideTabs [data-p]').forEach((b) => b.setAttribute('aria-selected', b.dataset.p === p ? 'true' : 'false')); document.querySelectorAll('.side [data-pane]').forEach((x) => { x.hidden = x.dataset.pane !== p; }); }
+$('sideTabs').onclick = (e) => { const b = e.target.closest('[data-p]'); if (b) setSideTab(b.dataset.p); };
+setSideTab('prog');
 function drawStatus() {
   const s = norm(cur.item.status), st = $('dStatus'); st.className = 'chip ' + s; st.textContent = ST[s];
   const idx = STEP[s], warn = /revise/.test(s);
   $('flow').innerHTML = ['① 기획안 작성', '② 광고주 기획 컨펌', '③ 디자인 제작', '④ 광고주 최종 컨펌', '⑤ 종료']
     .map((n, i) => `<span class="${i < idx || s === 'done' ? 'done' : ''} ${i === idx && s !== 'done' ? 'cur' : ''} ${i === idx && warn ? 'warn' : ''}">${i < idx || s === 'done' ? '✓ ' : ''}${n}${i === idx && warn ? ' · 수정 요청' : ''}</span>`).join('');
   const A = (label, cls, to, extra = '') => `<button class="btn ${cls}" type="button" data-to="${to}" ${extra}>${label}</button>`;
-  const acts = {
-    draft: A('🔗 광고주에게 기획안 공유하기', 'primary', '#share:client'),
-    client: A('✓ 광고주 컨펌 · 디자인팀에 제작 요청', 'ok', 'design') + A('광고주 수정 요청 적기', 'warn', '#note:client_revise'),
-    client_revise: A('🔗 수정 반영 · 광고주에게 다시 공유', 'primary', '#share:client') + A('작성중으로 돌리기', '', 'draft'),
-    design: A('🎨 소재 완성 · 피그마 링크 등록', 'primary', '#figma'),
-    design_done: A('🔗 광고주에게 최종 소재 공유하기', 'primary', '#share:final') + A('피그마 링크 바꾸기', '', '#figma'),
-    final: A('✓ 최종 컨펌 완료 · 종료', 'ok', 'done') + A('광고주 소재 수정 요청 적기', 'warn', '#note:final_revise'),
-    final_revise: A('디자인팀에 수정 요청', 'primary', 'design') + A('🔗 수정본 광고주에게 다시 공유', '', '#share:final'),
-    done: A('다시 열기 (광고주 최종 확인으로)', '', 'final'),
-  };
-  $('actions').innerHTML = `<p class="hint" style="margin:0 0 2px">지금 단계: <b>${ST[s]}</b></p>` + (ROLE_RO()
-    ? (s === 'design' || s === 'final_revise' ? A('🎨 소재 완성 · 피그마 링크 등록', 'primary', '#figma') : `<p class="hint" style="margin:0">${s === 'design_done' || s === 'final' ? '등록한 피그마 링크로 MAP팀이 광고주에게 공유해요.' : '디자인 제작 요청이 오면 여기에서 소재 완성을 알릴 수 있어요.'}</p>`)
-    : acts[s]);
+  // 단계마다: 큰 버튼 하나(main) · 바로 아래 작은 버튼(alt) · ⋯ 다른 작업(more) · 설명(why)
+  const plan = {
+    draft: { why: '기획안을 다 쓰면 광고주에게 공유해요. 공유 링크와 네이트온 메시지가 자동으로 만들어져요.', main: ['🔗 광고주에게 기획안 공유하기', '#share:client'] },
+    client: { why: '광고주 확인을 기다리는 중이에요. 광고주가 링크에서 컨펌·수정 요청하면 자동으로 바뀌어요. 네이트온으로 답을 받았다면 아래 버튼으로 직접 넘겨 주세요.', main: ['✓ 광고주 컨펌 · 디자인팀에 제작 요청', 'design', 'ok'], alt: ['광고주 수정 요청 직접 적기', '#note:client_revise', 'warn'] },
+    client_revise: { why: '광고주가 수정을 요청했어요. ‘수정 요청’ 탭에서 내용을 보고 반영한 뒤 다시 공유해 주세요.', main: ['🔗 수정 반영 · 광고주에게 다시 공유', '#share:client'], more: [['작성중으로 돌리기', 'draft']] },
+    design: { why: '디자인팀이 소재를 만드는 중이에요. 디자인팀이 피그마 링크를 등록하면 자동으로 ‘소재 완성’이 돼요.', main: ['🎨 소재 완성 · 피그마 링크 등록', '#figma'] },
+    design_done: { why: '소재가 완성됐어요. 피그마에서 확인하고 광고주에게 최종 공유해 주세요.', main: ['🔗 광고주에게 최종 소재 공유하기', '#share:final'], more: [['피그마 링크 바꾸기', '#figma']] },
+    final: { why: '광고주 최종 확인을 기다리는 중이에요. 링크에서 컨펌하면 자동으로 종료돼요. 네이트온으로 답을 받았다면 아래 버튼으로 직접 넘겨 주세요.', main: ['✓ 최종 컨펌 완료 · 종료', 'done', 'ok'], alt: ['광고주 소재 수정 요청 직접 적기', '#note:final_revise', 'warn'] },
+    final_revise: { why: '광고주가 소재 수정을 요청했어요. ‘수정 요청’ 탭 내용을 디자인팀에 넘겨 주세요.', main: ['🎨 디자인팀에 수정 요청', 'design'], more: [['🔗 수정본 광고주에게 다시 공유', '#share:final']] },
+    done: { why: '광고주 최종 컨펌까지 끝난 기획안이에요.', done: true, more: [['다시 열기 (광고주 최종 확인으로)', 'final']] },
+  }[s] || { why: '', main: null };
+  $('stNow').textContent = ST[s];
+  if (ROLE_RO()) {
+    const mine = s === 'design' || s === 'final_revise';
+    $('nowWhy').textContent = mine ? '소재가 완성되면 피그마 링크를 등록해 주세요. MAP팀에 바로 알림이 가요.' : s === 'design_done' || s === 'final' ? '등록한 피그마 링크로 MAP팀이 광고주에게 공유해요.' : '디자인 제작 요청이 오면 여기에서 소재 완성을 알릴 수 있어요.';
+    $('actions').innerHTML = mine ? A('🎨 소재 완성 · 피그마 링크 등록', 'primary big', '#figma') : '';
+    $('moreActs').innerHTML = ''; $('moreBox').hidden = true;
+  } else {
+    $('nowWhy').textContent = plan.why;
+    $('actions').innerHTML = (plan.done ? '<p class="doneMsg">✓ 종료된 기획안이에요</p>' : '')
+      + (plan.main ? A(plan.main[0], (plan.main[2] || 'primary') + ' big', plan.main[1]) : '')
+      + (plan.alt ? A(plan.alt[0], 'alt ' + (plan.alt[2] || ''), plan.alt[1]) : '');
+    $('moreActs').innerHTML = (plan.more || []).map(([l, to]) => A(l, '', to)).join('');
+    $('moreBox').hidden = false;
+  }
+  if (sideTabAuto !== s) { sideTabAuto = s; if (/revise/.test(s) && cur.history.some((h) => /revise/.test(norm(h.status)))) setSideTab('rev'); }
   $('hist').innerHTML = cur.history.slice().reverse().map((h) => `<li class="${norm(h.status)}"><b>${ST[norm(h.status)]}</b> · ${esc(h.by || '이름 없음')} · ${when(h.time)}${h.pins && h.pins.length ? ` · 📍${h.pins.length}곳` : ''}${h.note ? `<q>${linkify(h.note)}</q>` : ''}</li>`).join('');
   $('stSel').value = s;
   drawFigma(); drawRevisions();
@@ -518,7 +635,7 @@ function drawRevisions() {
   h.forEach((x, i) => { const st = norm(x.status); if (st !== 'client_revise' && st !== 'final_revise') return;
     n[st]++; const next = h.slice(i + 1).find((y) => norm(y.status) !== st);
     list.push({ ...x, st, round: n[st], next }); });
-  $('revCount').textContent = list.length ? `${list.length}건` : '';
+  $('revCount').textContent = list.length ? `${list.length}건` : ''; $('revBadge').textContent = list.length ? list.length : '';
   $('revs').innerHTML = list.length ? list.slice().reverse().map((r) => `<div class="rev ${r.next ? 'ok' : 'open'}">
       <div class="rh"><b>${r.st === 'final_revise' ? '소재' : '기획안'} ${r.round}차 수정 요청</b><span>${esc(r.by || '이름 없음')} · ${when(r.time)}</span></div>
       ${r.pins && r.pins.length ? `${r.snap ? `<div class="snap" data-snap="${esc(r.time)}"><img alt="수정 위치" loading="lazy" src="/api/limg/${esc(r.snap)}">${pinsHtml(r.pins)}</div>` : ''}<ol>${r.pins.map((p, i) => `<li><b>${i + 1}</b>${linkify(p.t)}</li>`).join('')}</ol>` : ''}
@@ -532,7 +649,7 @@ $('revs').onclick = async (e) => {
   const t = r ? [...(r.pins || []).map((p, i) => `${i + 1}. ${p.t}`), r.note].filter(Boolean).join('\n') : '';
   try { await navigator.clipboard.writeText(t); toast('수정 요청 내용을 복사했어요'); } catch (err) { toast('복사하지 못했어요'); } };
 let noteTo = '';
-$('actions').onclick = async (e) => { const b = e.target.closest('[data-to]'); if (!b) return; const to = b.dataset.to;
+$('actions').onclick = $('moreActs').onclick = async (e) => { const b = e.target.closest('[data-to]'); if (!b) return; const to = b.dataset.to;
   if (to.startsWith('#note:')) { noteTo = to.slice(6); $('reviseBox').hidden = false; $('reviseNote').placeholder = noteTo === 'final_revise' ? '소재 전체 의견 (선택)' : '기획안 전체 의견 (선택)'; setPinMode(true); if (!cur.item.banner) toast('시안 이미지가 없어서 위치는 못 찍어요 · 내용만 적어주세요'); $('banner').scrollIntoView({ behavior: 'smooth', block: 'center' }); return; }
   if (to.startsWith('#share:')) { shareAndSet(to.slice(7)); return; }
   if (to === '#figma') { $('figmaBox').hidden = false; $('figmaNew').value = cur.fields.figma || ''; $('figmaNew').focus(); return; }
@@ -572,7 +689,7 @@ $('edSrcFill').onclick = () => { const srcs = (cur.editor && cur.editor.srcs) ||
   if (!add.length) { toast('이미 다 들어 있어요'); return; } el.value = (el.value.trim() ? el.value.trimEnd() + '\n' : '') + add.join('\n'); onField('sources', el.value); toast(`${add.length}개를 디자인소스에 넣었어요`); };
 
 /* 칸 자동 저장 */
-function onField(k, v) { dirty[k] = v; clearTimeout(saveT); $('saveSt').textContent = '저장 중…'; saveT = setTimeout(flushSave, 900); if (k === 'tdTitle') tdCount(); if (k === 'sources') drawLinks(); }
+function onField(k, v) { dirty[k] = v; clearTimeout(saveT); $('saveSt').textContent = '저장 중…'; saveT = setTimeout(flushSave, 900); if (k === 'tdTitle') tdCount(); if (k === 'sources') drawLinks(); if (['ch', 'channel', 'title'].includes(k)) drawBsl(); }
 document.querySelectorAll('[data-f]').forEach((el) => { el.addEventListener('input', () => onField(el.dataset.f, el.value)); });
 $('dTitle').addEventListener('input', () => onField('title', $('dTitle').value));
 async function flushSave() {
@@ -625,6 +742,7 @@ async function shrink(f) {
 /* 댓글 */
 function drawComments() {
   const all = cur.comments, open = all.filter((c) => !c.done), show = $('showDone').checked ? all : open;
+  $('cmtBadge').textContent = open.length ? open.length : '';
   $('cmtCount').textContent = all.length ? `${open.length}개 열림${all.length - open.length ? ` · ${all.length - open.length}개 해결` : ''}` : '';
   const box = $('cmts'), atEnd = box.scrollHeight - box.scrollTop - box.clientHeight < 30;
   box.innerHTML = show.length ? show.map((c) => `<div class="cmt ${c.done ? 'done' : ''}"><div class="who"><span><b>${esc(c.by)}</b>${c.ext ? '<i class="ext">광고주</i>' : ''} · ${when(c.time)}</span><button type="button" data-res="${esc(c.id)}" data-done="${c.done ? 0 : 1}">${c.done ? '다시 열기' : '✓ 해결'}</button></div><p>${esc(c.text)}</p>${c.done && c.doneBy ? `<span class="hint">${esc(c.doneBy)}님이 해결 처리</span>` : ''}</div>`).join('') : '<p class="hint" style="margin:0">아직 댓글이 없어요.</p>';
@@ -757,6 +875,7 @@ $('tdGen').onclick = () => { const filled = (cur.fields.tdTitle || cur.fields.td
 const fmtD = (t) => { const d = new Date(t); return `${d.getMonth() + 1}/${d.getDate()}`; };
 function drawShare() {
   const sh = cur.share || {}, b = $('shareBody');
+  $('shareBox').hidden = ROLE_RO() || !sh.url;
   if (!sh.url || sh.revoked || !sh.active) {
     b.innerHTML = `<div class="shr"><p class="hint" style="margin:0">${sh.revoked ? '<span class="off">공유를 중지했어요.</span> ' : sh.url && !sh.active ? '<span class="off">공유 기간이 끝났어요.</span> ' : ''}광고주가 로그인 없이 이 기획안 한 건만 보고 <b>컨펌 · 위치 찍어 수정 요청</b>을 남길 수 있는 전용 링크예요.</p>
       <div class="btns"><button class="btn small primary" type="button" data-sh="publish">링크 만들기</button></div></div>`; return; }
@@ -878,6 +997,65 @@ function applyRole() {
   document.querySelector('.pagehead p').textContent = '디자인 제작을 요청받은 기획안을 확인하고, 소재가 완성되면 피그마 링크를 등록해 주세요.';
 }
 const ROLE_RO = () => ROLE === 'design';
+/* ---------- 브랜드검색 구성: 메인이미지 1개 + 썸네일 3개 자리를 미리 잡아줘요 ---------- */
+// 네이버 브랜드검색(라이트형) 등록 화면 기준 크기·글자 수
+const BS = {
+  pc: { main: [472, 472], th: [232, 152], mainW: 220, keys: [['title', '타이틀', 18], ['d1', '설명문구 1', 23], ['d2', '설명문구 2', 23], ['bottom', '메인이미지 하단텍스트 (선택)', 15]], thText: 8 },
+  mo: { main: [208, 208], th: [240, 240], mainW: 150, keys: [['sub', '서브타이틀', 15], ['title', '타이틀', 14], ['d1', '설명문구 1', 17], ['d2', '설명문구 2', 17]], thText: 7 },
+};
+const isBS = () => !!cur && !!cur.fields && /브랜드\s*검색/.test([cur.fields.ch, cur.fields.channel, cur.fields.title].join(' '));
+let bslDev = null, bslTarget = null;
+function bslGet() { const b = dirty.bsl !== undefined ? dirty.bsl : cur.fields.bsl; return JSON.parse(JSON.stringify(b || {})); }
+function bslSlot(b, d) { const s = b[d] = b[d] || {}; s.main = s.main || {}; s.th = [0, 1, 2].map((i) => (s.th || [])[i] || {}); return s; }
+const bslImgs = (s) => s ? [s.main && s.main.hash, ...(s.th || []).map((t) => t && t.hash)].filter(Boolean).length : 0;
+function bslDefaultDev() { const t = [cur.fields.title, cur.fields.media, cur.fields.promo, cur.fields.size].join(' ').toUpperCase(); return /MO/.test(t) && !/PC/.test(t) ? 'mo' : 'pc'; }
+function bslCnt(v, n) { const c = [...String(v || '')].length; return `<span class="cnt${c > n ? ' over' : ''}" data-cnt="${n}">${c}/${n}</span>`; }
+function bslBox(key, hash, w, h, label, ro) {
+  return `<div class="bslot${hash ? ' has' : ''}" data-bimg="${key}" style="aspect-ratio:${w}/${h}" ${hash ? '' : 'tabindex="0" role="button"'} aria-label="${esc(label)} ${w}×${h}">`
+    + (hash ? `<img alt="${esc(label)}" loading="lazy" src="/api/limg/${esc(hash)}">${ro ? '' : `<button class="x" type="button" data-bdel="${key}" aria-label="${esc(label)} 빼기">×</button>`}` : `<div><b>${esc(label)}</b>${w}×${h}<br>${ro ? '' : '클릭하거나 끌어다 놓기'}</div>`)
+    + `<span class="sz">${w}×${h}</span></div>`;
+}
+function drawBsl(force) {
+  const on = isBS(); $('bsl').hidden = !on; if (!on) return;
+  if (!force && $('bsl').contains(document.activeElement) && document.activeElement.matches('input,textarea')) return;
+  const b = bslGet(), d = bslDev || b.dev || bslDefaultDev(); bslDev = d;
+  const c = BS[d], s = bslSlot(b, d), ro = ROLE_RO();
+  document.querySelectorAll('#bslDev button').forEach((x) => { const dv = x.dataset.dev; x.setAttribute('aria-selected', dv === d ? 'true' : 'false'); x.innerHTML = dv.toUpperCase() + (bslImgs(b[dv]) ? '<span class="dot" aria-hidden="true"></span>' : ''); });
+  $('bslHint').textContent = `${d.toUpperCase()} · 메인 ${c.main.join('×')} · 썸네일 ${c.th.join('×')} · 이미지 ${bslImgs(s)}/4`;
+  const inp = (k, label, n, v) => `<label><span class="lh">${esc(label)}${bslCnt(v, n)}</span><input type="text" data-bk="${k}" maxlength="${n + 10}" value="${esc(v || '')}" placeholder="${n}자 이내"${ro ? ' readonly' : ''}></label>`;
+  const memo = (k, v, ph) => `<label><span class="lh">요청 메모</span><textarea data-bk="${k}" maxlength="300" rows="1" placeholder="${esc(ph)}"${ro ? ' readonly' : ''}>${esc(v || '')}</textarea></label>`;
+  $('bslBody').innerHTML = `<div class="bsl-top" style="--bsl-main:${c.mainW}px">
+      <div>${bslBox('main', s.main.hash, c.main[0], c.main[1], '메인이미지', ro)}</div>
+      <div class="bsl-f">${c.keys.map(([k, l, n]) => inp('main.' + k, l, n, s.main[k])).join('')}${memo('main.note', s.main.note, '예) 제품 누끼 + 겨울 배경, 텍스트 없이')}</div>
+    </div>
+    <div class="bsl-th">${s.th.map((t, i) => `<div>${bslBox('th' + i, t.hash, c.th[0], c.th[1], '썸네일 ' + (i + 1), ro)}<div class="bsl-tf">${inp('th' + i + '.text', '썸네일 ' + (i + 1) + ' 텍스트', c.thText, t.text)}${memo('th' + i + '.note', t.note, '예) MLE 크림 단독컷')}</div></div>`).join('')}</div>`;
+}
+function bslSet(fn) { const b = bslGet(); b.dev = bslDev; fn(b, bslSlot(b, bslDev)); dirty.bsl = b; onField('bsl', b); return b; }
+$('bslDev').onclick = (e) => { const x = e.target.closest('[data-dev]'); if (!x) return; bslDev = x.dataset.dev; drawBsl(true); };
+$('bslBody').addEventListener('input', (e) => { const el = e.target.closest('[data-bk]'); if (!el) return;
+  const [part, key] = el.dataset.bk.split('.');
+  bslSet((b, s) => { if (part === 'main') s.main[key] = el.value; else s.th[+part.slice(2)][key] = el.value; });
+  const cn = el.parentElement.querySelector('[data-cnt]'); if (cn) { const n = +cn.dataset.cnt, k = [...el.value].length; cn.textContent = `${k}/${n}`; cn.classList.toggle('over', k > n); } });
+$('bslBody').addEventListener('click', (e) => {
+  const del = e.target.closest('[data-bdel]'); if (del) { e.stopPropagation(); const k = del.dataset.bdel; bslSet((b, s) => { if (k === 'main') s.main.hash = ''; else s.th[+k.slice(2)].hash = ''; }); drawBsl(true); return; }
+  const box = e.target.closest('[data-bimg]'); if (!box) return;
+  const im = box.querySelector('img'); if (im) { zoom(im.src); return; }
+  if (ROLE_RO()) return; bslTarget = box.dataset.bimg; $('bslFile').click(); });
+$('bslBody').addEventListener('keydown', (e) => { const box = e.target.closest('.bslot:not(.has)'); if (box && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); box.click(); } });
+['dragover', 'dragleave', 'drop'].forEach((ev) => $('bslBody').addEventListener(ev, (e) => { const box = e.target.closest('[data-bimg]'); if (!box || ROLE_RO()) return; e.preventDefault(); box.classList.toggle('drag', ev === 'dragover'); if (ev === 'drop') { bslTarget = box.dataset.bimg; bslUpload(e.dataTransfer.files[0]); } }));
+$('bslFile').onchange = () => { const f = $('bslFile').files[0]; $('bslFile').value = ''; if (f) bslUpload(f); };
+async function bslUpload(f) {
+  const key = bslTarget, dev = bslDev; if (!f || !key) return;
+  if (!/^image\/(png|jpeg|webp)$/.test(f.type)) { toast('PNG·JPG·WEBP 이미지만 넣을 수 있어요'); return; }
+  try {
+    const bmp = await createImageBitmap(f), want = key === 'main' ? BS[dev].main : BS[dev].th;
+    if (Math.abs(bmp.width / bmp.height - want[0] / want[1]) > 0.03) toast(`권장 크기 ${want.join('×')}와 비율이 달라요 (올린 이미지 ${bmp.width}×${bmp.height}). 자리는 잡아둘게요.`);
+    const blob = await shrink(f), h = [...new Uint8Array(await crypto.subtle.digest('SHA-256', await blob.arrayBuffer()))].map((x) => x.toString(16).padStart(2, '0')).join('');
+    const r = await fetch('/api/limg/' + h, { method: 'PUT', headers: { 'content-type': blob.type }, body: blob }); if (!r.ok) throw 0;
+    const prev = bslDev; bslDev = dev; bslSet((b, s) => { if (key === 'main') s.main.hash = h; else s.th[+key.slice(2)].hash = h; }); bslDev = prev; drawBsl(true);
+  } catch (e) { toast('이미지를 올리지 못했어요'); }
+}
+
 function roleLock() { if (!ROLE_RO()) return;
   document.querySelectorAll('#detailView [data-f], #dTitle').forEach((el) => { el.readOnly = true; });
   ['editBtn', 'copyBtn', 'delBtn', 'tdGen', 'edSrcFill', 'shareBox'].forEach((id) => { const el = $(id); if (el) el.hidden = true; });
@@ -885,6 +1063,7 @@ function roleLock() { if (!ROLE_RO()) return;
   const ra = $('refAdd'); if (ra) ra.remove(); document.querySelectorAll('#refs .x').forEach((x) => x.remove()); document.querySelectorAll('#refs [data-note]').forEach((x) => { x.readOnly = true; });
 }
 /* ---------- 두레이 알림 테스트 ---------- */
+document.addEventListener('click', (e) => { const m = $('mgr'); if (m.open && (!m.contains(e.target) || e.target.closest('.menu .btn'))) m.open = false; });
 $('notiBtn').onclick = async () => {
   $('notiBtn').disabled = true; let j = {};
   try { j = await fetch('/api/notify/test', { method: 'POST' }).then((r) => r.json()); } catch (e) { j = { reason: 'network' }; }
@@ -899,7 +1078,7 @@ $('notiBtn').onclick = async () => {
 /* 시작 */
 await fetch('/api/me', { cache: 'no-store' }).then((r) => r.json()).then((j) => { ROLE = j.role || 'map'; }).catch(() => {});
 await loadOpts();
-applyRole(); if (ROLE_RO()) { $('newBtn').hidden = true; $('impBtn').hidden = true; $('notiBtn').hidden = true; }
+applyRole(); if (ROLE_RO()) { $('newBtn').hidden = true; $('mgr').hidden = true; }
 const qid = new URLSearchParams(location.search).get('id');
 if (qid && /^[a-z0-9-]{6,64}$/i.test(qid)) { loadList(); openPlan(qid); } else loadList();
 })();

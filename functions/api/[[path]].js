@@ -380,8 +380,22 @@ function planFields(b) {
   const out = {};
   for (const [k, n] of Object.entries(PLAN_TEXT)) if (b && k in b) out[k] = clip(b[k], n);
   if (b && Array.isArray(b.refs)) out.refs = b.refs.filter((r) => r && okHash(r.hash)).slice(0, 8).map((r) => ({ hash: r.hash, note: clip(r.note, 40) }));
+  if (b && b.bsl && typeof b.bsl === "object") out.bsl = bslClean(b.bsl);
   return out;
 }
+// 브랜드검색 구성 (PC·MO 각각 메인이미지 1개 + 썸네일 3개). 이미지는 해시만, 글자는 길이 제한
+const BS_DEV = ["pc", "mo"];
+function bslClean(x) {
+  const o = { dev: BS_DEV.includes(x.dev) ? x.dev : "pc" };
+  for (const d of BS_DEV) {
+    const s = x[d]; if (!s || typeof s !== "object") continue;
+    const m = (s.main && typeof s.main === "object") ? s.main : {};
+    o[d] = { main: { hash: okHash(m.hash) ? m.hash : "", sub: clip(m.sub, 30), title: clip(m.title, 40), d1: clip(m.d1, 50), d2: clip(m.d2, 50), bottom: clip(m.bottom, 30), note: clip(m.note, 300) },
+      th: [0, 1, 2].map((i) => { const t = (Array.isArray(s.th) && s.th[i] && typeof s.th[i] === "object") ? s.th[i] : {}; return { hash: okHash(t.hash) ? t.hash : "", text: clip(t.text, 20), note: clip(t.note, 300) }; }) };
+  }
+  return o;
+}
+const bslHashes = (b) => { const out = []; if (!b) return out; for (const d of BS_DEV) { const s = b[d]; if (!s) continue; if (s.main && s.main.hash) out.push(s.main.hash); (s.th || []).forEach((t) => t && t.hash && out.push(t.hash)); } return out; };
 const planMeta = (f, m) => ({ ...m, title: f.title || "이름 없는 기획안", brand: f.brand || "", channel: f.channel || "", period: f.period || "", size: f.size || "", source: f.source || "", figma: f.figma ? 1 : 0, ym: f.ym || "", ch: f.ch || "", promo: f.promo || "", media: f.media || "" });
 const cmtRange = (pid) => [pid + ".", pid + "/"];
 const PLAN_LABEL = { draft: "작성중", client: "광고주 기획 확인 중", client_revise: "광고주 수정 요청", design: "디자인 제작 중", design_done: "소재 완성", final: "광고주 최종 확인 중", final_revise: "광고주 소재 수정 요청", done: "종료", review: "광고주 기획 확인 중", revise: "광고주 수정 요청", approved: "종료" };
@@ -450,7 +464,7 @@ async function publishShare(ctx, id, meta, body, b) {
   const f = body.fields || {};
   const versions = body.versions || [];
   const v = { v: (versions.length ? versions[versions.length - 1].v : 0) + 1, at: now, by: clip(b.by, 30), snap, stage: STAGE(meta.status),
-    fields: { title: f.title || meta.title || "", brand: f.brand || "", channel: f.channel || "", period: f.period || "", size: f.size || "", direction: f.direction || "", tdTitle: f.tdTitle || "", tdBody: f.tdBody || "", figma: f.figma || "" } };
+    fields: { title: f.title || meta.title || "", brand: f.brand || "", channel: f.channel || "", period: f.period || "", size: f.size || "", direction: f.direction || "", tdTitle: f.tdTitle || "", tdBody: f.tdBody || "", figma: f.figma || "", ...(f.bsl ? { bsl: f.bsl } : {}) } };
   body.versions = [...versions, v].slice(-30);
   const days = Math.min(90, Math.max(1, Number(b.days) || SHARE_DAYS));
   if (!shareActive(body.share) || b.renew) {
@@ -482,7 +496,7 @@ async function share(req, env, token, sub, waitUntil) {
   if (!last) return json({ code: "not_found" }, 404);
   const stage = STAGE(meta.status), waiting = stage === "client" || stage === "final";
   const extHist = (body.history || []).filter((h) => ["client_revise", "final_revise", "design", "done"].includes(STAGE(h.status)) || h.ext);
-  const allowed = new Set([...vs.map((x) => x.snap), ...extHist.map((h) => h.snap)].filter(Boolean));
+  const allowed = new Set([...vs.map((x) => x.snap), ...extHist.map((h) => h.snap), ...vs.flatMap((x) => bslHashes(x.fields && x.fields.bsl))].filter(Boolean));
   const readJson = async (max) => { const t = await req.text(); if (t.length > max) throw { status: 413 }; try { return JSON.parse(t) || {}; } catch { throw { status: 400 }; } };
   const ctx = { db, env, origin: url.origin, waitUntil };
   try {
