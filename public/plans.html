@@ -41,7 +41,7 @@ input:focus,textarea:focus,select:focus{outline:2px solid #FDA4AF;outline-offset
 .tab{border:0;background:none;border-radius:7px;padding:6px 11px;cursor:pointer;color:var(--muted);font-weight:600}
 .tab[aria-selected="true"]{background:var(--fg);color:var(--bg)}
 .tab i{font-style:normal;opacity:.7;margin-left:3px}
-.filters{display:flex;gap:8px}.filters select{width:140px}.filters input{width:220px}
+.fbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:-4px 0 12px}.fbar select{width:auto;min-width:120px;max-width:200px;padding:6px 8px}.fbar input{width:220px}.fbar select.on{border-color:#FB7185;background:#FFF1F3;font-weight:600}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow:hidden;cursor:pointer;text-align:left;padding:0;display:flex;flex-direction:column;transition:box-shadow .12s,border-color .12s}
 .card:hover,.card:focus-visible{border-color:#FB7185;box-shadow:0 6px 18px rgba(26,34,48,.08);outline:none}
@@ -182,17 +182,22 @@ input:focus,textarea:focus,select:focus{outline:2px solid #FDA4AF;outline-offset
     <h1>기획안 보드</h1>
     <p>기획안 작성 → 광고주 기획 컨펌 → 디자인 제작 → 광고주 최종 컨펌 → 종료까지 한곳에서 관리해요. 배너 시안은 편집기에서 연결해 두면 자동으로 바뀌어요.</p>
   </div>
-  <div style="display:flex;gap:8px"><button class="btn" type="button" id="impBtn" title="Claude가 만든 기획안 백업 파일(.json)을 한 번에 가져와요">📦 백업 불러오기</button><button class="btn primary" type="button" id="newBtn">＋ 새 기획안</button></div>
+  <div style="display:flex;gap:8px"><button class="btn" type="button" id="notiBtn" title="두레이 알림이 잘 가는지 테스트 메시지를 보내요">🔔 알림 테스트</button><button class="btn" type="button" id="impBtn" title="Claude가 만든 기획안 백업 파일(.json)을 한 번에 가져와요">📦 백업 불러오기</button><button class="btn primary" type="button" id="newBtn">＋ 새 기획안</button></div>
   <input type="file" id="impFile" accept=".json,application/json" hidden>
 </div>
 
 <section id="listView">
   <div class="bar" role="search">
     <div class="tabs" id="tabs" role="tablist"></div>
-    <div class="filters">
-      <select id="fBrand" aria-label="브랜드"><option value="">모든 브랜드</option></select>
-      <input type="search" id="fQ" placeholder="제목·채널 검색" aria-label="검색">
-    </div>
+  </div>
+  <div class="fbar" id="fbar" role="search">
+    <select id="fYm" aria-label="기간(년도월)"></select>
+    <select id="fBrand" aria-label="브랜드"></select>
+    <select id="fCh" aria-label="채널"></select>
+    <select id="fPromo" aria-label="프로모션명"></select>
+    <select id="fMedia" aria-label="매체"></select>
+    <input type="search" id="fQ" placeholder="소재명·작성자 검색" aria-label="검색">
+    <button class="btn small" type="button" id="fReset" hidden>초기화</button>
   </div>
   <div id="list" class="grid" aria-live="polite"><p class="hint">불러오는 중…</p></div>
 </section>
@@ -325,17 +330,29 @@ function needName() { if (me()) return true; const f = $('myName'); f.focus(); f
 /* ---------- 목록 ---------- */
 async function loadList() {
   try { const j = await api(''); items = j.items || []; } catch (e) { if (e.code !== 'login') $('list').innerHTML = '<p class="empty">기획안 목록을 불러오지 못했어요. 잠시 뒤 새로고침해 주세요.</p>'; return; }
-  const brands = [...new Set(items.map((i) => i.brand).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'ko'));
-  const fb = $('fBrand'), keep = fb.value; fb.innerHTML = '<option value="">모든 브랜드</option>' + brands.map((b) => `<option>${esc(b)}</option>`).join(''); fb.value = brands.includes(keep) ? keep : '';
+  items.forEach((i) => { const n = i.ym || i.promo ? i : (parseName(i.title) || {}); i._n = { ym: n.ym || '', brand: i.brand || n.brand || '', ch: n.ch || '', promo: n.promo || '', media: n.media || '' }; });
+  fillFilters();
   $('status').textContent = `기획안 ${items.length}개`;
   drawList();
+}
+// 목록 필터: 기간(년도월) · 브랜드 · 채널 · 프로모션명 · 매체 — 지금 있는 기획안 기준으로 고를 수 있어요 (괄호는 개수)
+const FILTERS = [['fYm', 'ym', '모든 기간'], ['fBrand', 'brand', '모든 브랜드'], ['fCh', 'ch', '모든 채널'], ['fPromo', 'promo', '모든 프로모션'], ['fMedia', 'media', '모든 매체']];
+function fillFilters() {
+  FILTERS.forEach(([id, k, all]) => {
+    const el = $(id), keep = el.value, cnt = {};
+    items.forEach((i) => { const v = i._n[k]; if (v) cnt[v] = (cnt[v] || 0) + 1; });
+    const vals = Object.keys(cnt).sort((a, b) => k === 'ym' ? b.localeCompare(a) : a.localeCompare(b, 'ko'));
+    el.innerHTML = `<option value="">${all}</option>` + vals.map((v) => `<option value="${esc(v)}">${esc(k === 'ym' ? `20${v.slice(0, 2)}.${v.slice(2)}` : v)} (${cnt[v]})</option>`).join('');
+    el.value = vals.includes(keep) ? keep : '';
+  });
 }
 function drawList() {
   const stageOf = (i) => (STAGES.find((g) => g[2].includes(norm(i.status))) || STAGES[0])[0];
   const counts = { all: items.length }; items.forEach((i) => { const g = stageOf(i); counts[g] = (counts[g] || 0) + 1; });
   $('tabs').innerHTML = [['all', '전체'], ...STAGES.map((g) => [g[0], g[1]])].map(([k, n]) => `<button class="tab" role="tab" type="button" data-t="${k}" aria-selected="${tab === k}">${n}<i>${counts[k] || 0}</i></button>`).join('');
-  const b = $('fBrand').value, q = $('fQ').value.trim().toLowerCase();
-  const list = items.filter((i) => (tab === 'all' || stageOf(i) === tab) && (!b || i.brand === b) && (!q || [i.title, i.channel, i.brand, i.author].join(' ').toLowerCase().includes(q)))
+  const sel = FILTERS.map(([id, k]) => [k, $(id).value]).filter(([, v]) => v), q = $('fQ').value.trim().toLowerCase();
+  FILTERS.forEach(([id]) => $(id).classList.toggle('on', !!$(id).value)); $('fReset').hidden = !sel.length && !q;
+  const list = items.filter((i) => (tab === 'all' || stageOf(i) === tab) && sel.every(([k, v]) => i._n[k] === v) && (!q || [i.title, i.channel, i.brand, i.author].join(' ').toLowerCase().includes(q)))
     .sort((x, y) => (y.updated || 0) - (x.updated || 0));
   $('list').innerHTML = list.length ? list.map((i) => `<button class="card" type="button" data-id="${esc(i.id)}">
       <div class="th">${i.banner ? `<img alt="" loading="lazy" src="/api/plans/${encodeURIComponent(i.id)}/thumb?v=${i.bannerAt || 0}">` : '시안 없음'}</div>
@@ -345,7 +362,8 @@ function drawList() {
     : `<p class="empty">${items.length ? '조건에 맞는 기획안이 없어요.' : '아직 기획안이 없어요. 오른쪽 위 ‘＋ 새 기획안’으로 시작해 보세요.'}</p>`;
 }
 $('tabs').onclick = (e) => { const b = e.target.closest('.tab'); if (!b) return; tab = b.dataset.t; drawList(); };
-$('fBrand').onchange = drawList; $('fQ').oninput = drawList;
+FILTERS.forEach(([id]) => { $(id).onchange = drawList; }); $('fQ').oninput = drawList;
+$('fReset').onclick = () => { FILTERS.forEach(([id]) => { $(id).value = ''; }); $('fQ').value = ''; drawList(); };
 $('list').onclick = (e) => { const c = e.target.closest('.card'); if (c) openPlan(c.dataset.id); };
 
 /* ---------- 새 기획안 ---------- */
@@ -866,10 +884,22 @@ function roleLock() { if (!ROLE_RO()) return;
   const sb = $('stSel'); if (sb) sb.closest('label').hidden = true;
   const ra = $('refAdd'); if (ra) ra.remove(); document.querySelectorAll('#refs .x').forEach((x) => x.remove()); document.querySelectorAll('#refs [data-note]').forEach((x) => { x.readOnly = true; });
 }
+/* ---------- 두레이 알림 테스트 ---------- */
+$('notiBtn').onclick = async () => {
+  $('notiBtn').disabled = true; let j = {};
+  try { j = await fetch('/api/notify/test', { method: 'POST' }).then((r) => r.json()); } catch (e) { j = { reason: 'network' }; }
+  $('notiBtn').disabled = false;
+  const msg = j.ok ? '✅ 테스트 메시지를 보냈어요. 두레이 방에 “🔔 알림 테스트”가 왔는지 확인해 주세요.'
+    : j.reason === 'missing' ? '❌ 알림 주소(DOORAY_HOOK_URL)가 사이트에 설정돼 있지 않아요. Cloudflare <b>Settings → Variables and secrets</b>의 <b>Production</b> 쪽에 넣고 <b>Retry deployment</b>를 눌러 주세요.'
+    : j.reason === 'format' ? '❌ 알림 주소 형식이 달라요. <code>https://nhnent.dooray.com/services/…</code> 로 시작하는 주소 전체를 앞뒤 빈칸 없이 넣어 주세요.'
+    : j.reason === 'rejected' ? `❌ 두레이가 메시지를 받지 않았어요 (응답 ${esc(j.status)}). 두레이에서 웹훅이 삭제됐거나 주소가 바뀌었을 수 있어요. 새 웹훅 주소로 바꿔 주세요.`
+    : '❌ 두레이에 연결하지 못했어요. 잠시 뒤 다시 해 보세요.';
+  modal(`<h2>🔔 알림 테스트</h2><p style="margin:0">${msg}</p><p class="hint" style="margin:0">알림은 <b>단계가 실제로 바뀔 때</b>만 가요. 같은 단계를 다시 누르거나, 백업 불러오기로 가져올 때는 보내지 않아요.</p><div class="row"><span></span><button class="btn primary" type="button" data-close>확인</button></div>`);
+};
 /* 시작 */
 await fetch('/api/me', { cache: 'no-store' }).then((r) => r.json()).then((j) => { ROLE = j.role || 'map'; }).catch(() => {});
 await loadOpts();
-applyRole(); if (ROLE_RO()) { $('newBtn').hidden = true; $('impBtn').hidden = true; }
+applyRole(); if (ROLE_RO()) { $('newBtn').hidden = true; $('impBtn').hidden = true; $('notiBtn').hidden = true; }
 const qid = new URLSearchParams(location.search).get('id');
 if (qid && /^[a-z0-9-]{6,64}$/i.test(qid)) { loadList(); openPlan(qid); } else loadList();
 })();

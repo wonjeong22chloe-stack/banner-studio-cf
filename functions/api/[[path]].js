@@ -24,6 +24,7 @@
 //               POST /api/plans/:id/share {action: publish|revoke, renew, days} 광고주 공유 링크 · 공유본(버전) 발행
 //   광고주 공유 (로그인 없이) ─ GET /api/share/:token · GET /api/share/:token/img?h= · POST /api/share/:token/feedback · POST /api/share/:token/comment
 //   GET|PUT /api/options 소재명 드롭다운 목록 (브랜드 · 채널 · 매체 — 추가·삭제는 MAP팀만)
+//   POST /api/notify/test 두레이 알림 테스트 (MAP팀만 · 주소는 돌려주지 않고 결과만)
 //   GET /api/me 지금 로그인한 소속(map·design·client) · GET /api/client/plans 네오팜에게 공유된 기획안 목록
 //   GET    /api/meta/data · POST /api/meta/refresh · GET /api/meta/img/:adId   Meta 성과 (아래 meta() 참고)
 
@@ -381,7 +382,7 @@ function planFields(b) {
   if (b && Array.isArray(b.refs)) out.refs = b.refs.filter((r) => r && okHash(r.hash)).slice(0, 8).map((r) => ({ hash: r.hash, note: clip(r.note, 40) }));
   return out;
 }
-const planMeta = (f, m) => ({ ...m, title: f.title || "이름 없는 기획안", brand: f.brand || "", channel: f.channel || "", period: f.period || "", size: f.size || "", source: f.source || "", figma: f.figma ? 1 : 0 });
+const planMeta = (f, m) => ({ ...m, title: f.title || "이름 없는 기획안", brand: f.brand || "", channel: f.channel || "", period: f.period || "", size: f.size || "", source: f.source || "", figma: f.figma ? 1 : 0, ym: f.ym || "", ch: f.ch || "", promo: f.promo || "", media: f.media || "" });
 const cmtRange = (pid) => [pid + ".", pid + "/"];
 const PLAN_LABEL = { draft: "작성중", client: "광고주 기획 확인 중", client_revise: "광고주 수정 요청", design: "디자인 제작 중", design_done: "소재 완성", final: "광고주 최종 확인 중", final_revise: "광고주 소재 수정 요청", done: "종료", review: "광고주 기획 확인 중", revise: "광고주 수정 요청", approved: "종료" };
 const PLAN_COLOR = { client_revise: "orange", final_revise: "orange", done: "green", design: "purple", design_done: "purple" };
@@ -751,6 +752,15 @@ export async function onRequest({ request, env, params, waitUntil, data }) {
     if (role !== "map" && area !== "plans" && area !== "limg" && !(area === "library" && request.method === "GET")) return json({ code: "forbidden" }, 403);
     if (role === "client") return json({ code: "forbidden" }, 403);
     if (role !== "map" && (area === "limg" || area === "library") && request.method !== "GET") return json({ code: "forbidden" }, 403);
+    if (area === "notify" && id === "test" && request.method === "POST") {
+      const hook = String(env.DOORAY_HOOK_URL || "");
+      if (!hook) return json({ ok: false, configured: false, reason: "missing" });
+      if (!/^https:\/\/[a-z0-9.-]+\.dooray\.com\/services\/\S+$/i.test(hook)) return json({ ok: false, configured: false, reason: "format" });
+      let st = 0;
+      try { const r = await fetch(hook, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ botName: "기획안 보드", text: "🔔 알림 테스트 — 이 메시지가 보이면 두레이 알림 설정이 정상이에요." }), signal: AbortSignal.timeout(5000) }); st = r.status; }
+      catch (e) { return json({ ok: false, configured: true, reason: "network" }); }
+      return json({ ok: st >= 200 && st < 300, configured: true, status: st, reason: st >= 200 && st < 300 ? "" : "rejected" });
+    }
     if (area === "library") return await library(request, env, id, password);
     if (area === "fonts") return await fonts(request, env, id, password);
     if (area === "works") return await works(request, env, id, password);
