@@ -190,7 +190,7 @@ function draw() {
   const n = $('notice');
   if (D.waiting) { n.className = 'notice wait'; n.innerHTML = D.stage === 'final' ? '🎨 <b>최종 소재</b>가 준비됐어요. 확인 후 컨펌하시거나 수정할 곳을 찍어 남겨 주세요.' : '📋 <b>기획안</b>을 확인해 주세요. 괜찮으면 컨펌, 고칠 곳이 있으면 위치를 찍어 수정 요청을 남겨 주세요.'; }
   else if (D.stage === 'done') { n.className = 'notice done'; n.innerHTML = '✓ <b>최종 컨펌이 완료</b>됐어요. 감사합니다.'; }
-  else if (D.stage === 'design' || D.stage === 'design_done') { n.className = 'notice done'; n.innerHTML = '✓ <b>기획안 컨펌</b> 감사합니다. 지금 소재를 제작하고 있어요. 완성되면 이 링크로 다시 알려드릴게요.'; }
+  else if (D.stage === 'design' || D.stage === 'design_done') { n.className = 'notice done'; n.innerHTML = '✓ 의견 감사합니다. <b>지금 소재를 제작</b>하고 있어요. 완성되면 이 링크로 다시 알려드릴게요.'; }
   else { n.className = 'notice rev'; n.innerHTML = `지금 단계: <b>${esc(LABEL[D.stage] || '진행 중')}</b> · 의견을 반영하고 있어요. 다음 버전이 준비되면 다시 알려드릴게요.`; }
   if (!D.waiting && D.adding) { n.className = 'notice rev'; n.innerHTML = '보내주신 수정 요청을 반영하고 있어요. 빠뜨린 내용이 있으면 오른쪽 <b>＋ 수정 요청 더 남기기</b>로 언제든 추가해 주세요.'; }
   $('decide').hidden = !(D.waiting || D.adding);

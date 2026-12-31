@@ -587,11 +587,11 @@ function drawStatus() {
   const plan = {
     draft: { why: '기획안을 다 쓰면 광고주에게 공유해요. 공유 링크와 네이트온 메시지가 자동으로 만들어져요.', main: ['🔗 광고주에게 기획안 공유하기', '#share:client'] },
     client: { why: '광고주 확인을 기다리는 중이에요. 광고주가 링크에서 컨펌·수정 요청하면 자동으로 바뀌어요. 네이트온으로 답을 받았다면 아래 버튼으로 직접 넘겨 주세요.', main: ['✓ 광고주 컨펌 · 디자인팀에 제작 요청', 'design', 'ok'], alt: ['광고주 수정 요청 직접 적기', '#note:client_revise', 'warn'] },
-    client_revise: { why: '광고주가 수정을 요청했어요. ‘수정 요청’ 탭에서 내용을 보고 반영한 뒤 다시 공유해 주세요. 빠진 수정 사항이 있으면 아래 버튼으로 더 적을 수 있어요.', main: ['🔗 수정 반영 · 광고주에게 다시 공유', '#share:client'], alt: ['＋ 수정 요청 더 적기', '#note:client_revise', 'warn'], more: [['작성중으로 돌리기', 'draft']] },
+    client_revise: { why: '광고주가 수정을 요청했어요. ‘수정 요청’ 탭 내용을 정리해서 디자인팀에 제작을 요청해 주세요. 수정 내용이 두레이 알림에 함께 가요. 빠진 수정 사항이 있으면 아래 버튼으로 더 적을 수 있어요.', main: ['🎨 수정 사항 반영 · 디자인팀에 제작 요청', 'design'], alt: ['＋ 수정 요청 더 적기', '#note:client_revise', 'warn'], more: [['🔗 기획안을 고쳐서 광고주에게 다시 확인받기', '#share:client'], ['작성중으로 돌리기', 'draft']] },
     design: { why: '디자인팀이 소재를 만드는 중이에요. 디자인팀이 피그마 링크를 등록하면 자동으로 ‘소재 완성’이 돼요.', main: ['🎨 소재 완성 · 피그마 링크 등록', '#figma'] },
     design_done: { why: '소재가 완성됐어요. 피그마에서 확인하고 광고주에게 최종 공유해 주세요.', main: ['🔗 광고주에게 최종 소재 공유하기', '#share:final'], more: [['피그마 링크 바꾸기', '#figma']] },
     final: { why: '광고주 최종 확인을 기다리는 중이에요. 링크에서 컨펌하면 자동으로 종료돼요. 네이트온으로 답을 받았다면 아래 버튼으로 직접 넘겨 주세요.', main: ['✓ 최종 컨펌 완료 · 종료', 'done', 'ok'], alt: ['광고주 소재 수정 요청 직접 적기', '#note:final_revise', 'warn'] },
-    final_revise: { why: '광고주가 소재 수정을 요청했어요. ‘수정 요청’ 탭 내용을 디자인팀에 넘겨 주세요. 빠진 수정 사항이 있으면 아래 버튼으로 더 적을 수 있어요.', main: ['🎨 디자인팀에 수정 요청', 'design'], alt: ['＋ 수정 요청 더 적기', '#note:final_revise', 'warn'], more: [['🔗 수정본 광고주에게 다시 공유', '#share:final']] },
+    final_revise: { why: '광고주가 소재 수정을 요청했어요. ‘수정 요청’ 탭 내용을 디자인팀에 넘겨 주세요. 수정 내용이 두레이 알림에 함께 가요. 빠진 수정 사항이 있으면 아래 버튼으로 더 적을 수 있어요.', main: ['🎨 디자인팀에 수정 요청', 'design'], alt: ['＋ 수정 요청 더 적기', '#note:final_revise', 'warn'], more: [['🔗 수정본 광고주에게 다시 공유', '#share:final']] },
     done: { why: '광고주 최종 컨펌까지 끝난 기획안이에요.', done: true, more: [['다시 열기 (광고주 최종 확인으로)', 'final']] },
   }[s] || { why: '', main: null };
   $('stNow').textContent = ST[s];
@@ -654,7 +654,16 @@ $('actions').onclick = $('moreActs').onclick = async (e) => { const b = e.target
   if (to.startsWith('#note:')) { noteTo = to.slice(6); $('reviseBox').hidden = false; $('reviseNote').placeholder = noteTo === 'final_revise' ? '소재 전체 의견 (선택)' : '기획안 전체 의견 (선택)'; setPinMode(true); if (!cur.item.banner) toast('시안 이미지가 없어서 위치는 못 찍어요 · 내용만 적어주세요'); $('banner').scrollIntoView({ behavior: 'smooth', block: 'center' }); return; }
   if (to.startsWith('#share:')) { shareAndSet(to.slice(7)); return; }
   if (to === '#figma') { $('figmaBox').hidden = false; $('figmaNew').value = cur.fields.figma || ''; $('figmaNew').focus(); return; }
-  setStatus(to, ''); };
+  // 수정 요청 단계에서 디자인팀으로 넘길 때는 이번 차수 수정 내용을 함께 남겨요 (두레이 알림에도 들어가요)
+  const curSt = norm(cur.item.status);
+  setStatus(to, to === 'design' && /revise/.test(curSt) ? revSummary(curSt) : ''); };
+function revSummary(st) {
+  const h = cur.history, out = []; let i = h.length - 1;
+  while (i >= 0 && norm(h[i].status) === st) i--;
+  h.slice(i + 1).forEach((x) => { (x.pins || []).forEach((p) => { if (p.t) out.push(`📍 ${p.t}`); }); if (x.note) out.push(x.note); });
+  if (!out.length) return '';
+  return `반영할 ${st === 'final_revise' ? '소재' : '기획안'} 수정 사항:\n` + out.map((l, k) => `${k + 1}. ${l.replace(/\s+/g, ' ').trim()}`).join('\n');
+}
 $('reviseCancel').onclick = () => { $('reviseBox').hidden = true; setPinMode(false); };
 $('reviseSend').onclick = async () => { const n = $('reviseNote').value.trim(), pins = draftPins.filter((p) => p.t.trim());
   if (draftPins.some((p) => !p.t.trim())) { toast('번호마다 수정 내용을 적어주세요 (필요 없으면 × 로 빼기)'); return; }
