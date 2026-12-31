@@ -1,0 +1,216 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<title>기획안 확인</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap">
+<style>
+:root{--bg:#F2F5F9;--panel:#fff;--line:#DFE4EC;--fg:#1A2230;--muted:#64708A;--accent:#E11D48;--ok:#059669;--warn:#B45309;--ui:"IBM Plex Sans KR","Noto Sans KR","Malgun Gothic",system-ui,sans-serif}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--fg)}
+body{font-family:var(--ui);font-size:14px;line-height:1.55;padding:16px max(14px,env(safe-area-inset-left,0px)) 48px}
+button,input,textarea,select{font:inherit;color:inherit}
+[hidden]{display:none!important}
+.wrap{max-width:1180px;margin:0 auto}
+.top{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:linear-gradient(115deg,#0E2A47,#123E5E 55%,#0F5C6E);color:#fff;border-radius:14px;padding:12px 16px;margin-bottom:14px}
+.top .lg{width:30px;height:30px;border-radius:9px;background:linear-gradient(135deg,#2DD4BF,#3B82F6);display:grid;place-items:center;font-weight:800}
+.top h1{font-size:16px;margin:0;flex:1;min-width:200px}
+.top small{opacity:.75;font-size:12px}
+.notice{border-radius:12px;padding:12px 14px;margin-bottom:14px;font-size:14px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.notice.wait{background:#EFF6FF;border:1px solid #BFDBFE;color:#1E40AF}
+.notice.done{background:#ECFDF5;border:1px solid #A7F3D0;color:#065F46}
+.notice.rev{background:#FFF7E6;border:1px solid #F5C46B;color:#92400E}
+.grid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:14px;align-items:start}
+@media (max-width:900px){.grid{grid-template-columns:1fr}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px}
+.card h2{font-size:15px;margin:0 0 10px;display:flex;align-items:center;gap:8px}
+.vsel{margin-left:auto;font-size:12px;border:1px solid var(--line);border-radius:7px;padding:3px 6px;background:#fff}
+.stage{position:relative;background:#F4F5F7;border:1px solid #E5E7EB;border-radius:8px;overflow:hidden;display:grid;place-items:center;min-height:260px}
+.stage img{display:block;max-width:100%;max-height:78vh;height:auto}
+.stage .inner{position:relative;display:inline-block;max-width:100%}
+.stage.pinning{outline:3px solid #F59E0B;outline-offset:2px}.stage.pinning img{cursor:crosshair}
+.pin{position:absolute;width:26px;height:26px;margin:-13px 0 0 -13px;border-radius:50% 50% 50% 4px;background:var(--accent);color:#fff;font:700 12px/26px var(--ui);text-align:center;box-shadow:0 2px 6px rgba(0,0,0,.35);border:2px solid #fff;pointer-events:none}
+.pin.old{background:var(--warn)}
+.hint{color:var(--muted);font-size:12.5px}
+.btn{border:1px solid var(--line);background:#fff;border-radius:9px;padding:10px 14px;cursor:pointer;font-weight:600;display:inline-flex;align-items:center;justify-content:center;gap:6px;text-decoration:none;color:var(--fg)}
+.btn.ok{background:var(--ok);border-color:var(--ok);color:#fff}
+.btn.warn{background:#FFF7E6;border-color:#F5C46B;color:#92400E}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn[disabled]{opacity:.5;cursor:default}
+.figma{display:flex;gap:8px;align-items:center;margin-top:10px;background:#F5F3FF;border:1px solid #DDD6FE;border-radius:10px;padding:10px}
+.figma b{color:#5B21B6;flex:1}
+.sec{margin-top:12px}.sec h3{font-size:13px;margin:0 0 4px;color:#111}
+.sec .box{white-space:pre-wrap;word-break:break-word;background:#FAFBFC;border:1px solid #EEF0F3;border-radius:8px;padding:9px 11px;font-size:13.5px}
+.td-title{font-weight:700;font-size:15px}
+label.f{display:flex;flex-direction:column;gap:4px;font-size:12.5px;color:var(--muted);margin-bottom:8px}
+input[type=text],textarea{border:1px solid var(--line);border-radius:9px;padding:9px 11px;width:100%;background:#fff}
+textarea{resize:vertical}
+input:focus,textarea:focus{outline:2px solid #FDA4AF;border-color:#FB7185}
+.acts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px}
+.pinhint{background:#FFF7E6;border:1px solid #F5C46B;color:#92400E;border-radius:9px;padding:9px 11px;font-size:13px;margin:8px 0}
+.pinlist{list-style:none;margin:0 0 8px;padding:0;display:flex;flex-direction:column;gap:6px}
+.pinlist li{display:flex;gap:6px;align-items:center}.pinlist li b{flex:none;width:24px;height:24px;border-radius:50%;background:var(--accent);color:#fff;font-size:12px;display:grid;place-items:center}
+.pinlist li button{border:0;background:none;cursor:pointer;color:var(--muted);font-size:16px}
+.row{display:flex;gap:8px;justify-content:flex-end;margin-top:8px}
+.hist{display:flex;flex-direction:column;gap:8px}
+.h{border:1px solid var(--line);border-left:4px solid var(--warn);border-radius:9px;padding:9px 11px;font-size:13px}
+.h.ok{border-left-color:var(--ok)}
+.h .hh{display:flex;justify-content:space-between;gap:6px;flex-wrap:wrap}.h .hh span{color:var(--muted);font-size:12px}
+.h p{margin:5px 0 0;white-space:pre-wrap}
+.h ol{margin:5px 0 0;padding:0;list-style:none}.h ol li b{display:inline-grid;place-items:center;width:18px;height:18px;border-radius:50%;background:var(--accent);color:#fff;font-size:10px;margin-right:5px}
+.snap{position:relative;margin-top:6px;border:1px solid var(--line);border-radius:6px;overflow:hidden;max-width:260px}.snap img{display:block;width:100%}.snap .pin{width:18px;height:18px;margin:-9px 0 0 -9px;font-size:9px;line-height:18px}
+.cm{border-bottom:1px dashed var(--line);padding:6px 0;font-size:13px}.cm:last-child{border-bottom:0}.cm span{color:var(--muted);font-size:12px}
+.err{background:#fff;border:1px solid var(--line);border-radius:14px;padding:40px;text-align:center;color:var(--muted)}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%) translateY(20px);background:var(--fg);color:#fff;padding:9px 15px;border-radius:9px;opacity:0;transition:.2s;pointer-events:none;z-index:9}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.foot{margin-top:18px;text-align:center;color:var(--muted);font-size:12px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top"><span class="lg">B</span><h1 id="ttl">기획안 확인</h1><small id="meta"></small></header>
+  <div id="err" class="err" hidden></div>
+  <main id="main" hidden>
+    <div class="notice" id="notice"></div>
+    <div class="grid">
+      <section class="card">
+        <h2><span id="imgTitle">기획안 시안</span><select class="vsel" id="vsel" aria-label="버전"></select></h2>
+        <div class="stage" id="stage"><div class="inner" id="inner"><img id="img" alt="기획안 시안"></div></div>
+        <p class="hint" id="imgHint" style="margin:6px 0 0"></p>
+        <div class="figma" id="figma" hidden><b>🎨 디자인 소재 (피그마)</b><a class="btn" id="figmaA" target="_blank" rel="noopener noreferrer">피그마에서 보기 ↗</a></div>
+        <div class="sec"><h3>T&amp;D 제목</h3><div class="box td-title" id="tdTitle"></div></div>
+        <div class="sec"><h3>T&amp;D 문구</h3><div class="box" id="tdBody"></div></div>
+        <div class="sec" id="dirSec"><h3>요청방향</h3><div class="box" id="dir"></div></div>
+        <div class="sec" id="sizeSec"><h3>사이즈</h3><div class="box" id="size"></div></div>
+      </section>
+
+      <aside style="display:flex;flex-direction:column;gap:14px">
+        <section class="card" id="decide">
+          <h2 id="decTitle">검토 의견</h2>
+          <label class="f">성함 (회사·부서)<input type="text" id="name" maxlength="30" placeholder="예: 김네오 (네오팜 마케팅)" autocomplete="name"></label>
+          <div class="acts" id="acts">
+            <button class="btn ok" type="button" id="approve">✓ 컨펌합니다</button>
+            <button class="btn warn" type="button" id="revise">수정 요청하기</button>
+          </div>
+          <div id="revBox" hidden>
+            <div class="pinhint">👉 왼쪽 <b>시안 이미지에서 고칠 위치를 눌러</b> 번호를 찍고, 번호마다 내용을 적어주세요. 전체 의견은 아래 칸에 적으면 돼요.</div>
+            <ol class="pinlist" id="pinList"></ol>
+            <textarea id="note" rows="3" maxlength="1000" placeholder="전체 의견 (선택)"></textarea>
+            <div class="row"><button class="btn" type="button" id="revCancel">취소</button><button class="btn primary" type="button" id="revSend">수정 요청 보내기</button></div>
+          </div>
+          <div id="okBox" hidden>
+            <p style="margin:8px 0">이 버전으로 <b id="okWhat">컨펌</b>하시겠어요?</p>
+            <div class="row"><button class="btn" type="button" id="okCancel">취소</button><button class="btn ok" type="button" id="okSend">네, 컨펌합니다</button></div>
+          </div>
+        </section>
+        <section class="card"><h2>지금까지 의견</h2><div class="hist" id="hist"></div></section>
+        <section class="card"><h2>문의 남기기</h2>
+          <div id="cms"></div>
+          <textarea id="cmText" rows="2" maxlength="1000" placeholder="궁금한 점이나 전달할 내용을 남겨주세요"></textarea>
+          <div class="row"><button class="btn" type="button" id="cmSend">남기기</button></div>
+        </section>
+      </aside>
+    </div>
+    <p class="foot">이 페이지는 전용 링크를 받은 분만 볼 수 있어요. 링크를 다른 분께 전달하지 말아 주세요.</p>
+  </main>
+</div>
+<div class="toast" id="toast" role="status"></div>
+<script>
+(() => {
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const when = (t) => { const d = new Date(t); return `${d.getMonth() + 1}/${d.getDate()} ${d.getHours()}:${String(d.getMinutes()).padStart(2, '0')}`; };
+let tT = 0; const toast = (m) => { const t = $('toast'); t.textContent = m; t.classList.add('show'); clearTimeout(tT); tT = setTimeout(() => t.classList.remove('show'), 2600); };
+const LABEL = { client: '광고주 기획 확인 중', client_revise: '수정 요청 반영 중', design: '디자인 제작 중', design_done: '디자인 제작 중', final: '최종 소재 확인 중', final_revise: '수정 요청 반영 중', done: '최종 컨펌 완료', draft: '준비 중' };
+const token = (new URLSearchParams(location.search).get('t') || '').toLowerCase();
+const api = (p = '', opt = {}) => fetch('/api/share/' + token + p, { cache: 'no-store', ...opt, headers: { 'content-type': 'application/json' } });
+let D = null, cur = null, pinMode = false, pins = [];
+try { $('name').value = localStorage.getItem('bs-share-name') || ''; } catch (e) {}
+$('name').addEventListener('change', () => { try { localStorage.setItem('bs-share-name', $('name').value.trim()); } catch (e) {} });
+
+async function load() {
+  if (!/^[a-f0-9]{64}$/.test(token)) return fail('링크가 올바르지 않아요. 받은 링크를 다시 확인해 주세요.');
+  let r; try { r = await api(); } catch (e) { return fail('연결이 불안정해요. 잠시 뒤 새로고침해 주세요.'); }
+  if (r.status === 410) return fail('공유 기간이 끝난 링크예요. 담당자에게 새 링크를 요청해 주세요.');
+  if (!r.ok) return fail('찾을 수 없는 링크예요. 공유가 중지되었거나 주소가 바뀌었을 수 있어요.');
+  D = await r.json(); draw();
+}
+function fail(msg) { $('main').hidden = true; $('err').hidden = false; $('err').textContent = msg; }
+function draw() {
+  $('err').hidden = true; $('main').hidden = false;
+  const vs = D.versions, last = vs[vs.length - 1];
+  if (!cur || !vs.some((v) => v.v === cur.v)) cur = last;
+  const f = cur.fields || {};
+  document.title = (f.title || '기획안') + ' · 확인';
+  $('ttl').textContent = f.title || '기획안 확인';
+  $('meta').textContent = [f.brand, f.channel, f.period].filter(Boolean).join(' · ');
+  const isFinal = D.stage === 'final' || cur.stage === 'final' || cur.stage === 'design_done';
+  $('imgTitle').textContent = isFinal ? '소재' : '기획안 시안';
+  $('vsel').innerHTML = vs.slice().reverse().map((v) => `<option value="${v.v}">v${v.v} · ${when(v.at)}${v.v === last.v ? ' (최신)' : ''}</option>`).join('');
+  $('vsel').value = cur.v;
+  if (cur.snap) { $('img').src = `/api/share/${token}/img?h=${cur.snap}`; $('stage').hidden = false; } else { $('stage').hidden = true; }
+  $('imgHint').textContent = cur.v === last.v ? '' : '이전 버전을 보고 있어요. 의견은 최신 버전에 남겨 주세요.';
+  $('figma').hidden = !/^https?:\/\//.test(f.figma || ''); if (!$('figma').hidden) $('figmaA').href = f.figma;
+  $('tdTitle').textContent = f.tdTitle || '—'; $('tdBody').textContent = f.tdBody || '—';
+  $('dir').textContent = f.direction || ''; $('dirSec').hidden = !f.direction;
+  $('size').textContent = f.size || ''; $('sizeSec').hidden = !f.size;
+  // 안내
+  const n = $('notice');
+  if (D.waiting) { n.className = 'notice wait'; n.innerHTML = D.stage === 'final' ? '🎨 <b>최종 소재</b>가 준비됐어요. 확인 후 컨펌하시거나 수정할 곳을 찍어 남겨 주세요.' : '📋 <b>기획안</b>을 확인해 주세요. 괜찮으면 컨펌, 고칠 곳이 있으면 위치를 찍어 수정 요청을 남겨 주세요.'; }
+  else if (D.stage === 'done') { n.className = 'notice done'; n.innerHTML = '✓ <b>최종 컨펌이 완료</b>됐어요. 감사합니다.'; }
+  else if (D.stage === 'design' || D.stage === 'design_done') { n.className = 'notice done'; n.innerHTML = '✓ <b>기획안 컨펌</b> 감사합니다. 지금 소재를 제작하고 있어요. 완성되면 이 링크로 다시 알려드릴게요.'; }
+  else { n.className = 'notice rev'; n.innerHTML = `지금 단계: <b>${esc(LABEL[D.stage] || '진행 중')}</b> · 의견을 반영하고 있어요. 다음 버전이 준비되면 다시 알려드릴게요.`; }
+  $('decide').hidden = !D.waiting;
+  $('decTitle').textContent = D.stage === 'final' ? '최종 소재 검토 의견' : '기획안 검토 의견';
+  $('okWhat').textContent = D.stage === 'final' ? '최종 컨펌' : '기획안 컨펌';
+  drawHist(); drawCms(); drawPins();
+}
+function pinsHtml(ps, cls = '') { return ps.map((p, i) => `<span class="pin ${cls}" style="left:${(p.x * 100).toFixed(2)}%;top:${(p.y * 100).toFixed(2)}%">${i + 1}</span>`).join(''); }
+function drawPins() { const inner = $('inner'); inner.querySelectorAll('.pin').forEach((p) => p.remove()); if (pinMode) inner.insertAdjacentHTML('beforeend', pinsHtml(pins)); }
+function drawHist() {
+  const h = D.history.slice().reverse();
+  $('hist').innerHTML = h.length ? h.map((x) => { const ok = x.status === 'design' || x.status === 'done';
+    return `<div class="h ${ok ? 'ok' : ''}"><div class="hh"><b>${ok ? '✓ 컨펌' : '수정 요청'}</b><span>${esc(x.by || '')} · ${when(x.time)}</span></div>
+      ${x.pins && x.pins.length ? `${x.snap ? `<div class="snap"><img alt="" loading="lazy" src="/api/share/${token}/img?h=${esc(x.snap)}">${pinsHtml(x.pins)}</div>` : ''}<ol>${x.pins.map((p, i) => `<li><b>${i + 1}</b>${esc(p.t)}</li>`).join('')}</ol>` : ''}
+      ${x.note ? `<p>${esc(x.note)}</p>` : ''}</div>`; }).join('') : '<p class="hint" style="margin:0">아직 남긴 의견이 없어요.</p>';
+}
+function drawCms() { $('cms').innerHTML = D.comments.length ? D.comments.map((c) => `<div class="cm"><b>${esc(c.by)}</b> <span>${when(c.time)}</span><div>${esc(c.text)}</div></div>`).join('') : ''; }
+$('vsel').onchange = () => { cur = D.versions.find((v) => v.v === +$('vsel').value); setPin(false); draw(); };
+function needName() { const v = $('name').value.trim(); if (!v) { $('name').focus(); toast('성함을 먼저 적어주세요'); return ''; } try { localStorage.setItem('bs-share-name', v); } catch (e) {} return v; }
+function setPin(on) { pinMode = on; if (!on) pins = []; $('stage').classList.toggle('pinning', on); $('revBox').hidden = !on; $('acts').hidden = on; drawList(); drawPins(); }
+function drawList() { $('pinList').innerHTML = pins.map((p, i) => `<li><b>${i + 1}</b><input type="text" maxlength="300" data-pi="${i}" value="${esc(p.t)}" placeholder="${i + 1}번 위치 수정 내용"><button type="button" data-pd="${i}" aria-label="빼기">×</button></li>`).join(''); }
+$('pinList').addEventListener('input', (e) => { const i = e.target.dataset.pi; if (i != null) pins[+i].t = e.target.value; });
+$('pinList').addEventListener('click', (e) => { const d = e.target.closest('[data-pd]'); if (!d) return; pins.splice(+d.dataset.pd, 1); drawList(); drawPins(); });
+$('img').addEventListener('click', (e) => {
+  if (!pinMode) return; const r = $('img').getBoundingClientRect(); const x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
+  if (x < 0 || x > 1 || y < 0 || y > 1) return; pins.push({ x, y, t: '' }); drawList(); drawPins(); const ins = $('pinList').querySelectorAll('input'); if (ins.length) ins[ins.length - 1].focus(); });
+$('revise').onclick = () => { if (!needName()) return; const last = D.versions[D.versions.length - 1]; if (cur.v !== last.v) { cur = last; draw(); } setPin(true); $('okBox').hidden = true; $('stage').scrollIntoView({ behavior: 'smooth', block: 'center' }); if (!cur.snap) toast('시안 이미지가 없어서 위치는 못 찍어요 · 의견만 적어주세요'); };
+$('revCancel').onclick = () => setPin(false);
+$('approve').onclick = () => { if (!needName()) return; $('okBox').hidden = false; $('acts').hidden = true; };
+$('okCancel').onclick = () => { $('okBox').hidden = true; $('acts').hidden = false; };
+async function send(decision) {
+  const name = needName(); if (!name) return;
+  const body = { name, decision };
+  if (decision === 'revise') { if (pins.some((p) => !p.t.trim())) { toast('번호마다 수정 내용을 적어주세요 (필요 없으면 × 로 빼기)'); return; }
+    body.pins = pins; body.note = $('note').value.trim(); if (!body.note && !pins.length) { toast('위치를 찍어 내용을 적거나 전체 의견을 적어주세요'); return; } }
+  const btn = decision === 'revise' ? $('revSend') : $('okSend'); btn.disabled = true;
+  try { const r = await api('/feedback', { method: 'POST', body: JSON.stringify(body) }); const j = await r.json().catch(() => ({}));
+    if (!r.ok) { toast(j.code === 'not_waiting' ? '이미 처리된 단계예요. 새로고침해 주세요' : '보내지 못했어요. 잠시 뒤 다시 해주세요'); return; }
+    toast(decision === 'revise' ? '수정 요청을 보냈어요. 반영해서 다시 공유드릴게요' : '컨펌해 주셔서 감사합니다'); setPin(false); $('note').value = ''; $('okBox').hidden = true; $('acts').hidden = false; await load(); window.scrollTo({ top: 0, behavior: 'smooth' }); }
+  catch (e) { toast('보내지 못했어요. 잠시 뒤 다시 해주세요'); } finally { btn.disabled = false; }
+}
+$('revSend').onclick = () => send('revise');
+$('okSend').onclick = () => send('approve');
+$('cmSend').onclick = async () => { const name = needName(); if (!name) return; const text = $('cmText').value.trim(); if (!text) return;
+  $('cmSend').disabled = true; try { const r = await api('/comment', { method: 'POST', body: JSON.stringify({ name, text }) }); if (!r.ok) throw 0; $('cmText').value = ''; toast('남겼어요. 담당자가 확인할게요'); await load(); } catch (e) { toast('남기지 못했어요'); } finally { $('cmSend').disabled = false; } };
+load();
+setInterval(() => { if (document.visibilityState === 'visible' && !pinMode && $('okBox').hidden) load(); }, 60000);
+})();
+</script>
+</body>
+</html>

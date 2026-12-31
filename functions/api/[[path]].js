@@ -21,6 +21,8 @@
 //               GET /api/plans/:id/thumb · /full 시안 이미지 · GET|PUT /api/plans/:id/banner 편집기 상태(자동 동기화)
 //               PUT /api/plans/:id/image 완성 이미지만 시안으로 (백업 가져오기)
 //               POST /api/plans/:id/status {status,by,note} · POST /api/plans/:id/comments {by,text} 또는 {resolve,done}
+//               POST /api/plans/:id/share {action: publish|revoke, renew, days} 광고주 공유 링크 · 공유본(버전) 발행
+//   광고주 공유 (로그인 없이) ─ GET /api/share/:token · GET /api/share/:token/img?h= · POST /api/share/:token/feedback · POST /api/share/:token/comment
 //   GET    /api/meta/data · POST /api/meta/refresh · GET /api/meta/img/:adId   Meta 성과 (아래 meta() 참고)
 
 const KEEP_DAYS = 30;
@@ -384,7 +386,7 @@ const PLAN_COLOR = { client_revise: "orange", final_revise: "orange", done: "gre
 // 메일에 바로 붙여넣을 소재 완성 안내 문구 (제목의 '2701_' 같은 앞 번호와 ' · 시안1' 은 빼요)
 const mailName = (t) => String(t || "").replace(/\s*·\s*시안\s*\d+\s*$/, "").replace(/^\d{4}[_\s-]+/, "").replace(/_/g, " ").replace(/\s+/g, " ").trim();
 // 두레이 메신저 알림 (수신 웹훅 주소는 코드에 쓰지 않고 환경 변수 DOORAY_HOOK_URL 에서 읽어요)
-async function notifyDooray(env, origin, id, meta, fields, from, to, by, note) {
+async function notifyDooray(env, origin, id, meta, fields, from, to, by, note, extra) {
   const hook = String(env.DOORAY_HOOK_URL || "");
   if (!/^https:\/\/[a-z0-9.-]+\.dooray\.com\/services\/\S+$/i.test(hook)) return;
   const lines = [`변경한 사람: ${by || "이름 없음"}`];
@@ -392,7 +394,9 @@ async function notifyDooray(env, origin, id, meta, fields, from, to, by, note) {
   if (info) lines.push(`정보: ${info}`);
   if (note) lines.push(`메모: ${note}`);
   if (fields.figma && /^https?:\/\//.test(fields.figma)) lines.push(`피그마: ${fields.figma}`);
-  const head = `[${PLAN_LABEL[to] || to}] ${fields.title || meta.title || "기획안"}`;
+  if (extra) lines.push(extra);
+  const same = from === to;
+  const head = same ? `[💬 광고주 댓글] ${fields.title || meta.title || "기획안"}` : `[${PLAN_LABEL[to] || to}] ${fields.title || meta.title || "기획안"}`;
   const figma = fields.figma && /^https?:\/\/\S+$/.test(fields.figma) ? fields.figma : "";
   const mail = to === "design_done" && figma
     ? `\n\n📧 메일 문구 (복사해서 쓰세요)\n${mailName(fields.title || meta.title)} 소재 제작 완료되어 공유드립니다.\n[링크](${figma}) 확인 부탁드리며, 수정 필요한 부분은 말씀 부탁드립니다.`
@@ -400,9 +404,134 @@ async function notifyDooray(env, origin, id, meta, fields, from, to, by, note) {
   const body = {
     botName: "기획안 보드",
     text: head + mail,
-    attachments: [{ title: `${PLAN_LABEL[from] || "작성중"} → ${PLAN_LABEL[to] || to}`, titleLink: `${origin}/plans.html?id=${encodeURIComponent(id)}`, text: lines.join("\n"), color: PLAN_COLOR[to] || "blue" }],
+    attachments: [{ title: same ? `지금 단계: ${PLAN_LABEL[to] || to}` : `${PLAN_LABEL[from] || "작성중"} → ${PLAN_LABEL[to] || to}`, titleLink: `${origin}/plans.html?id=${encodeURIComponent(id)}`, text: lines.join("\n"), color: PLAN_COLOR[to] || "blue" }],
   };
   try { await fetch(hook, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body), signal: AbortSignal.timeout(5000) }); } catch (e) { /* 알림 실패는 상태 변경에 영향을 주지 않아요 */ }
+}
+
+
+const cleanPins = (arr) => Array.isArray(arr) ? arr.slice(0, 20).map((p) => ({ x: Math.min(1, Math.max(0, Number(p && p.x))), y: Math.min(1, Math.max(0, Number(p && p.y))), t: clip(p && p.t, 300) })).filter((p) => Number.isFinite(p.x) && Number.isFinite(p.y)) : [];
+// 단계 바꾸기 (팀 화면·광고주 공유 링크 공통): 기록을 남기고 두레이로 알려요
+async function applyStatus(ctx, id, meta, body, to, by, note, pins, snap, quiet) {
+  const { db, env, origin, waitUntil } = ctx, now = Date.now();
+  const entry = { status: to, by, time: now, note: clip(note, 1000) };
+  if (pins && pins.length) entry.pins = pins;
+  if (okHash(snap)) entry.snap = snap;
+  body.history = [...(body.history || []), entry].slice(-300);
+  const next = { ...meta, status: to, statusBy: by, statusAt: now, updated: now };
+  await put(db, "plan", id, now, next, JSON.stringify(body));
+  if (!quiet && to !== meta.status) {
+    const pinText = (pins || []).filter((p) => p.t).map((p, i) => `📍${i + 1} ${p.t}`).join("\n");
+    const sh = shareActive(body.share) ? `광고주 링크: ${origin}/share.html?t=${body.share.token}` : "";
+    const job = notifyDooray(env, origin, id, meta, body.fields || {}, meta.status, to, by, [clip(note, 300), pinText].filter(Boolean).join("\n"), ["client", "final"].includes(to) ? sh : "");
+    if (waitUntil) waitUntil(job); else await job;
+  }
+  return next;
+}
+
+/* ---------- 광고주 공유 링크 ---------- */
+const SHARE_DAYS = 30;
+const hexOf = (buf) => [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, "0")).join("");
+const shareActive = (sh) => !!(sh && sh.token && !sh.revoked && sh.exp > Date.now());
+const STAGE = (st) => ({ review: "client", revise: "client_revise", approved: "done" })[st] || st;
+async function storeJpeg(env, bytes) {
+  const h = hexOf(await crypto.subtle.digest("SHA-256", bytes));
+  if (!(await metaOf(env.DB, "img", h))) { await env.FILES.put("img/" + h, bytes, { metadata: { type: "image/jpeg" } }); await put(env.DB, "img", h, Date.now(), { type: "image/jpeg", size: bytes.byteLength }); }
+  return h;
+}
+// 공유본(버전) 발행: 지금 시안 이미지와 광고주에게 보일 칸을 그대로 얼려 두고, 광고주는 이것만 봐요
+async function publishShare(ctx, id, meta, body, b) {
+  const { db, env, origin } = ctx, now = Date.now();
+  const r = await db.prepare("SELECT bin FROM items WHERE ns='pban' AND id=?").bind(id).first();
+  const snap = r && r.bin ? await storeJpeg(env, new Uint8Array(r.bin)) : "";
+  const f = body.fields || {};
+  const versions = body.versions || [];
+  const v = { v: (versions.length ? versions[versions.length - 1].v : 0) + 1, at: now, by: clip(b.by, 30), snap, stage: STAGE(meta.status),
+    fields: { title: f.title || meta.title || "", brand: f.brand || "", channel: f.channel || "", period: f.period || "", size: f.size || "", direction: f.direction || "", tdTitle: f.tdTitle || "", tdBody: f.tdBody || "", figma: f.figma || "" } };
+  body.versions = [...versions, v].slice(-30);
+  const days = Math.min(90, Math.max(1, Number(b.days) || SHARE_DAYS));
+  if (!shareActive(body.share) || b.renew) {
+    if (body.share && body.share.token) await del(db, "share", body.share.token);
+    const tok = hexOf(crypto.getRandomValues(new Uint8Array(32)));
+    body.share = { token: tok, created: now, by: clip(b.by, 30), exp: now + days * 864e5, revoked: false };
+  } else body.share.exp = Math.max(body.share.exp, now + days * 864e5);
+  await put(db, "share", body.share.token, now, { pid: id, exp: body.share.exp });
+  await put(db, "plan", id, now, { ...meta, shared: true, shareV: v.v, updated: now }, JSON.stringify(body));
+  return shareInfo(origin, body);
+}
+function shareInfo(origin, body) {
+  const sh = body.share || null, vs = body.versions || [], last = vs[vs.length - 1];
+  return { active: shareActive(sh), url: sh && sh.token ? `${origin}/share.html?t=${sh.token}` : "", exp: sh ? sh.exp : 0, revoked: !!(sh && sh.revoked),
+    version: last ? { v: last.v, at: last.at, by: last.by } : null, versions: vs.map((x) => ({ v: x.v, at: x.at, by: x.by })) };
+}
+// 광고주 화면에서 쓰는 API (로그인 없이 · 토큰으로만)
+async function share(req, env, token, sub, waitUntil) {
+  const db = env.DB, url = new URL(req.url), now = Date.now();
+  if (!/^[a-f0-9]{64}$/.test(token || "")) return json({ code: "not_found" }, 404);
+  const sm = await metaOf(db, "share", token);
+  if (!sm || !okId(sm.pid)) return json({ code: "not_found" }, 404);
+  if (sm.exp < now) return json({ code: "expired" }, 410);
+  const row = await db.prepare("SELECT meta, body FROM items WHERE ns='plan' AND id=?").bind(sm.pid).first();
+  if (!row) return json({ code: "not_found" }, 404);
+  const meta = parse(row.meta), body = parse(row.body);
+  if (!body.share || body.share.token !== token || body.share.revoked) return json({ code: "not_found" }, 404);
+  const vs = body.versions || [], last = vs[vs.length - 1];
+  if (!last) return json({ code: "not_found" }, 404);
+  const stage = STAGE(meta.status), waiting = stage === "client" || stage === "final";
+  const extHist = (body.history || []).filter((h) => ["client_revise", "final_revise", "design", "done"].includes(STAGE(h.status)) || h.ext);
+  const allowed = new Set([...vs.map((x) => x.snap), ...extHist.map((h) => h.snap)].filter(Boolean));
+  const readJson = async (max) => { const t = await req.text(); if (t.length > max) throw { status: 413 }; try { return JSON.parse(t) || {}; } catch { throw { status: 400 }; } };
+  const ctx = { db, env, origin: url.origin, waitUntil };
+  try {
+    if (req.method === "GET" && sub === "img") {
+      const h = url.searchParams.get("h") || "";
+      if (!okHash(h) || !allowed.has(h)) return notFound();
+      return file(env, "img/" + h, "private, max-age=86400");
+    }
+    if (req.method === "GET" && !sub) {
+      const [a, z] = cmtRange(sm.pid);
+      const { results } = await db.prepare("SELECT id, meta FROM items WHERE ns='pcm' AND id>? AND id<? ORDER BY t ASC LIMIT 500").bind(a, z).all();
+      const cm = results.map((r) => parse(r.meta)).filter((c) => c.ext || c.toClient).map((c) => ({ by: c.by, text: c.text, time: c.time, ext: !!c.ext }));
+      return json({ ok: true, now, stage, waiting, exp: sm.exp,
+        versions: vs.map((x) => ({ v: x.v, at: x.at, snap: x.snap, stage: x.stage, fields: x.fields })),
+        history: extHist.map((h) => ({ status: STAGE(h.status), by: h.by, time: h.time, note: h.note, pins: h.pins || [], snap: h.snap || "", ext: !!h.ext })),
+        comments: cm });
+    }
+    if (req.method === "POST" && sub === "feedback") {
+      const b = await readJson(32 * 1024);
+      const name = clip(String(b.name || "").trim(), 30);
+      if (!name) return json({ code: "name_required" }, 400);
+      if (!waiting) return json({ code: "not_waiting" }, 409);
+      if (!["approve", "revise"].includes(b.decision)) return json({ code: "bad_request" }, 400);
+      const pins = b.decision === "revise" ? cleanPins(b.pins) : [];
+      const note = clip(b.note, 1000);
+      if (b.decision === "revise" && !note.trim() && !pins.some((p) => p.t)) return json({ code: "note_required" }, 400);
+      const to = stage === "client" ? (b.decision === "approve" ? "design" : "client_revise") : (b.decision === "approve" ? "done" : "final_revise");
+      const label = b.decision === "approve" ? (stage === "client" ? "광고주 기획안 컨펌" : "광고주 최종 컨펌") : "";
+      const by = `${name} (광고주)`;
+      await applyStatus(ctx, sm.pid, meta, body, to, by, [label, note].filter(Boolean).join("\n"), pins, pins.length ? last.snap : "", false);
+      body.history[body.history.length - 1].ext = true;
+      await db.prepare("UPDATE items SET body=? WHERE ns='plan' AND id=?").bind(JSON.stringify(body), sm.pid).run();
+      return json({ ok: true, stage: STAGE(to) });
+    }
+    if (req.method === "POST" && sub === "comment") {
+      const b = await readJson(8 * 1024);
+      const name = clip(String(b.name || "").trim(), 30), text = clip(String(b.text || ""), 1000).trim();
+      if (!name || !text) return json({ code: "bad_request" }, 400);
+      if ((meta.extComments || 0) >= 200) return json({ code: "too_many" }, 429);
+      const cid = sm.pid + "." + now.toString(36) + Math.random().toString(36).slice(2, 6);
+      const cmt = { by: `${name} (광고주)`, text, time: now, done: false, ext: true };
+      await put(db, "pcm", cid, now, cmt);
+      await db.prepare("UPDATE items SET meta=? WHERE ns='plan' AND id=?").bind(JSON.stringify({ ...meta, comments: (meta.comments || 0) + 1, extComments: (meta.extComments || 0) + 1, updated: now }), sm.pid).run();
+      const job = notifyDooray(env, url.origin, sm.pid, meta, body.fields || {}, meta.status, meta.status, cmt.by, `💬 광고주 댓글: ${text.slice(0, 300)}`);
+      if (waitUntil) waitUntil(job); else await job;
+      return json({ ok: true });
+    }
+    return json({ code: "bad_request" }, 400);
+  } catch (e) {
+    if (e && e.status) return json({ code: e.status === 413 ? "too_large" : "bad_request" }, e.status);
+    throw e;
+  }
 }
 
 async function plans(req, env, id, sub, password, waitUntil) {
@@ -439,7 +568,7 @@ async function plans(req, env, id, sub, password, waitUntil) {
     if (req.method === "GET" && !sub) {
       const [a, z] = cmtRange(id);
       const { results } = await db.prepare("SELECT id, meta FROM items WHERE ns='pcm' AND id>? AND id<? ORDER BY t ASC LIMIT 500").bind(a, z).all();
-      return json({ ok: true, item: { id, ...meta }, fields: body.fields, editor: body.editor || null, history: body.history.slice(-300), comments: results.map((r) => ({ id: r.id, ...parse(r.meta) })) });
+      return json({ ok: true, item: { id, ...meta }, fields: body.fields, editor: body.editor || null, share: shareInfo(url.origin, body), history: body.history.slice(-300), comments: results.map((r) => ({ id: r.id, ...parse(r.meta) })) });
     }
     if (req.method === "GET" && sub === "thumb") {
       const r = await db.prepare("SELECT bin FROM items WHERE ns='plan' AND id=?").bind(id).first();
@@ -467,6 +596,11 @@ async function plans(req, env, id, sub, password, waitUntil) {
       const srcs = Array.isArray(b.srcs) ? b.srcs.slice(0, 30).map((x) => ({ kind: clip(x && x.kind, 10), name: clip(x && x.name, 80), url: /^https:\/\/[^\s"<>]+$/.test(String(x && x.url || "")) ? clip(x.url, 300) : "" })).filter((x) => x.name) : [];
       const ref = b.ref && okHash(b.ref.hash) ? { hash: b.ref.hash, name: clip(b.ref.name, 60), note: clip(b.ref.note, 80) } : null;
       body.editor = { copy: clip(b.copy, 3000), srcs, ref, at: now };
+      // 기획 템플릿에 적혀 온 T&D: 기획안의 T&D가 비어 있을 때만 채워요
+      if (b.td && typeof b.td === "object" && !String(body.fields.tdTitle || "").trim() && !String(body.fields.tdBody || "").trim()) {
+        if (b.td.title) body.fields.tdTitle = clip(b.td.title, PLAN_TEXT.tdTitle);
+        if (b.td.body) body.fields.tdBody = clip(b.td.body, PLAN_TEXT.tdBody);
+      }
       if (!String(body.fields.sources || "").trim() && srcs.length)
         body.fields.sources = srcs.map((x) => `• ${x.kind ? x.kind + ": " : ""}${x.name}${x.url ? " " + x.url : ""}`).join("\n");
       const next = { ...meta, banner: true, imageOnly: false, bannerAt: now, bannerBy: clip(b.by, 30), cid: okId(b.cid) ? b.cid : meta.cid || "", updated: now };
@@ -497,21 +631,22 @@ async function plans(req, env, id, sub, password, waitUntil) {
     if (req.method === "POST" && sub === "status") {
       const b = await readJson(32 * 1024);
       if (!PLAN_STATUS.includes(b.status)) return json({ code: "bad_request" }, 400);
-      const by = clip(b.by, 30);
       // 수정 요청: 시안 위에 찍은 위치(0~1 비율)와 그때의 시안 이미지(해시)를 함께 남겨요
-      const pins = Array.isArray(b.pins) ? b.pins.slice(0, 20).map((p) => ({ x: Math.min(1, Math.max(0, Number(p && p.x))), y: Math.min(1, Math.max(0, Number(p && p.y))), t: clip(p && p.t, 300) })).filter((p) => Number.isFinite(p.x) && Number.isFinite(p.y)) : [];
-      const entry = { status: b.status, by, time: now, note: clip(b.note, 1000) };
-      if (pins.length) entry.pins = pins;
-      if (okHash(b.snap)) entry.snap = b.snap;
-      body.history = [...body.history, entry].slice(-300);
-      const next = { ...meta, status: b.status, statusBy: by, statusAt: now, updated: now };
-      await put(db, "plan", id, now, next, JSON.stringify(body));
-      if (!b.quiet && b.status !== meta.status) {
-        const pinText = pins.filter((p) => p.t).map((p, i) => `📍${i + 1} ${p.t}`).join("\n");
-        const job = notifyDooray(env, url.origin, id, meta, body.fields, meta.status, b.status, by, [clip(b.note, 300), pinText].filter(Boolean).join("\n"));
-        if (waitUntil) waitUntil(job); else await job;
-      }
+      const next = await applyStatus({ db, env, origin: url.origin, waitUntil }, id, meta, body, b.status, clip(b.by, 30), b.note, cleanPins(b.pins), b.snap, !!b.quiet);
       return json({ ok: true, item: { id, ...next }, history: body.history });
+    }
+
+    // 광고주 공유 링크 만들기 · 공유본 발행 · 공유 중지
+    if (req.method === "POST" && sub === "share") {
+      const b = await readJson(4 * 1024), ctx = { db, env, origin: url.origin, waitUntil };
+      if (b.action === "publish") return json({ ok: true, share: await publishShare(ctx, id, meta, body, b) });
+      if (b.action === "revoke") {
+        if (body.share && body.share.token) await del(db, "share", body.share.token);
+        if (body.share) body.share.revoked = true;
+        await put(db, "plan", id, now, { ...meta, shared: false, updated: now }, JSON.stringify(body));
+        return json({ ok: true, share: shareInfo(url.origin, body) });
+      }
+      return json({ code: "bad_request" }, 400);
     }
 
     if (req.method === "POST" && sub === "comments") {
@@ -540,6 +675,7 @@ async function plans(req, env, id, sub, password, waitUntil) {
         db.prepare("DELETE FROM items WHERE ns='plan' AND id=?").bind(id),
         db.prepare("DELETE FROM items WHERE ns='pban' AND id=?").bind(id),
         db.prepare("DELETE FROM items WHERE ns='pcm' AND id>? AND id<?").bind(a, z),
+        ...(body.share && body.share.token ? [db.prepare("DELETE FROM items WHERE ns='share' AND id=?").bind(body.share.token)] : []),
       ]);
       return json({ ok: true });
     }
@@ -566,6 +702,7 @@ export async function onRequest({ request, env, params, waitUntil }) {
     if (area === "works") return await works(request, env, id, password);
     if (area === "live") return await live(request, env, id, sub, password);
     if (area === "plans") return await plans(request, env, id, sub, password, waitUntil);
+    if (area === "share") return await share(request, env, id, sub, waitUntil);
     if (area === "wimg" || area === "limg") {
       if (request.method === "GET") return okHash(id) ? await file(env, "img/" + id) : json({ code: "bad_request" }, 400);
       if (request.method === "PUT") {

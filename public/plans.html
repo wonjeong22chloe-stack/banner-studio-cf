@@ -115,6 +115,9 @@ input:focus,textarea:focus,select:focus{outline:2px solid #FDA4AF;outline-offset
 .edsrcs{display:flex;flex-direction:column;gap:3px;margin-top:8px;font-size:12px;background:#FAFAFB;border:1px solid #E5E7EB;border-radius:6px;padding:7px 9px}.edsrcs b{font-size:12px}.edsrcs a{color:#2563EB;text-decoration:none}.edsrcs span{color:#666}
 .hist li q{display:block;color:var(--fg);quotes:none;margin-top:2px;white-space:pre-wrap}
 .revs{display:flex;flex-direction:column;gap:8px;max-height:420px;overflow:auto}.rev{border:1px solid var(--line);border-left:4px solid var(--st-revise);border-radius:8px;padding:8px 10px;font-size:12.5px}.rev.ok{border-left-color:var(--st-approved)}.rev .rh{display:flex;justify-content:space-between;gap:6px;flex-wrap:wrap}.rev .rh span{color:var(--muted);font-size:11.5px}.rev p{margin:5px 0;white-space:pre-wrap;word-break:break-word}.rev p a{color:#2563EB}.rev .rf{display:flex;justify-content:space-between;font-size:11.5px;color:var(--muted)}.rev.open .rf span{color:#B45309;font-weight:600}.rev.ok .rf span{color:var(--st-approved)}.rev button{border:0;background:none;color:var(--muted);cursor:pointer;font-size:11.5px;padding:0}.rev button:hover{color:var(--accent)}
+.shr{display:flex;flex-direction:column;gap:6px;font-size:12.5px}.shr .url{display:flex;gap:6px}.shr .url input{font-size:11.5px;padding:5px 7px;background:#F8FAFC}.shr .meta{color:var(--muted);font-size:11.5px}.shr .btns{display:flex;flex-wrap:wrap;gap:5px}.shr .off{color:#B91C1C}
+.msg textarea{width:100%;font-size:13px;line-height:1.6}
+.cmt .ext{background:#E11D48;color:#fff;border-radius:4px;font-size:10.5px;padding:0 5px;margin-left:4px}
 .cmts{display:flex;flex-direction:column;gap:8px;max-height:380px;overflow:auto;margin-bottom:8px}
 .cmt{border:1px solid var(--line);border-radius:9px;padding:8px 9px;font-size:12.5px}
 .cmt.done{opacity:.55}
@@ -147,7 +150,7 @@ input:focus,textarea:focus,select:focus{outline:2px solid #FDA4AF;outline-offset
 .sn-tab{display:flex;align-items:center;gap:9px;padding:6px 14px 6px 6px;border-radius:9px;color:rgba(255,255,255,.86)!important;transition:background .12s}
 .sn-tab:hover{background:rgba(255,255,255,.1)}
 .sn-ic{width:32px;height:32px;border-radius:8px;display:grid;place-items:center;color:#fff;flex:none}
-.sn-tab.t-make .sn-ic{background:#0EA5A4} .sn-tab.t-gal .sn-ic{background:#8B5CF6} .sn-tab.t-dash .sn-ic{background:#3B82F6} .sn-tab.t-lib .sn-ic{background:#F59E0B} .sn-tab.t-plan .sn-ic{background:#F43F5E}
+.sn-tab.t-make .sn-ic{background:#0EA5A4} .sn-tab.t-gal .sn-ic{background:#8B5CF6} .sn-tab.t-dash .sn-ic{background:#3B82F6} .sn-tab.t-lib .sn-ic{background:#F59E0B} .sn-tab.t-plan .sn-ic{background:#F43F5E} .sn-tab.t-guide .sn-ic{background:#64748B}
 .sn-tab b{display:block;font-size:13.5px;line-height:1.25;font-weight:700}
 .sn-tab small{display:block;font-size:11px;opacity:.7;line-height:1.3;white-space:nowrap}
 .sn-tab[aria-current="page"]{background:#fff;color:#0E2A47!important;box-shadow:0 2px 8px rgba(0,0,0,.18)}
@@ -168,7 +171,7 @@ input:focus,textarea:focus,select:focus{outline:2px solid #FDA4AF;outline-offset
 <body>
 <nav class="sn" aria-label="사이트 메뉴">
   <a class="sn-brand" href="/"><span class="sn-logo">B</span><span><b>배너 스튜디오</b><small>NEOPHARM AD TEAM</small></span></a>
-  <div class="sn-tabs"><a class="sn-tab t-make" href="/"><span class="sn-ic"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></span><span><b>배너 만들기</b><small>템플릿으로 소재 제작</small></span></a><a class="sn-tab t-lib" href="/?lib=1"><span class="sn-ic"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg></span><span><b>라이브러리</b><small>상품컷 · 배경 이미지</small></span></a><a class="sn-tab t-plan" href="/plans.html" aria-current="page"><span class="sn-ic"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1"/><path d="M9 10h6M9 14h6M9 18h3"/></svg></span><span><b>기획안 보드</b><small>기획안 · 진행 관리</small></span></a><a class="sn-tab t-gal" href="/gallery.html"><span class="sn-ic"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg></span><span><b>소재 갤러리</b><small>만든 소재 · 실제 성과</small></span></a><a class="sn-tab t-dash" href="/dashboard.html"><span class="sn-ic"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 6-7"/></svg></span><span><b>성과 대시보드</b><small>Meta 소재별 성과 순위</small></span></a></div>
+  <div class="sn-tabs"><a class="sn-tab t-make" href="/"><span class="sn-ic"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></span><span><b>배너 만들기</b><small>템플릿으로 소재 제작</small></span></a><a class="sn-tab t-lib" href="/?lib=1"><span class="sn-ic"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg></span><span><b>라이브러리</b><small>상품컷 · 배경 이미지</small></span></a><a class="sn-tab t-plan" href="/plans.html" aria-current="page"><span class="sn-ic"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1"/><path d="M9 10h6M9 14h6M9 18h3"/></svg></span><span><b>기획안 보드</b><small>기획안 · 진행 관리</small></span></a><a class="sn-tab t-gal" href="/gallery.html"><span class="sn-ic"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg></span><span><b>소재 갤러리</b><small>만든 소재 · 실제 성과</small></span></a><a class="sn-tab t-dash" href="/dashboard.html"><span class="sn-ic"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 6-7"/></svg></span><span><b>성과 대시보드</b><small>Meta 소재별 성과 순위</small></span></a><a class="sn-tab t-guide" href="/guide.html"><span class="sn-ic"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 2.5-3 4"/><path d="M12 17h.01"/></svg></span><span><b>가이드</b><small>사용법 · 자주 묻는 질문</small></span></a></div>
   <div class="sn-right"><span class="sn-meta" id="status"></span><label for="myName" style="color:rgba(255,255,255,.75)">내 이름</label><input type="text" id="myName" maxlength="30" placeholder="이름" autocomplete="off" style="width:110px;border:1px solid rgba(255,255,255,.3);background:rgba(255,255,255,.1);color:#fff;border-radius:7px;padding:5px 8px;font-size:12px"><a class="sn-btn" href="/logout">로그아웃</a></div>
 </nav>
 <div class="pagehead" id="listHead">
@@ -263,6 +266,10 @@ input:focus,textarea:focus,select:focus{outline:2px solid #FDA4AF;outline-offset
         </div>
         <label class="hint" style="display:flex;gap:6px;align-items:center;margin-top:8px">상태 직접 바꾸기<select id="stSel" style="flex:1;padding:4px 6px"></select></label>
         <ol class="hist" id="hist"></ol>
+      </section>
+      <section class="box" id="shareBox">
+        <h3>🔗 광고주 공유 링크</h3>
+        <div id="shareBody"></div>
       </section>
       <section class="box">
         <h3>수정 요청 기록 <span class="hint" id="revCount"></span></h3>
@@ -379,13 +386,13 @@ async function refresh(first) {
     if (e.status === 404) { toast('삭제된 기획안이에요'); showList(); } else if (first) $('saveSt').textContent = '불러오지 못했어요';
     return; }
   if (!cur || cur.id !== id) return;
-  cur = { id, item: j.item, fields: j.fields || {}, editor: j.editor || null, history: j.history || [], comments: j.comments || [] };
+  cur = { id, item: j.item, fields: j.fields || {}, editor: j.editor || null, share: j.share || null, history: j.history || [], comments: j.comments || [] };
   // 다른 사람이 고친 칸은 반영하되, 내가 쓰고 있는 칸은 그대로 둬요
   TEXT_FIELDS.forEach((k) => { const el = k === 'title' ? $('dTitle') : document.querySelector(`[data-f="${k}"]`); if (!el || dirty[k] !== undefined || document.activeElement === el) return; const v = cur.fields[k] || ''; if (el.value !== v) el.value = v; });
   if (first) $('saveSt').textContent = j.item.editedBy ? `${j.item.editedBy} · ${ago(j.item.updated)} 수정` : '';
   if (dirty.refs !== undefined) cur.fields.refs = dirty.refs;
   if (!$('refs').contains(document.activeElement)) drawRefs();
-  drawLinks(); tdCount(); drawBanner(); drawStatus(); drawComments(); drawEditor();
+  drawLinks(); tdCount(); drawBanner(); drawStatus(); drawComments(); drawEditor(); if (!revokeArm) drawShare();
   $('tdGen').hidden = !(cur.editor && cur.editor.copy);
   if (cur.editor && cur.editor.copy && !cur.fields.tdTitle && !cur.fields.tdBody && dirty.tdTitle === undefined && dirty.tdBody === undefined
       && !String(document.querySelector('[data-f="tdTitle"]').value).trim() && !String(document.querySelector('[data-f="tdBody"]').value).trim()) fillTd(true);
@@ -436,13 +443,13 @@ function drawStatus() {
     .map((n, i) => `<span class="${i < idx || s === 'done' ? 'done' : ''} ${i === idx && s !== 'done' ? 'cur' : ''} ${i === idx && warn ? 'warn' : ''}">${i < idx || s === 'done' ? '✓ ' : ''}${n}${i === idx && warn ? ' · 수정 요청' : ''}</span>`).join('');
   const A = (label, cls, to, extra = '') => `<button class="btn ${cls}" type="button" data-to="${to}" ${extra}>${label}</button>`;
   const acts = {
-    draft: A('광고주에게 기획안 공유했어요', 'primary', 'client'),
+    draft: A('🔗 광고주에게 기획안 공유하기', 'primary', '#share:client'),
     client: A('✓ 광고주 컨펌 · 디자인팀에 제작 요청', 'ok', 'design') + A('광고주 수정 요청 적기', 'warn', '#note:client_revise'),
-    client_revise: A('수정 반영 · 광고주에게 다시 공유', 'primary', 'client') + A('작성중으로 돌리기', '', 'draft'),
+    client_revise: A('🔗 수정 반영 · 광고주에게 다시 공유', 'primary', '#share:client') + A('작성중으로 돌리기', '', 'draft'),
     design: A('🎨 소재 완성 · 피그마 링크 등록', 'primary', '#figma'),
-    design_done: A('광고주에게 최종 소재 공유했어요', 'primary', 'final') + A('피그마 링크 바꾸기', '', '#figma'),
+    design_done: A('🔗 광고주에게 최종 소재 공유하기', 'primary', '#share:final') + A('피그마 링크 바꾸기', '', '#figma'),
     final: A('✓ 최종 컨펌 완료 · 종료', 'ok', 'done') + A('광고주 소재 수정 요청 적기', 'warn', '#note:final_revise'),
-    final_revise: A('디자인팀에 수정 요청', 'primary', 'design'),
+    final_revise: A('디자인팀에 수정 요청', 'primary', 'design') + A('🔗 수정본 광고주에게 다시 공유', '', '#share:final'),
     done: A('다시 열기 (광고주 최종 확인으로)', '', 'final'),
   };
   $('actions').innerHTML = `<p class="hint" style="margin:0 0 2px">지금 단계: <b>${ST[s]}</b></p>` + acts[s];
@@ -489,6 +496,7 @@ $('revs').onclick = async (e) => {
 let noteTo = '';
 $('actions').onclick = async (e) => { const b = e.target.closest('[data-to]'); if (!b) return; const to = b.dataset.to;
   if (to.startsWith('#note:')) { noteTo = to.slice(6); $('reviseBox').hidden = false; $('reviseNote').placeholder = noteTo === 'final_revise' ? '소재 전체 의견 (선택)' : '기획안 전체 의견 (선택)'; setPinMode(true); if (!cur.item.banner) toast('시안 이미지가 없어서 위치는 못 찍어요 · 내용만 적어주세요'); $('banner').scrollIntoView({ behavior: 'smooth', block: 'center' }); return; }
+  if (to.startsWith('#share:')) { shareAndSet(to.slice(7)); return; }
   if (to === '#figma') { $('figmaBox').hidden = false; $('figmaNew').value = cur.fields.figma || ''; $('figmaNew').focus(); return; }
   setStatus(to, ''); };
 $('reviseCancel').onclick = () => { $('reviseBox').hidden = true; setPinMode(false); };
@@ -581,7 +589,7 @@ function drawComments() {
   const all = cur.comments, open = all.filter((c) => !c.done), show = $('showDone').checked ? all : open;
   $('cmtCount').textContent = all.length ? `${open.length}개 열림${all.length - open.length ? ` · ${all.length - open.length}개 해결` : ''}` : '';
   const box = $('cmts'), atEnd = box.scrollHeight - box.scrollTop - box.clientHeight < 30;
-  box.innerHTML = show.length ? show.map((c) => `<div class="cmt ${c.done ? 'done' : ''}"><div class="who"><span><b>${esc(c.by)}</b> · ${when(c.time)}</span><button type="button" data-res="${esc(c.id)}" data-done="${c.done ? 0 : 1}">${c.done ? '다시 열기' : '✓ 해결'}</button></div><p>${esc(c.text)}</p>${c.done && c.doneBy ? `<span class="hint">${esc(c.doneBy)}님이 해결 처리</span>` : ''}</div>`).join('') : '<p class="hint" style="margin:0">아직 댓글이 없어요.</p>';
+  box.innerHTML = show.length ? show.map((c) => `<div class="cmt ${c.done ? 'done' : ''}"><div class="who"><span><b>${esc(c.by)}</b>${c.ext ? '<i class="ext">광고주</i>' : ''} · ${when(c.time)}</span><button type="button" data-res="${esc(c.id)}" data-done="${c.done ? 0 : 1}">${c.done ? '다시 열기' : '✓ 해결'}</button></div><p>${esc(c.text)}</p>${c.done && c.doneBy ? `<span class="hint">${esc(c.doneBy)}님이 해결 처리</span>` : ''}</div>`).join('') : '<p class="hint" style="margin:0">아직 댓글이 없어요.</p>';
   if (atEnd) box.scrollTop = box.scrollHeight;
 }
 $('showDone').onchange = drawComments;
@@ -656,7 +664,7 @@ $('stSel').innerHTML = Object.entries(ST).map(([k, n]) => `<option value="${k}">
 function copyBlocks(copy) { const o = {}; String(copy || '').split(/\n\s*\n/).forEach((b) => { const m = b.match(/^\[([^\]]+)\]\s*([\s\S]*)$/); if (!m) return; const k = m[1].trim(), v = m[2].replace(/\n\s*\(강조:[^)]*\)/g, '').trim(); if (k === '사용 소스 · 받기 링크' || !v) return; (o[k] = o[k] || []).push(v); }); return o; }
 const oneLine = (t) => String(t || '').replace(/\s*\n\s*/g, ' ').replace(/\s+/g, ' ').trim();
 const cutCta = (t) => oneLine(t).replace(/\s*[>›»→]+\s*$/, '').replace(/\s+로\s+/, ' ').trim();
-function periodDays(p) { const m = String(p || '').match(/(\d{1,2})\/(\d{1,2})[^~]*~\s*(?:(\d{1,2})\/(\d{1,2})|(\d{1,2})(?!\s*:|\d))/); if (!m) return 0;
+function periodDays(p) { const m = String(p || '').match(/(\d{1,2})[\/.](\d{1,2})[^~]*~\s*(?:(\d{1,2})[\/.](\d{1,2})|(\d{1,2})(?![\s\d]*[:.\/]))/); if (!m) return 0;
   const y = new Date().getFullYear(), a = new Date(y, +m[1] - 1, +m[2]); let b = new Date(y, (m[3] ? +m[3] : +m[1]) - 1, +(m[4] || m[5])); if (b < a) b = new Date(y + 1, b.getMonth(), b.getDate());
   const d = Math.round((b - a) / 864e5) + 1; return d > 0 && d < 60 ? d : 0; }
 function tdDraft(copy, f) {
@@ -705,6 +713,56 @@ function fillTd(auto) {
 $('tdGen').onclick = () => { const filled = (cur.fields.tdTitle || cur.fields.tdBody || dirty.tdTitle || dirty.tdBody);
   if (filled && !tdArm) { tdArm = setTimeout(() => { tdArm = 0; $('tdGen').textContent = '✨ 소재 텍스트로 T&D 초안 쓰기'; }, 3500); $('tdGen').textContent = '한 번 더 누르면 지금 내용을 바꿔요'; return; }
   clearTimeout(tdArm); tdArm = 0; $('tdGen').textContent = '✨ 소재 텍스트로 T&D 초안 쓰기'; fillTd(false); };
+
+
+/* ---------- 광고주 공유 링크 ---------- */
+const fmtD = (t) => { const d = new Date(t); return `${d.getMonth() + 1}/${d.getDate()}`; };
+function drawShare() {
+  const sh = cur.share || {}, b = $('shareBody');
+  if (!sh.url || sh.revoked || !sh.active) {
+    b.innerHTML = `<div class="shr"><p class="hint" style="margin:0">${sh.revoked ? '<span class="off">공유를 중지했어요.</span> ' : sh.url && !sh.active ? '<span class="off">공유 기간이 끝났어요.</span> ' : ''}광고주가 로그인 없이 이 기획안 한 건만 보고 <b>컨펌 · 위치 찍어 수정 요청</b>을 남길 수 있는 전용 링크예요.</p>
+      <div class="btns"><button class="btn small primary" type="button" data-sh="publish">링크 만들기</button></div></div>`; return; }
+  b.innerHTML = `<div class="shr"><div class="url"><input type="text" readonly value="${esc(sh.url)}" aria-label="공유 링크"><button class="btn small" type="button" data-sh="copy">복사</button></div>
+    <div class="meta">공유본 <b>v${sh.version ? sh.version.v : '-'}</b>${sh.version ? ` · ${when(sh.version.at)} ${esc(sh.version.by || '')}` : ''} · ${fmtD(sh.exp)}까지 열려요</div>
+    <div class="btns"><button class="btn small primary" type="button" data-sh="msg">💬 광고주 메시지 복사</button><button class="btn small" type="button" data-sh="publish" title="지금 시안과 T&D로 새 버전을 광고주에게 보여줘요">공유본 업데이트</button><a class="btn small" href="${esc(sh.url)}" target="_blank" rel="noopener">광고주 화면 보기 ↗</a></div>
+    <div class="btns"><button class="btn small" type="button" data-sh="renew" title="예전 링크는 더 이상 열리지 않아요">새 링크로 바꾸기</button><button class="btn small danger" type="button" data-sh="revoke">공유 중지</button></div></div>`;
+}
+async function publish(renew) { await flushSave();
+  const j = await api('/' + encodeURIComponent(cur.id) + '/share', { method: 'POST', body: JSON.stringify({ action: 'publish', renew: !!renew, by: me() }) });
+  cur.share = j.share; drawShare(); return j.share; }
+let revokeArm = 0;
+$('shareBody').addEventListener('click', async (e) => { const b = e.target.closest('[data-sh]'); if (!b) return; const a = b.dataset.sh;
+  if (!needName()) return;
+  try {
+    if (a === 'copy') { await navigator.clipboard.writeText(cur.share.url); toast('공유 링크를 복사했어요'); }
+    else if (a === 'msg') showMsg();
+    else if (a === 'publish') { const sh = await publish(false); toast(`공유본 v${sh.version.v}을 광고주 화면에 올렸어요`); }
+    else if (a === 'renew') { await publish(true); toast('새 링크를 만들었어요 · 예전 링크는 이제 열리지 않아요'); }
+    else if (a === 'revoke') { if (!revokeArm) { b.textContent = '한 번 더 누르면 중지'; revokeArm = setTimeout(() => { revokeArm = 0; drawShare(); }, 3000); return; }
+      clearTimeout(revokeArm); revokeArm = 0; const j = await api('/' + encodeURIComponent(cur.id) + '/share', { method: 'POST', body: JSON.stringify({ action: 'revoke', by: me() }) }); cur.share = j.share; drawShare(); toast('공유를 중지했어요 · 링크가 더 이상 열리지 않아요'); }
+  } catch (err) { toast('처리하지 못했어요. 잠시 뒤 다시 해주세요'); } });
+// 공유본 발행 + 단계 바꾸기 + 네이트온 메시지를 한 번에
+async function shareAndSet(to) {
+  if (!needName()) return;
+  try { await publish(false); } catch (e) { toast('공유 링크를 만들지 못했어요'); return; }
+  if (norm(cur.item.status) !== to) await setStatus(to, '');
+  showMsg();
+}
+function msgText(kind) {
+  const name = mailName(cur.fields.title || cur.item.title), url = (cur.share && cur.share.url) || '', fig = /^https?:\/\//.test(cur.fields.figma || '') ? cur.fields.figma : '';
+  const vs = (cur.share && cur.share.versions) || [], again = vs.filter((v) => v).length > 1;
+  const st = kind || norm(cur.item.status);
+  if (st === 'final' || st === 'design_done' || st === 'final_revise')
+    return `안녕하세요, ${name} 소재 ${again && st !== 'design_done' ? '수정 반영하여 다시 ' : '제작 완료되어 '}공유드립니다.\n아래 링크에서 확인 후 컨펌 또는 수정 필요한 부분 남겨주시면 반영하겠습니다.\n${url}${fig ? `\n(피그마 원본: ${fig})` : ''}`;
+  if (st === 'done') return `${name} 최종 컨펌 감사합니다. 집행 준비하겠습니다.`;
+  return `안녕하세요, ${name} 기획안 ${again ? '수정 반영하여 다시 ' : ''}공유드립니다.\n아래 링크에서 확인 후 컨펌 또는 수정사항 남겨주시면 반영하겠습니다.\n${url}`;
+}
+function showMsg() {
+  const m = modal(`<h2>💬 광고주 메시지</h2><p class="hint" style="margin:0">네이트온에 붙여넣어 보내세요. 필요하면 고쳐서 복사해도 돼요.</p>
+    <div class="msg"><textarea id="msgTa" rows="6">${esc(msgText())}</textarea></div>
+    <div class="row"><button class="btn" type="button" data-close>닫기</button><button class="btn primary" type="button" id="msgCopy">복사</button></div>`);
+  m.querySelector('#msgCopy').onclick = async () => { try { await navigator.clipboard.writeText(m.querySelector('#msgTa').value); toast('메시지를 복사했어요 · 네이트온에 붙여넣으세요'); closeModal(); } catch (e) { m.querySelector('#msgTa').select(); toast('Ctrl+C로 복사해 주세요'); } };
+}
 
 /* 시작 */
 const qid = new URLSearchParams(location.search).get('id');

@@ -5,6 +5,7 @@
 //
 //   /login   비밀번호 입력 화면 (POST 로 확인)
 //   /logout  로그아웃
+//   /share.html · /api/share/* 는 광고주 공유 링크라 로그인 없이 열려요 (토큰이 맞아야 기획안 한 건만 보여요)
 
 const COOKIE = "bs_auth";
 const MAX_AGE = 30 * 24 * 60 * 60; // 30일 동안 로그인 유지
@@ -106,6 +107,17 @@ export async function onRequest(context) {
       return loginForm(nextPath, true);
     }
     return loginForm(url.searchParams.get("next"), false);
+  }
+
+  // 광고주 공유 링크: 공유 페이지와 공유 API만 비밀번호 없이 열어요 (볼 수 있는 건 전용 링크의 기획안 하나뿐)
+  if (url.pathname === "/share.html" || url.pathname.startsWith("/api/share/")) {
+    const res = await next();
+    const out = new Response(res.body, res);
+    out.headers.set("x-content-type-options", "nosniff");
+    out.headers.set("referrer-policy", "no-referrer");
+    out.headers.set("x-frame-options", "DENY");
+    out.headers.set("x-robots-tag", "noindex, nofollow");
+    return out;
   }
 
   const got = cookieOf(request, COOKIE);

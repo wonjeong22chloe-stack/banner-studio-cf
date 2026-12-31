@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>가이드 · 배너 스튜디오</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap">
+<style>
+:root{--bg:#F2F5F9;--panel:#FFFFFF;--line:#DFE4EC;--fg:#1A2230;--muted:#64708A;--accent:#475569;--ui:"IBM Plex Sans KR","Noto Sans KR","Malgun Gothic",system-ui,sans-serif}
+*{box-sizing:border-box}
+html,body{background:var(--bg);color:var(--fg);margin:0}
+body{font-family:var(--ui);font-size:13.5px;line-height:1.55;padding:18px max(16px,env(safe-area-inset-left,0px)) 48px max(16px,env(safe-area-inset-right,0px))}
+button,input{font:inherit;color:inherit}
+.pagehead{margin:0 2px 14px}.pagehead h1{display:flex;align-items:center;gap:8px;font-size:19px;margin:0}.pagehead h1::before{content:"";width:10px;height:22px;border-radius:3px;background:#64748B}.pagehead p{margin:4px 0 0;color:var(--muted)}
+.hint{color:var(--muted);font-size:12px;margin:6px 2px}
+.search{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:18px}
+.sbox{display:flex;align-items:center;gap:10px;border:2px solid #CBD5E1;border-radius:12px;padding:10px 14px;background:#fff}.sbox:focus-within{border-color:#475569}
+.sbox input{border:0;outline:0;flex:1;font-size:15px;background:transparent}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.chip{border:1px solid var(--line);background:#F8FAFC;border-radius:999px;padding:4px 12px;cursor:pointer;font-size:12.5px;color:var(--muted);font-weight:600}
+.chip[aria-pressed="true"]{background:var(--fg);color:#fff;border-color:var(--fg)}
+.qna{display:flex;flex-direction:column;gap:8px;margin-top:6px}
+.qa{border:1px solid var(--line);border-radius:10px;background:#fff}
+.qa summary{cursor:pointer;list-style:none;display:flex;gap:10px;align-items:center;padding:11px 14px}
+.qa summary::-webkit-details-marker{display:none}
+.qa summary::after{content:"＋";margin-left:auto;color:var(--muted);font-weight:700}.qa[open] summary::after{content:"－"}
+.qa[open]{border-color:#94A3B8;box-shadow:0 4px 14px rgba(26,34,48,.06)}
+.qa .tag{flex:none;font-size:11px;font-weight:700;color:#475569;background:#EEF2F7;border-radius:5px;padding:1px 7px}
+.qa .ans{padding:0 14px 13px 14px;color:#273244;border-top:1px dashed var(--line);padding-top:10px;margin:0 0 0}
+.qa code{background:#F1F5F9;border-radius:4px;padding:0 4px;font-size:12px}
+mark{background:#FEF08A;color:inherit;border-radius:3px;padding:0 1px}
+.none{padding:22px;text-align:center;color:var(--muted);border:1px dashed var(--line);border-radius:10px}
+.guide h2{font-size:16px;margin:4px 2px 10px}
+.flowg{list-style:none;padding:0;margin:0 0 16px;display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.flowg li{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 12px;display:flex;flex-direction:column;gap:3px}
+.flowg b{font-size:13px}.flowg span{font-size:12px;color:var(--muted)}
+@media (max-width:980px){.flowg{grid-template-columns:1fr 1fr}}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:12px}
+.gcard{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.gcard h3{margin:0 0 8px;font-size:14.5px}.gcard ul{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:5px;font-size:13px;color:#273244}
+.toast{display:none}
+
+/* ── 공통 상단 메뉴 (배너 만들기 · 소재 갤러리 · 성과 대시보드) ── */
+.sn{display:flex;align-items:center;gap:14px;flex-wrap:wrap;background:linear-gradient(115deg,#0E2A47 0%,#123E5E 55%,#0F5C6E 100%);color:#fff;border-radius:14px;padding:8px 10px 8px 14px;margin-bottom:14px;box-shadow:0 6px 18px rgba(14,42,71,.18);font-family:"IBM Plex Sans KR","Noto Sans KR","Malgun Gothic",system-ui,sans-serif}
+.sn a{text-decoration:none;color:inherit}
+.sn-brand{display:flex;align-items:center;gap:9px;padding-right:6px}
+.sn-logo{width:30px;height:30px;border-radius:9px;background:linear-gradient(135deg,#2DD4BF,#3B82F6);display:grid;place-items:center;font-weight:800;font-size:15px;color:#fff;box-shadow:inset 0 0 0 1px rgba(255,255,255,.25)}
+.sn-brand b{display:block;font-size:14px;line-height:1.2;letter-spacing:-.01em}
+.sn-brand small{display:block;font-size:10.5px;opacity:.65;letter-spacing:.04em}
+.sn-tabs{display:flex;gap:4px;flex-wrap:wrap;background:rgba(255,255,255,.07);padding:4px;border-radius:12px}
+.sn-tab{display:flex;align-items:center;gap:9px;padding:6px 14px 6px 6px;border-radius:9px;color:rgba(255,255,255,.86)!important;transition:background .12s}
+.sn-tab:hover{background:rgba(255,255,255,.1)}
+.sn-ic{width:32px;height:32px;border-radius:8px;display:grid;place-items:center;color:#fff;flex:none}
+.sn-tab.t-make .sn-ic{background:#0EA5A4} .sn-tab.t-gal .sn-ic{background:#8B5CF6} .sn-tab.t-dash .sn-ic{background:#3B82F6} .sn-tab.t-lib .sn-ic{background:#F59E0B} .sn-tab.t-plan .sn-ic{background:#F43F5E} .sn-tab.t-guide .sn-ic{background:#64748B}
+.sn-tab b{display:block;font-size:13.5px;line-height:1.25;font-weight:700}
+.sn-tab small{display:block;font-size:11px;opacity:.7;line-height:1.3;white-space:nowrap}
+.sn-tab[aria-current="page"]{background:#fff;color:#0E2A47!important;box-shadow:0 2px 8px rgba(0,0,0,.18)}
+.sn-tab[aria-current="page"] small{opacity:.65}
+.sn-right{margin-left:auto;display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:12px}
+.sn-right .sn-btn{border:1px solid rgba(255,255,255,.28);background:rgba(255,255,255,.08);color:#fff;border-radius:8px;padding:6px 11px;font-size:12px;font-weight:600;cursor:pointer;white-space:nowrap;display:inline-flex;align-items:center;gap:6px}
+.sn-right .sn-btn:hover{background:rgba(255,255,255,.18)}
+.sn-right .sn-btn.hot{background:#fff;color:#0E2A47;border-color:#fff}
+.sn-right .sn-btn[disabled]{opacity:.5;cursor:default}
+.sn-right .sn-meta{color:rgba(255,255,255,.72);font-size:11.5px;text-align:right}
+.sn a:focus-visible,.sn button:focus-visible{outline:2px solid #5EEAD4;outline-offset:2px}
+@media (max-width:980px){.sn-tab small{display:none}.sn-brand small{display:none}}
+@media (max-width:640px){.sn-brand b{display:none}.sn-tab{padding-right:10px}.sn-tab b{font-size:12.5px}}
+
+
+
+</style>
+</head>
+<body>
+<nav class="sn" aria-label="사이트 메뉴">
+  <a class="sn-brand" href="/"><span class="sn-logo">B</span><span><b>배너 스튜디오</b><small>NEOPHARM AD TEAM</small></span></a>
+  <div class="sn-tabs"><a class="sn-tab t-make" href="/"><span class="sn-ic"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></span><span><b>배너 만들기</b><small>템플릿으로 소재 제작</small></span></a><a class="sn-tab t-lib" href="/?lib=1"><span class="sn-ic"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg></span><span><b>라이브러리</b><small>상품컷 · 배경 이미지</small></span></a><a class="sn-tab t-plan" href="/plans.html"><span class="sn-ic"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1"/><path d="M9 10h6M9 14h6M9 18h3"/></svg></span><span><b>기획안 보드</b><small>기획안 · 진행 관리</small></span></a><a class="sn-tab t-gal" href="/gallery.html"><span class="sn-ic"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg></span><span><b>소재 갤러리</b><small>만든 소재 · 실제 성과</small></span></a><a class="sn-tab t-dash" href="/dashboard.html"><span class="sn-ic"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 6-7"/></svg></span><span><b>성과 대시보드</b><small>Meta 소재별 성과 순위</small></span></a><a class="sn-tab t-guide" href="/guide.html" aria-current="page"><span class="sn-ic"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 2.5-3 4"/><path d="M12 17h.01"/></svg></span><span><b>가이드</b><small>사용법 · 자주 묻는 질문</small></span></a></div>
+  <div class="sn-right"><a class="sn-btn" href="/logout">로그아웃</a></div>
+</nav>
+<div class="pagehead">
+  <div><h1>가이드</h1><p>배너 스튜디오 사용법과 자주 묻는 질문을 모았어요. 궁금한 단어로 검색해 보세요.</p></div>
+</div>
+
+<section class="search" aria-label="질문 검색">
+  <div class="sbox"><span aria-hidden="true">🔍</span><input type="search" id="q" placeholder="궁금한 키워드를 입력하세요 (예: 동기화, 피그마, 비밀번호, T&D, 업로드)" autocomplete="off"></div>
+  <div class="chips" id="cats"></div>
+  <p class="hint" id="qCount"></p>
+  <div class="qna" id="qna"></div>
+</section>
+
+<section class="guide" id="guide">
+  <h2>한눈에 보는 업무 흐름</h2>
+  <ol class="flowg">
+    <li><b>① 배너 만들기</b><span>템플릿·기획 템플릿·갤러리 소재로 시안 제작</span></li>
+    <li><b>② 기획안 보드</b><span>시안 연결 → 요청방향·T&D 작성</span></li>
+    <li><b>③ 광고주 기획 컨펌</b><span>수정 요청은 시안에 위치를 찍어 기록</span></li>
+    <li><b>④ 디자인 제작</b><span>디자인팀 피그마 링크 등록 → 메일 문구 복사</span></li>
+    <li><b>⑤ 광고주 최종 컨펌 → 종료</b><span>소재 갤러리·성과 대시보드에서 성과 확인</span></li>
+  </ol>
+
+  <div class="cards">
+    <article class="gcard"><h3>✏️ 배너 만들기</h3><ul>
+      <li>왼쪽에서 <b>템플릿 → 사이즈 → 상품 이미지 → 텍스트 → 배경 → 로고</b> 순서로 고르면 돼요.</li>
+      <li>캔버스에서 요소를 눌러 위치·크기·색을 바꾸고, Shift를 누른 채 끌면 이미지 비율을 자유롭게 바꿀 수 있어요.</li>
+      <li><b>불러오기</b>: 소재 갤러리 · 피그마 SVG · 기획 템플릿(.json) · 작업함</li>
+      <li><b>저장</b>: PNG·JPG, 피그마용 SVG. 소재명이 있으면 내 작업함(약 3초)·팀 작업함(1분)에 자동 저장돼요.</li>
+      <li>아래 <b>소재 텍스트</b>는 디자인팀 요청용 문구예요. <b>전체 복사</b>로 한 번에 복사해요.</li>
+    </ul></article>
+    <article class="gcard"><h3>🗂️ 라이브러리</h3><ul>
+      <li>팀이 같이 쓰는 상품컷·로고·배경 이미지 보관함이에요.</li>
+      <li>라이브러리 이미지를 쓰면 기획안의 <b>디자인소스</b>에 받기 링크가 자동으로 들어가요.</li>
+      <li>배경이 흰 상품컷은 <b>흰 배경 자동 지우기(누끼)</b>를 켜고 올리면 편해요.</li>
+    </ul></article>
+    <article class="gcard"><h3>📋 기획안 보드</h3><ul>
+      <li><b>＋ 새 기획안</b> 또는 편집기의 <b>📋 기획안 연결</b>로 시작해요. 기존 기획안을 <b>복제</b>하면 기간·혜택만 고치면 돼요.</li>
+      <li>편집기와 연결하면 시안 이미지·소재 텍스트·레퍼런스·사용한 소스가 자동 동기화돼요.</li>
+      <li>T&amp;D가 비어 있으면 소재 텍스트(또는 기획 템플릿)로 초안이 자동으로 들어가요. 꼭 검토해 주세요.</li>
+      <li>단계 버튼으로 진행 상황을 바꾸면 두레이 메신저로 알림이 가요.</li>
+    </ul></article>
+    <article class="gcard"><h3>🖼️ 소재 갤러리</h3><ul>
+      <li>저장한 소재와 직접 올린 기존 소재가 모여요. 같은 소재의 버전은 카드 하나로 묶여요.</li>
+      <li>Meta 광고 이름에 소재명이 들어 있으면 광고비·ROAS·CTR 같은 성과가 카드에 붙어요.</li>
+      <li>♥ 성과 좋은 소재, 성과 메모, 숨기기(되살리기 가능)로 관리해요.</li>
+      <li><b>이 소재로 편집하기</b>로 편집기에서 바로 이어서 고칠 수 있어요.</li>
+    </ul></article>
+    <article class="gcard"><h3>📊 성과 대시보드</h3><ul>
+      <li>Meta 소재별 성과 순위를 기간·브랜드·소재 유형별로 봐요.</li>
+      <li><b>📋 기획용 데이터 받기</b>로 받은 파일을 Claude 기획 스킬에 넣으면 고성과 소재 근거의 기획안·기획 템플릿을 만들어 줘요.</li>
+      <li>노출 5,000회 미만은 ‘표본 적음’으로 표시돼요. 비율 지표는 참고만 해요.</li>
+    </ul></article>
+    <article class="gcard"><h3>🔒 운영 · 배포</h3><ul>
+      <li>사이트는 팀 비밀번호로 로그인해요. 로그인은 30일 유지돼요.</li>
+      <li>수정한 파일은 <b>GitHub</b>(파일 보관함)에 올리면 <b>Cloudflare</b>가 1~2분 안에 자동 배포해요.</li>
+      <li>업로드할 때 화면 위쪽 경로가 <b>public</b> 또는 <b>functions / api</b>인지 꼭 확인해요.</li>
+    </ul></article>
+  </div>
+</section>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+const QNA = [
+  // 시작하기
+  { c: '시작하기', q: '처음 접속했는데 무엇부터 해야 하나요?', a: '오른쪽 위 <b>내 이름</b> 칸에 이름을 먼저 적어 주세요. 팀 현황·기획안 기록·댓글에 이 이름으로 남아요. 그다음 <b>배너 만들기</b>에서 템플릿을 고르거나, 기획안 보드에서 새 기획안을 만들면 돼요.', k: '이름 시작 처음 로그인' },
+  { c: '시작하기', q: '사이트 비밀번호를 모르겠어요 / 로그인 화면이 계속 떠요', a: '팀 비밀번호는 팀 담당자(원정님)에게 물어봐 주세요. 로그인하면 30일 동안 유지돼요. 로그인이 자꾸 풀리면 브라우저 쿠키 삭제 설정을 확인하고, <b>시크릿 창</b>에서도 같은지 확인해 보세요.', k: '비밀번호 로그인 로그아웃 접속' },
+  { c: '시작하기', q: '“잠시 이용할 수 없어요” 화면이 떠요', a: 'Cloudflare에 사이트 비밀번호(SITE_PASSWORD)가 설정되지 않은 상태예요. 관리자가 <b>Settings → Variables and secrets</b>에 SITE_PASSWORD를 넣고 <b>Retry deployment</b>를 누르면 돼요.', k: '이용할 수 없어요 503 오류 비밀번호 설정' },
+  // 배너 만들기
+  { c: '배너 만들기', q: '사이즈를 여러 개 만들어야 해요', a: '왼쪽 <b>2 · 사이즈</b>에서 1:1, 4:5, 9:16, 1.91:1 중 고르면 같은 내용으로 배치가 다시 잡혀요. 사이즈마다 저장(PNG·JPG)하면 돼요.', k: '사이즈 1080 1:1 4:5 9:16 스토리 리사이즈' },
+  { c: '배너 만들기', q: '상품 이미지 배경이 흰색이라 지저분해요', a: '상품 이미지를 올리기 전에 <b>흰 배경 자동 지우기(누끼)</b>를 켜 주세요. 가장 좋은 건 배경이 투명한 PNG를 쓰는 거예요.', k: '누끼 흰배경 투명 상품컷 png' },
+  { c: '배너 만들기', q: '배경에 박힌 글자를 가리고 싶어요', a: '<b>덧붙여 고치기 → ＋가림 상자</b>를 쓰면 주변 색으로 자동 칠해져요. 모서리를 끌어 크기를 바꾸고, 스포이드로 색을 맞출 수 있어요.', k: '가림 상자 글자 지우기 덮기 배경' },
+  { c: '배너 만들기', q: '작업하던 게 사라졌어요', a: '소재명이 있으면 <b>내 작업함</b>(약 3초마다)과 <b>팀 작업함</b>(1분마다)에 자동 저장돼요. <b>불러오기 → 작업함</b>에서 찾아보세요. 소재명 옆에 “자동 저장됨 ○○:○○”이 보이면 저장되고 있는 거예요.', k: '자동저장 사라짐 복구 작업함 날아감' },
+  { c: '배너 만들기', q: '디자인팀에 문구를 전달하고 싶어요', a: '캔버스 아래 <b>소재 텍스트 → 전체 복사</b>를 누르면 칸 이름과 함께 문구가 복사돼요. 같은 칸 아래 <b>사용한 소스</b>에서 상품컷 원본 받기·링크 복사도 할 수 있어요.', k: '소재 텍스트 복사 디자인팀 전달 문구' },
+  { c: '배너 만들기', q: '레퍼런스가 안 보여요', a: '갤러리·성과 대시보드·기획 템플릿에서 소재를 불러오면 소재명 옆에 <b>레퍼런스</b>가 생겨요. 새로고침해도 같은 소재면 남아 있어요. 다른 소재로 바꾸거나 새로 만들기를 하면 사라져요.', k: '레퍼런스 참고 이미지 사라짐' },
+  { c: '배너 만들기', q: '팀원이 만들던 작업을 보고 싶어요', a: '오른쪽 위 <b>👥 팀 현황</b> → <b>팀원 작업물</b>에서 사람별로 최근 7·30일 작업을 볼 수 있어요. <b>열어보기 → 내 화면으로 가져오기</b>로 복사해서 이어서 작업할 수 있어요(원본은 그대로예요).', k: '팀 현황 팀원 작업물 실시간 보기 가져오기' },
+  // 피그마
+  { c: '피그마', q: '피그마에서 SVG를 내보낼 때 설정은요?', a: '내보내기에서 <b>‘텍스트 윤곽선(Outline text)’은 끄고</b>, <b>‘"id" 속성 포함(Include "id" attribute)’은 켜</b> 주세요. 그래야 글자를 고칠 수 있고 레이어 이름도 따라와요.', k: '피그마 svg 내보내기 윤곽선 id 레이어' },
+  { c: '피그마', q: '피그마 글꼴이 다르게 보여요', a: '피그마에서 쓴 글꼴(예: Pretendard)이 내 PC에 설치돼 있어야 같은 모양으로 보여요. 팀 공용 글꼴은 <b>4 · 텍스트 → 팀 폰트 관리</b>에서 추가할 수 있어요.', k: '폰트 글꼴 깨짐 pretendard 설치' },
+  { c: '피그마', q: '완성 이미지(PNG·JPG) 안의 글자를 고치고 싶어요', a: '완성 이미지 안의 글자는 원래 편집할 수 없어요. 가림 상자로 덮고 ＋문구로 새로 쓰거나, 피그마 원본을 SVG로 받아 불러오면 텍스트 레이어를 바로 고칠 수 있어요.', k: '이미지 글자 수정 png jpg 편집' },
+  // 기획안 보드
+  { c: '기획안 보드', q: '편집기 작업을 기획안에 연결하려면?', a: '편집기 소재명 옆 <b>📋 기획안 연결</b>을 눌러 새 기획안을 만들거나 기존 기획안을 골라요. 기획안 보드의 <b>✏️ 편집기에서 시안 수정</b>을 눌러도 연결된 상태로 열려요.', k: '연결 기획안 편집기 시안' },
+  { c: '기획안 보드', q: '동기화는 자동인가요?', a: '네. 연결해 두면 편집기에서 고칠 때마다 몇 초 뒤(최소 12초 간격) 시안·소재 텍스트·레퍼런스·사용한 소스가 기획안에 반영돼요. 버튼에 “동기화 15:10”처럼 시간이 찍혀 있으면 잘 되고 있는 거예요. 바로 반영하려면 <b>📋 → 지금 동기화</b>를 눌러요.', k: '동기화 자동 반영 sync 지금 동기화' },
+  { c: '기획안 보드', q: '소재 텍스트·디자인소스가 기획안에 안 들어와요', a: '① 편집기 탭을 <b>Ctrl + F5</b>로 새로고침했는지, ② 서버 파일(functions/api/[[path]].js)이 최신인지 확인해 주세요. 그다음 <b>📋 → 지금 동기화</b>를 누르면 들어와요. 라이브러리에 없는 이미지는 받기 링크 없이 이름만 들어가요.', k: '소재 텍스트 디자인소스 안들어옴 링크 동기화 안됨' },
+  { c: '기획안 보드', q: 'T&D는 어떻게 자동으로 써지나요?', a: 'T&D가 비어 있으면 <b>기획 템플릿에 적힌 T&D</b>를, 없으면 <b>소재 텍스트</b>를 바탕으로 제목(32자 이내)·문구 초안을 넣어요. 이미 적어 둔 내용은 덮어쓰지 않아요. 다시 쓰려면 <b>✨ 소재 텍스트로 T&D 초안 쓰기</b>를 두 번 눌러요.', k: 't&d td 제목 문구 자동 초안 32자' },
+  { c: '기획안 보드', q: '지난 기획안을 복사해서 쓰고 싶어요', a: '기획안을 열고 <b>복제</b>를 누르거나, <b>＋ 새 기획안 → 시작 방법: 복제</b>를 고르면 요청방향·T&D·레퍼런스·시안이 그대로 복사돼요.', k: '복제 복사 지난 기획안 재사용' },
+  { c: '기획안 보드', q: '진행 단계는 어떻게 되나요?', a: '작성중 → <b>광고주 기획 확인</b>(수정 요청) → <b>디자인 제작</b> → <b>소재 완성</b>(피그마 링크 등록) → <b>광고주 최종 확인</b>(수정 요청) → <b>종료</b>예요. 잘못 눌렀으면 <b>상태 직접 바꾸기</b>로 되돌려요.', k: '단계 상태 진행 컨펌 흐름 되돌리기' },
+  { c: '기획안 보드', q: '광고주 수정 요청은 어떻게 남기나요?', a: '<b>광고주 수정 요청 적기</b>를 누르면 시안에 주황 테두리가 생겨요. 고칠 곳을 눌러 ①②③ 번호를 찍고 번호마다 내용을 적은 뒤 <b>수정 요청 남기기</b>를 눌러요. <b>수정 요청 기록</b>에 그때의 시안과 위치가 차수별로 쌓여요.', k: '수정 요청 핀 위치 찍기 피드백 차수 기록' },
+  { c: '기획안 보드', q: '수정 요청과 댓글은 뭐가 달라요?', a: '<b>수정 요청</b>은 단계를 바꾸고 두레이 알림이 가는 공식 기록이에요. <b>댓글</b>은 단계와 상관없이 팀이 의견을 주고받는 곳이고, ✓ 해결 처리를 할 수 있어요.', k: '댓글 수정요청 차이' },
+  { c: '기획안 보드', q: '소재 완성 메일 문구는 어디서 복사해요?', a: '피그마 링크를 등록하면 기획안 위쪽 <b>🎨 디자인 소재(피그마)</b> 줄에 <b>📧 메일 문구 복사</b>가 생겨요. 메일에 붙여넣으면 ‘링크’ 글자에 피그마 주소가 걸려요. 두레이 소재 완성 알림에도 같은 문구가 와요.', k: '메일 문구 복사 피그마 링크 소재 완성 광고주' },
+  { c: '기획안 보드', q: '두레이 알림이 안 와요', a: 'Cloudflare <b>Settings → Variables and secrets</b>에 <b>DOORAY_HOOK_URL</b>(두레이 수신 웹훅 주소)이 있어야 해요. 넣은 뒤 <b>Retry deployment</b>를 눌러요. 주소는 GitHub에 절대 올리지 마세요.', k: '두레이 알림 웹훅 dooray 안옴' },
+  { c: '기획안 보드', q: '피그마 기획안을 백업해 두고 싶어요', a: '피그마에서 기획안을 SVG로 내보내 Claude에게 주면 백업 파일(.json)로 바꿔 줘요. 기획안 보드의 <b>📦 백업 불러오기</b>에서 그 json 파일 하나를 고르면 돼요(폴더 X). 같은 파일을 다시 넣어도 중복으로 들어가지 않아요.', k: '백업 불러오기 json 피그마 svg 가져오기' },
+  { c: '기획안 보드', q: '기획 템플릿으로 시작하면 기획안도 만들어지나요?', a: '<b>📋 기획 템플릿 열기</b>로 연 뒤 안내창의 <b>기획안 만들고 연결</b>을 누르면 브랜드·채널·기간·T&D가 채워진 기획안이 만들어지고 편집기와 연결돼요.', k: '기획 템플릿 json 기획안 만들기 banner-plan' },
+  { c: '광고주 공유', q: '광고주에게 기획안을 어떻게 보내요?', a: '기획안의 <b>🔗 광고주에게 기획안 공유하기</b>를 누르면 ① 전용 링크가 만들어지고 ② 단계가 ‘광고주 기획 확인 중’으로 바뀌고 ③ 네이트온에 붙여넣을 메시지가 나와요. <b>복사</b>해서 네이트온으로 보내면 돼요.', k: '광고주 공유 링크 네이트온 메시지 보내기 컨펌 요청' },
+  { c: '광고주 공유', q: '광고주는 링크에서 무엇을 할 수 있어요?', a: '로그인 없이 그 기획안 <b>한 건만</b> 볼 수 있어요. 시안·T&D·요청방향·사이즈를 보고 <b>✓ 컨펌</b>하거나, 시안에 위치를 찍어 <b>수정 요청</b>을 남기거나, 문의를 남길 수 있어요. 남긴 내용은 기획안 보드에 바로 반영되고 두레이로 알림이 와요.', k: '광고주 화면 컨펌 수정 요청 링크 권한' },
+  { c: '광고주 공유', q: '수정한 걸 광고주에게 다시 보여주려면?', a: '<b>🔗 수정 반영 · 광고주에게 다시 공유</b>를 누르면 지금 시안·T&D로 <b>새 버전(v2, v3…)</b>이 광고주 화면에 올라가요. 링크는 그대로라 같은 링크로 다시 보내면 돼요. 광고주는 예전 버전도 골라 볼 수 있어요.', k: '공유본 업데이트 버전 다시 공유 수정본' },
+  { c: '광고주 공유', q: '팀 내부 댓글이 광고주에게 보이나요?', a: '아니요. 광고주 화면에는 <b>공유본(시안·T&D·요청방향·사이즈)</b>, 광고주가 남긴 의견, 광고주 문의만 보여요. 팀 댓글·디자인소스·작업 중인 화면은 보이지 않아요.', k: '보안 내부 댓글 노출 광고주 화면' },
+  { c: '광고주 공유', q: '링크를 막거나 바꾸고 싶어요', a: '기획안 오른쪽 <b>🔗 광고주 공유 링크</b>에서 <b>공유 중지</b>(바로 안 열림) 또는 <b>새 링크로 바꾸기</b>(예전 링크는 안 열림)를 눌러요. 링크는 기본 30일 동안 열리고, 공유본을 업데이트하면 다시 30일 늘어나요.', k: '공유 중지 만료 새 링크 기간 30일' },
+  { c: '광고주 공유', q: '최종 소재도 같은 링크로 보내요?', a: '네. 소재 완성 단계에서 <b>🔗 광고주에게 최종 소재 공유하기</b>를 누르면 같은 링크에 새 버전이 올라가고, 피그마 원본 링크도 함께 보여요. 광고주가 피그마 파일 권한이 없으면 피그마 링크는 안 열릴 수 있어요.', k: '최종 소재 공유 피그마 광고주 최종 컨펌' },
+  // 갤러리·성과
+  { c: '갤러리 · 성과', q: '소재 갤러리에 성과가 안 붙어요', a: 'Meta 광고 이름 안에 <b>스튜디오 소재명</b>이 들어 있어야 연결돼요(띄어쓰기·_·-는 무시, 3글자 이상). 예: <code>1206_아토팜 11번가 쇼킹딜 너리싱오일_1x1</code>', k: '성과 연결 meta 광고 이름 roas 안붙음' },
+  { c: '갤러리 · 성과', q: '기존에 만든 소재를 갤러리에 넣고 싶어요', a: '소재 갤러리 오른쪽 위 <b>＋ 기존 소재 올리기</b>에서 PNG·JPG·WEBP·SVG를 올리고 제작일을 지정할 수 있어요. 피그마 SVG를 붙이면 레이어별로 편집할 수 있어요.', k: '기존 소재 올리기 업로드 갤러리' },
+  { c: '갤러리 · 성과', q: '소재를 실수로 지웠어요', a: '<b>숨기기</b>는 오른쪽 위 ‘숨긴 소재’에서 언제든 되살릴 수 있어요. <b>삭제</b>는 버전까지 모두 영구 삭제라 되돌릴 수 없어요.', k: '삭제 숨기기 되살리기 복구' },
+  { c: '갤러리 · 성과', q: '하루에 몇 장까지 올릴 수 있어요?', a: 'Cloudflare 무료 한도 때문에 갤러리 업로드는 하루 약 500장까지예요. 과거 소재를 한꺼번에 옮길 때는 며칠에 나눠 올려 주세요.', k: '한도 무료 500장 업로드 제한' },
+  // 배포
+  { c: '운영 · 배포', q: 'GitHub과 Cloudflare 차이가 뭐예요?', a: '<b>GitHub = 우체통</b>(파일을 넣는 곳), <b>Cloudflare = 배달부</b>(새 파일이 들어오면 사이트로 자동 배포)예요. 파일은 GitHub에만 올리면 되고, Cloudflare에서는 비밀번호 같은 설정만 바꿔요.', k: 'github cloudflare 차이 배포 업로드' },
+  { c: '운영 · 배포', q: '수정한 파일은 어디에 올려요?', a: 'GitHub 저장소에서 <b>public</b>(화면 파일: index·plans·gallery·dashboard·guide.html) 또는 <b>functions / api</b>(서버 파일: [[path]].js) 폴더 <b>안으로 들어가서</b> Add file → Upload files로 올려요. 업로드 화면 위쪽 경로를 꼭 확인하세요. 1~2분 뒤 Ctrl + F5.', k: '업로드 올리기 경로 public functions 폴더 github' },
+  { c: '운영 · 배포', q: 'GitHub에서 “Uploads are disabled”가 떠요', a: '저장소 주인 계정(wonjeong22chloe-stack)이 아닌 다른 계정으로 로그인된 상태예요. 시크릿 창(Ctrl + Shift + N)에서 주인 계정으로 로그인해 올려요.', k: 'uploads are disabled push access 계정' },
+  { c: '운영 · 배포', q: 'GitHub 업로드 중 HTTP 400 오류가 나요', a: '업로드 화면을 오래 열어 뒀거나 한 번에 너무 많이 올린 경우예요. 새로고침하고 폴더별로 나눠서 올려 보세요. 계속되면 시크릿 창에서 다시 로그인해요.', k: '400 오류 업로드 실패 github' },
+  { c: '운영 · 배포', q: '올렸는데 사이트가 안 바뀌어요', a: '① 파일이 <b>폴더 밖(맨 첫 화면)</b>에 올라가지 않았는지 확인해요. ② Cloudflare <b>Deployments</b>가 초록 체크인지 봐요. ③ <b>Ctrl + F5</b>로 새로고침해요. 첫 화면에는 functions, public, README.md만 있어야 정상이에요.', k: '반영 안됨 업데이트 안됨 캐시 새로고침 배포' },
+  { c: '운영 · 배포', q: '설정(비밀번호·알림)을 바꿨는데 적용이 안 돼요', a: 'Cloudflare에서 설정을 바꾼 뒤에는 <b>Deployments → 맨 위 배포 ⋯ → Retry deployment</b>를 눌러야 적용돼요.', k: '설정 적용 retry deployment 환경변수' },
+];
+
+(() => {
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const norm = (s) => String(s || '').toLowerCase().replace(/<[^>]+>/g, ' ').replace(/[\s·.,!?()"'“”‘’/_-]+/g, '');
+let cat = '전체', open = new Set();
+const cats = ['전체', ...new Set(QNA.map((x) => x.c))];
+function hl(html, words) { if (!words.length) return html;
+  // 태그 밖의 글자만 강조해요
+  return html.split(/(<[^>]+>)/).map((part) => part.startsWith('<') ? part : words.reduce((t, w) => t.replace(new RegExp(w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'gi'), (m) => `<mark>${m}</mark>`), part)).join(''); }
+function draw() {
+  const raw = $('q').value.trim(), words = raw.split(/\s+/).filter(Boolean).map((w) => esc(w));
+  const keys = raw.split(/\s+/).filter(Boolean).map(norm).filter(Boolean);
+  const list = QNA.map((x, i) => ({ ...x, i, hay: norm(x.q + ' ' + x.a + ' ' + x.k + ' ' + x.c) }))
+    .filter((x) => (cat === '전체' || x.c === cat) && keys.every((k) => x.hay.includes(k)))
+    .map((x) => ({ ...x, score: keys.reduce((s, k) => s + (norm(x.q).includes(k) ? 3 : 0) + (norm(x.k).includes(k) ? 2 : 0), 0) }))
+    .sort((a, b) => b.score - a.score || a.i - b.i);
+  $('cats').innerHTML = cats.map((c) => `<button type="button" class="chip" data-c="${esc(c)}" aria-pressed="${c === cat}">${esc(c)}</button>`).join('');
+  $('qCount').textContent = raw || cat !== '전체' ? `${list.length}개 질문` : `자주 묻는 질문 ${QNA.length}개`;
+  $('qna').innerHTML = list.length ? list.map((x) => `<details class="qa" data-i="${x.i}" ${open.has(x.i) || (keys.length && list.length <= 3) ? 'open' : ''}>
+      <summary><span class="tag">${esc(x.c)}</span><b>${hl(esc(x.q), words)}</b></summary><div class="ans">${hl(x.a, words)}</div></details>`).join('')
+    : `<div class="none">‘${esc(raw)}’에 맞는 질문이 없어요. 다른 낱말로 찾아보거나, 팀 담당자에게 물어봐 주세요.</div>`;
+}
+$('q').addEventListener('input', draw);
+$('cats').onclick = (e) => { const b = e.target.closest('[data-c]'); if (!b) return; cat = b.dataset.c; draw(); };
+$('qna').addEventListener('toggle', (e) => { const d = e.target.closest('details'); if (!d) return; const i = +d.dataset.i; d.open ? open.add(i) : open.delete(i); }, true);
+const q0 = new URLSearchParams(location.search).get('q'); if (q0) $('q').value = q0.slice(0, 60);
+draw();
+document.addEventListener('keydown', (e) => { if (e.key === '/' && document.activeElement !== $('q')) { e.preventDefault(); $('q').focus(); } });
+})();
+
+</script>
+</body>
+</html>
