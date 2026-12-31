@@ -109,7 +109,7 @@ input:focus,textarea:focus{outline:2px solid #FDA4AF;border-color:#FB7185}
             <button class="btn warn" type="button" id="revise">수정 요청하기</button>
           </div>
           <div id="revBox" hidden>
-            <div class="pinhint">👉 왼쪽 <b>시안 이미지에서 고칠 위치를 눌러</b> 번호를 찍고, 번호마다 내용을 적어주세요. 전체 의견은 아래 칸에 적으면 돼요.</div>
+            <div class="pinhint">👉 왼쪽 <b>시안 이미지에서 고칠 위치를 눌러</b> 번호를 찍고, 번호마다 내용을 적어주세요. <b>여러 곳을 계속 눌러 몇 개든 추가</b>할 수 있어요. 다 적은 뒤 맨 아래 버튼을 한 번만 누르면 돼요.</div>
             <ol class="pinlist" id="pinList"></ol>
             <textarea id="note" rows="3" maxlength="1000" placeholder="전체 의견 (선택)"></textarea>
             <div class="row"><button class="btn" type="button" id="revCancel">취소</button><button class="btn primary" type="button" id="revSend">수정 요청 보내기</button></div>
@@ -192,8 +192,11 @@ function draw() {
   else if (D.stage === 'done') { n.className = 'notice done'; n.innerHTML = '✓ <b>최종 컨펌이 완료</b>됐어요. 감사합니다.'; }
   else if (D.stage === 'design' || D.stage === 'design_done') { n.className = 'notice done'; n.innerHTML = '✓ <b>기획안 컨펌</b> 감사합니다. 지금 소재를 제작하고 있어요. 완성되면 이 링크로 다시 알려드릴게요.'; }
   else { n.className = 'notice rev'; n.innerHTML = `지금 단계: <b>${esc(LABEL[D.stage] || '진행 중')}</b> · 의견을 반영하고 있어요. 다음 버전이 준비되면 다시 알려드릴게요.`; }
-  $('decide').hidden = !D.waiting;
-  $('decTitle').textContent = D.stage === 'final' ? '최종 소재 검토 의견' : '기획안 검토 의견';
+  if (!D.waiting && D.adding) { n.className = 'notice rev'; n.innerHTML = '보내주신 수정 요청을 반영하고 있어요. 빠뜨린 내용이 있으면 오른쪽 <b>＋ 수정 요청 더 남기기</b>로 언제든 추가해 주세요.'; }
+  $('decide').hidden = !(D.waiting || D.adding);
+  $('approve').hidden = !D.waiting;
+  $('revise').textContent = D.waiting ? '수정 요청하기' : '＋ 수정 요청 더 남기기';
+  $('decTitle').textContent = D.adding ? '수정 요청 추가' : D.stage === 'final' ? '최종 소재 검토 의견' : '기획안 검토 의견';
   $('okWhat').textContent = D.stage === 'final' ? '최종 컨펌' : '기획안 컨펌';
   drawHist(); drawCms(); drawPins();
 }
@@ -228,7 +231,7 @@ async function send(decision) {
   const btn = decision === 'revise' ? $('revSend') : $('okSend'); btn.disabled = true;
   try { const r = await api('/feedback', { method: 'POST', body: JSON.stringify(body) }); const j = await r.json().catch(() => ({}));
     if (!r.ok) { toast(j.code === 'not_waiting' ? '이미 처리된 단계예요. 새로고침해 주세요' : '보내지 못했어요. 잠시 뒤 다시 해주세요'); return; }
-    toast(decision === 'revise' ? '수정 요청을 보냈어요. 반영해서 다시 공유드릴게요' : '컨펌해 주셔서 감사합니다'); setPin(false); $('note').value = ''; $('okBox').hidden = true; $('acts').hidden = false; await load(); window.scrollTo({ top: 0, behavior: 'smooth' }); }
+    toast(decision === 'revise' ? (D.adding ? '수정 요청을 추가했어요. 함께 반영할게요' : '수정 요청을 보냈어요. 반영해서 다시 공유드릴게요') : '컨펌해 주셔서 감사합니다'); setPin(false); $('note').value = ''; $('okBox').hidden = true; $('acts').hidden = false; await load(); window.scrollTo({ top: 0, behavior: 'smooth' }); }
   catch (e) { toast('보내지 못했어요. 잠시 뒤 다시 해주세요'); } finally { btn.disabled = false; }
 }
 $('revSend').onclick = () => send('revise');

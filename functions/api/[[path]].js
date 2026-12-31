@@ -403,7 +403,7 @@ const PLAN_COLOR = { client_revise: "orange", final_revise: "orange", done: "gre
 // 메일에 바로 붙여넣을 소재 완성 안내 문구 (제목의 '2701_' 같은 앞 번호와 ' · 시안1' 은 빼요)
 const mailName = (t) => String(t || "").replace(/\s*·\s*시안\s*\d+\s*$/, "").replace(/^\d{4}[_\s-]+/, "").replace(/_/g, " ").replace(/\s+/g, " ").trim();
 // 두레이 메신저 알림 (수신 웹훅 주소는 코드에 쓰지 않고 환경 변수 DOORAY_HOOK_URL 에서 읽어요)
-async function notifyDooray(env, origin, id, meta, fields, from, to, by, note, extra) {
+async function notifyDooray(env, origin, id, meta, fields, from, to, by, note, extra, addRev) {
   const hook = String(env.DOORAY_HOOK_URL || "");
   if (!/^https:\/\/[a-z0-9.-]+\.dooray\.com\/services\/\S+$/i.test(hook)) return;
   const lines = [`변경한 사람: ${by || "이름 없음"}`];
@@ -413,7 +413,7 @@ async function notifyDooray(env, origin, id, meta, fields, from, to, by, note, e
   if (fields.figma && /^https?:\/\//.test(fields.figma)) lines.push(`피그마: ${fields.figma}`);
   if (extra) lines.push(extra);
   const same = from === to;
-  const head = same ? `[💬 광고주 댓글] ${fields.title || meta.title || "기획안"}` : `[${PLAN_LABEL[to] || to}] ${fields.title || meta.title || "기획안"}`;
+  const head = addRev ? `[➕ ${to === "final_revise" ? "소재" : "기획안"} 수정 요청 추가] ${fields.title || meta.title || "기획안"}` : same ? `[💬 광고주 댓글] ${fields.title || meta.title || "기획안"}` : `[${PLAN_LABEL[to] || to}] ${fields.title || meta.title || "기획안"}`;
   const figma = fields.figma && /^https?:\/\/\S+$/.test(fields.figma) ? fields.figma : "";
   const mail = to === "design_done" && figma
     ? `\n\n📧 메일 문구 (복사해서 쓰세요)\n${mailName(fields.title || meta.title)} 소재 제작 완료되어 공유드립니다.\n[링크](${figma}) 확인 부탁드리며, 수정 필요한 부분은 말씀 부탁드립니다.`
@@ -437,10 +437,12 @@ async function applyStatus(ctx, id, meta, body, to, by, note, pins, snap, quiet)
   body.history = [...(body.history || []), entry].slice(-300);
   const next = { ...meta, status: to, statusBy: by, statusAt: now, updated: now };
   await put(db, "plan", id, now, next, JSON.stringify(body));
-  if (!quiet && to !== meta.status) {
+  // 같은 수정 요청 단계에서 내용을 더 적은 경우(수정 요청 추가)도 알려요
+  const addRev = to === meta.status && /revise$/.test(STAGE(to)) && (String(note || "").trim() || (pins && pins.some((p) => p.t)));
+  if (!quiet && (to !== meta.status || addRev)) {
     const pinText = (pins || []).filter((p) => p.t).map((p, i) => `📍${i + 1} ${p.t}`).join("\n");
     const sh = shareActive(body.share) ? `광고주 링크: ${origin}/share.html?t=${body.share.token}` : "";
-    const job = notifyDooray(env, origin, id, meta, body.fields || {}, meta.status, to, by, [clip(note, 300), pinText].filter(Boolean).join("\n"), ["client", "final"].includes(to) ? sh : "");
+    const job = notifyDooray(env, origin, id, meta, body.fields || {}, meta.status, to, by, [clip(note, 300), pinText].filter(Boolean).join("\n"), ["client", "final"].includes(to) ? sh : "", !!addRev);
     if (waitUntil) waitUntil(job); else await job;
   }
   return next;
@@ -509,7 +511,7 @@ async function share(req, env, token, sub, waitUntil) {
       const [a, z] = cmtRange(sm.pid);
       const { results } = await db.prepare("SELECT id, meta FROM items WHERE ns='pcm' AND id>? AND id<? ORDER BY t ASC LIMIT 500").bind(a, z).all();
       const cm = results.map((r) => parse(r.meta)).filter((c) => c.ext || c.toClient).map((c) => ({ by: c.by, text: c.text, time: c.time, ext: !!c.ext }));
-      return json({ ok: true, now, stage, waiting, exp: sm.exp,
+      return json({ ok: true, now, stage, waiting, adding: stage === "client_revise" || stage === "final_revise", exp: sm.exp,
         versions: vs.map((x) => ({ v: x.v, at: x.at, snap: x.snap, stage: x.stage, fields: x.fields })),
         history: extHist.map((h) => ({ status: STAGE(h.status), by: h.by, time: h.time, note: h.note, pins: h.pins || [], snap: h.snap || "", ext: !!h.ext })),
         comments: cm });
@@ -518,12 +520,13 @@ async function share(req, env, token, sub, waitUntil) {
       const b = await readJson(32 * 1024);
       const name = clip(String(b.name || "").trim(), 30);
       if (!name) return json({ code: "name_required" }, 400);
-      if (!waiting) return json({ code: "not_waiting" }, 409);
+      const adding = stage === "client_revise" || stage === "final_revise";
       if (!["approve", "revise"].includes(b.decision)) return json({ code: "bad_request" }, 400);
+      if (!waiting && !(adding && b.decision === "revise")) return json({ code: "not_waiting" }, 409);
       const pins = b.decision === "revise" ? cleanPins(b.pins) : [];
       const note = clip(b.note, 1000);
       if (b.decision === "revise" && !note.trim() && !pins.some((p) => p.t)) return json({ code: "note_required" }, 400);
-      const to = stage === "client" ? (b.decision === "approve" ? "design" : "client_revise") : (b.decision === "approve" ? "done" : "final_revise");
+      const to = adding ? stage : stage === "client" ? (b.decision === "approve" ? "design" : "client_revise") : (b.decision === "approve" ? "done" : "final_revise");
       const label = b.decision === "approve" ? (stage === "client" ? "광고주 기획안 컨펌" : "광고주 최종 컨펌") : "";
       const by = `${name} (광고주)`;
       await applyStatus(ctx, sm.pid, meta, body, to, by, [label, note].filter(Boolean).join("\n"), pins, pins.length ? last.snap : "", false);

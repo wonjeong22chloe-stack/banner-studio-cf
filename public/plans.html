@@ -217,6 +217,7 @@ input:focus,textarea:focus,select:focus{outline:2px solid #FDA4AF;outline-offset
 .sn-tab.t-make .sn-ic{background:#0EA5A4} .sn-tab.t-gal .sn-ic{background:#8B5CF6} .sn-tab.t-dash .sn-ic{background:#3B82F6} .sn-tab.t-lib .sn-ic{background:#F59E0B} .sn-tab.t-plan .sn-ic{background:#F43F5E} .sn-tab.t-guide .sn-ic{background:#64748B}
 .sn-tab b{display:block;font-size:13.5px;line-height:1.25;font-weight:700}
 .sn-tab small{display:block;font-size:11px;opacity:.7;line-height:1.3;white-space:nowrap}
+/* 한 줄 메뉴: 설명 글은 숨기고 아이콘+이름만 */ .sn-tab small,.sn-brand small{display:none!important} .sn{padding:6px 10px 6px 12px!important} .sn-tab{padding:4px 12px 4px 4px!important;gap:7px!important} .sn-ic{width:26px!important;height:26px!important;border-radius:7px!important} .sn-ic svg{width:15px;height:15px} .sn-logo{width:26px!important;height:26px!important;font-size:13px!important}
 .sn-tab[aria-current="page"]{background:#fff;color:#0E2A47!important;box-shadow:0 2px 8px rgba(0,0,0,.18)}
 .sn-tab[aria-current="page"] small{opacity:.65}
 .sn-right{margin-left:auto;display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:12px}
@@ -341,7 +342,7 @@ input:focus,textarea:focus,select:focus{outline:2px solid #FDA4AF;outline-offset
           <div class="row"><button class="btn" type="button" id="figmaCancel">취소</button><button class="btn primary" type="button" id="figmaSend">링크 등록</button></div>
         </div>
         <div id="reviseBox" hidden>
-          <div class="pinhint">👉 왼쪽 <b>시안 이미지에서 고칠 위치를 눌러</b> 번호를 찍고, 번호마다 내용을 적어주세요. 전체 의견은 아래 칸에 적으면 돼요.</div>
+          <div class="pinhint">👉 왼쪽 <b>시안 이미지에서 고칠 위치를 눌러</b> 번호를 찍고, 번호마다 내용을 적어주세요. <b>여러 곳을 계속 눌러 몇 개든 추가</b>할 수 있어요. 다 적은 뒤 <b>수정 요청 남기기</b>를 한 번만 누르면 돼요.</div>
           <ol class="pinlist" id="pinList"></ol>
           <textarea id="reviseNote" rows="3" maxlength="1000" placeholder="전체 의견 (선택)"></textarea>
           <div class="row"><button class="btn" type="button" id="reviseCancel">취소</button><button class="btn warn" type="button" id="reviseSend">수정 요청 남기기</button></div>
@@ -586,11 +587,11 @@ function drawStatus() {
   const plan = {
     draft: { why: '기획안을 다 쓰면 광고주에게 공유해요. 공유 링크와 네이트온 메시지가 자동으로 만들어져요.', main: ['🔗 광고주에게 기획안 공유하기', '#share:client'] },
     client: { why: '광고주 확인을 기다리는 중이에요. 광고주가 링크에서 컨펌·수정 요청하면 자동으로 바뀌어요. 네이트온으로 답을 받았다면 아래 버튼으로 직접 넘겨 주세요.', main: ['✓ 광고주 컨펌 · 디자인팀에 제작 요청', 'design', 'ok'], alt: ['광고주 수정 요청 직접 적기', '#note:client_revise', 'warn'] },
-    client_revise: { why: '광고주가 수정을 요청했어요. ‘수정 요청’ 탭에서 내용을 보고 반영한 뒤 다시 공유해 주세요.', main: ['🔗 수정 반영 · 광고주에게 다시 공유', '#share:client'], more: [['작성중으로 돌리기', 'draft']] },
+    client_revise: { why: '광고주가 수정을 요청했어요. ‘수정 요청’ 탭에서 내용을 보고 반영한 뒤 다시 공유해 주세요. 빠진 수정 사항이 있으면 아래 버튼으로 더 적을 수 있어요.', main: ['🔗 수정 반영 · 광고주에게 다시 공유', '#share:client'], alt: ['＋ 수정 요청 더 적기', '#note:client_revise', 'warn'], more: [['작성중으로 돌리기', 'draft']] },
     design: { why: '디자인팀이 소재를 만드는 중이에요. 디자인팀이 피그마 링크를 등록하면 자동으로 ‘소재 완성’이 돼요.', main: ['🎨 소재 완성 · 피그마 링크 등록', '#figma'] },
     design_done: { why: '소재가 완성됐어요. 피그마에서 확인하고 광고주에게 최종 공유해 주세요.', main: ['🔗 광고주에게 최종 소재 공유하기', '#share:final'], more: [['피그마 링크 바꾸기', '#figma']] },
     final: { why: '광고주 최종 확인을 기다리는 중이에요. 링크에서 컨펌하면 자동으로 종료돼요. 네이트온으로 답을 받았다면 아래 버튼으로 직접 넘겨 주세요.', main: ['✓ 최종 컨펌 완료 · 종료', 'done', 'ok'], alt: ['광고주 소재 수정 요청 직접 적기', '#note:final_revise', 'warn'] },
-    final_revise: { why: '광고주가 소재 수정을 요청했어요. ‘수정 요청’ 탭 내용을 디자인팀에 넘겨 주세요.', main: ['🎨 디자인팀에 수정 요청', 'design'], more: [['🔗 수정본 광고주에게 다시 공유', '#share:final']] },
+    final_revise: { why: '광고주가 소재 수정을 요청했어요. ‘수정 요청’ 탭 내용을 디자인팀에 넘겨 주세요. 빠진 수정 사항이 있으면 아래 버튼으로 더 적을 수 있어요.', main: ['🎨 디자인팀에 수정 요청', 'design'], alt: ['＋ 수정 요청 더 적기', '#note:final_revise', 'warn'], more: [['🔗 수정본 광고주에게 다시 공유', '#share:final']] },
     done: { why: '광고주 최종 컨펌까지 끝난 기획안이에요.', done: true, more: [['다시 열기 (광고주 최종 확인으로)', 'final']] },
   }[s] || { why: '', main: null };
   $('stNow').textContent = ST[s];
@@ -633,11 +634,11 @@ $('mailCopy').onclick = async () => {
 function drawRevisions() {
   const h = cur.history, list = [], n = { client_revise: 0, final_revise: 0 };
   h.forEach((x, i) => { const st = norm(x.status); if (st !== 'client_revise' && st !== 'final_revise') return;
-    n[st]++; const next = h.slice(i + 1).find((y) => norm(y.status) !== st);
-    list.push({ ...x, st, round: n[st], next }); });
+    const add = i > 0 && norm(h[i - 1].status) === st; if (!add) n[st]++; const next = h.slice(i + 1).find((y) => norm(y.status) !== st);
+    list.push({ ...x, st, round: n[st], add, next }); });
   $('revCount').textContent = list.length ? `${list.length}건` : ''; $('revBadge').textContent = list.length ? list.length : '';
   $('revs').innerHTML = list.length ? list.slice().reverse().map((r) => `<div class="rev ${r.next ? 'ok' : 'open'}">
-      <div class="rh"><b>${r.st === 'final_revise' ? '소재' : '기획안'} ${r.round}차 수정 요청</b><span>${esc(r.by || '이름 없음')} · ${when(r.time)}</span></div>
+      <div class="rh"><b>${r.st === 'final_revise' ? '소재' : '기획안'} ${r.round}차 수정 요청${r.add ? ' <small style="color:#B45309">＋추가</small>' : ''}</b><span>${esc(r.by || '이름 없음')} · ${when(r.time)}</span></div>
       ${r.pins && r.pins.length ? `${r.snap ? `<div class="snap" data-snap="${esc(r.time)}"><img alt="수정 위치" loading="lazy" src="/api/limg/${esc(r.snap)}">${pinsHtml(r.pins)}</div>` : ''}<ol>${r.pins.map((p, i) => `<li><b>${i + 1}</b>${linkify(p.t)}</li>`).join('')}</ol>` : ''}
       ${r.note ? `<p>${linkify(r.note)}</p>` : (r.pins && r.pins.length ? '' : '<p><span class="hint">적어 둔 내용이 없어요</span></p>')}
       <div class="rf"><span>${r.next ? `✓ ${ST[norm(r.next.status)]} · ${when(r.next.time)}` : '● 반영 중'}</span>${r.note || (r.pins && r.pins.length) ? `<button type="button" data-rc="${esc(r.time)}">복사</button>` : ''}</div></div>`).join('')
@@ -668,9 +669,10 @@ $('figmaSend').onclick = async () => { const u = $('figmaNew').value.trim();
 $('figmaIn').addEventListener('input', () => onField('figma', $('figmaIn').value.trim()));
 $('stSel').onchange = () => { const v = $('stSel').value; if (v !== norm(cur.item.status)) setStatus(v, '상태 직접 변경'); };
 async function setStatus(to, note, extra = {}) {
-  if (!needName()) return; await flushSave();
+  if (!needName()) return; await flushSave(); const same = norm(cur.item.status) === to;
   try { const j = await api('/' + encodeURIComponent(cur.id) + '/status', { method: 'POST', body: JSON.stringify({ status: to, by: me(), note, ...extra }) });
     cur.item = j.item; cur.history = j.history; $('reviseBox').hidden = true; $('reviseNote').value = ''; setPinMode(false); drawStatus();
+    if (same && /revise/.test(to)) { toast('수정 요청을 추가했어요 · 같은 차수에 함께 쌓여요'); setSideTab('rev'); return; }
     toast({ client: '광고주 기획 확인 단계로 바꿨어요', client_revise: '광고주 수정 요청을 남겼어요', design: '디자인 제작 단계로 넘겼어요', design_done: '소재 완성 · 피그마 링크를 남겼어요', final: '광고주 최종 확인 단계로 바꿨어요', final_revise: '광고주 소재 수정 요청을 남겼어요', done: '종료했어요', draft: '작성중으로 돌렸어요' }[to] || '상태를 바꿨어요'); }
   catch (e) { toast('상태를 바꾸지 못했어요. 잠시 뒤 다시 해주세요'); }
 }

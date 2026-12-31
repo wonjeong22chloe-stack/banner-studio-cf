@@ -40,6 +40,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 .sn-tab.t-make .sn-ic{background:#0EA5A4} .sn-tab.t-gal .sn-ic{background:#8B5CF6} .sn-tab.t-dash .sn-ic{background:#3B82F6} .sn-tab.t-lib .sn-ic{background:#F59E0B} .sn-tab.t-plan .sn-ic{background:#F43F5E} .sn-tab.t-guide .sn-ic{background:#64748B}
 .sn-tab b{display:block;font-size:13.5px;line-height:1.25;font-weight:700}
 .sn-tab small{display:block;font-size:11px;opacity:.7;line-height:1.3;white-space:nowrap}
+/* 한 줄 메뉴: 설명 글은 숨기고 아이콘+이름만 */ .sn-tab small,.sn-brand small{display:none!important} .sn{padding:6px 10px 6px 12px!important} .sn-tab{padding:4px 12px 4px 4px!important;gap:7px!important} .sn-ic{width:26px!important;height:26px!important;border-radius:7px!important} .sn-ic svg{width:15px;height:15px} .sn-logo{width:26px!important;height:26px!important;font-size:13px!important}
 .sn-tab[aria-current="page"]{background:#fff;color:#0E2A47!important;box-shadow:0 2px 8px rgba(0,0,0,.18)}
 .sn-tab[aria-current="page"] small{opacity:.65}
 .sn-right{margin-left:auto;display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:12px}
@@ -72,6 +73,21 @@ button,input,select,textarea{font:inherit;color:inherit}
 .tg-cap{font-size:10.5px;font-weight:700;letter-spacing:.02em;display:flex;align-items:center;gap:5px;padding-left:2px}
 .tg-cap::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
 .tg-row{display:flex;gap:5px;flex-wrap:wrap}
+.tmenu{position:relative}
+.tmenu>summary{list-style:none;cursor:pointer;height:100%}
+.tmenu>summary::-webkit-details-marker{display:none}
+.tmenu[open]>summary{background:var(--accent-soft,#eef);border-color:var(--accent)}
+.tmenu-list{position:absolute;left:0;top:calc(100% + 6px);z-index:60;background:var(--panel);border:1px solid var(--line);border-radius:10px;box-shadow:0 12px 30px rgba(15,23,42,.18);padding:5px;display:flex;flex-direction:column;gap:2px;min-width:190px}
+.tmenu.right .tmenu-list{left:auto;right:0}
+.tmenu-list .btn{justify-content:flex-start;border:0;background:none;width:100%;text-align:left;font-size:12.5px!important;padding:7px 10px!important}
+.tmenu-list .btn:hover{background:var(--bg)}
+.tmenu-list .btn .bi{display:inline!important}
+.tmenu-list .btn .lx{display:inline!important}
+.linkbtn{all:unset;cursor:pointer;color:var(--accent);font-weight:600}
+.linkbtn kbd,.keys kbd{display:inline-block;min-width:18px;padding:0 5px;border:1px solid var(--line);border-bottom-width:2px;border-radius:4px;background:var(--panel);font:600 11px/17px var(--mono,monospace);text-align:center;color:var(--fg)}
+.keys{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;font-size:13px;align-items:center;margin:4px 0 0}
+.keys dt{white-space:nowrap}.keys dd{margin:0;color:var(--muted)}
+.keys h4{grid-column:1/-1;margin:10px 0 0;font-size:12px;color:var(--fg)}
 .tg .btn{display:inline-flex;align-items:center;gap:5px;color:var(--fg)}
 .tg .btn .bi{font-size:13px;line-height:1;opacity:.9}
 .tg .btn[disabled]{opacity:.45;cursor:default}
@@ -565,23 +581,28 @@ input[type=range]{width:100%;accent-color:var(--accent)}
       <div class="tleft"><div class="cname"><label for="cName">소재명</label><input type="text" id="cName" maxlength="40" placeholder="소재명을 적어주세요" autocomplete="off"></div><span id="autoSt" class="hint" role="status" aria-live="polite"></span><button type="button" class="btn small pbchip" id="pbChip" hidden title="이 소재를 기획안 보드의 기획안과 연결해 자동으로 동기화해요">📋 기획안 연결</button><span id="sizeInfo"></span><button type="button" class="refpin" id="refPin" hidden title="기획 템플릿의 레퍼런스 소재 · 눌러서 크게 보기"><img alt=""><span>레퍼런스</span></button></div>
       <div class="actions tgroups" role="toolbar" aria-label="편집기 도구">
         <div class="tg tg-load" role="group" aria-label="불러오기"><span class="tg-cap">불러오기</span><div class="tg-row">
+          <details class="tmenu"><summary class="btn small"><span class="bi">📂</span>불러오기 ▾</summary><div class="tmenu-list">
           <button class="btn small" id="galleryBtn" type="button" hidden title="지금까지 만든 소재를 불러와 이어서 수정"><span class="bi">🖼️</span>소재 갤러리</button>
           <button class="btn small" id="figmaBtn" type="button" title="피그마에서 만든 기획안·소재를 레이어별로 불러와요"><span class="bi">🧩</span>피그마<span class="lx"> 불러오기</span></button>
           <button class="btn small" id="planBtn" type="button" title="Claude가 만든 기획 템플릿(.json)을 열어요"><span class="bi">📋</span>기획 템플릿<span class="lx"> 열기</span></button>
-          <button class="btn small" id="worksBtn" type="button" title="저장해 둔 작업 열기·저장"><span class="bi">🗂️</span>작업함</button></div></div>
+          <button class="btn small" id="worksBtn" type="button" title="저장해 둔 작업 열기·저장"><span class="bi">🗂️</span>작업함</button></div></details>
+          <button class="btn small" type="button" data-proxy="worksBtn" title="저장해 둔 작업 열기·저장"><span class="bi">🗂️</span>작업함</button></div></div>
         <div class="tg tg-edit" role="group" aria-label="편집"><span class="tg-cap">편집</span><div class="tg-row">
           <button class="btn small" id="undoBtn" type="button" disabled title="Ctrl+Z"><span class="bi">↶</span>되돌리기</button>
           <button class="btn small" id="redoBtn" type="button" disabled title="Ctrl+Shift+Z"><span class="bi">↷</span>다시 실행</button>
+          <details class="tmenu"><summary class="btn small" title="레이아웃 초기화 · 새로 만들기">⋯</summary><div class="tmenu-list">
           <button class="btn small" id="resetLayout" type="button" title="위치·크기·스타일만 템플릿 기본으로"><span class="bi">⟲</span><span class="lx">레이아웃 </span>초기화</button>
-          <button class="btn small" id="newBtn" type="button" title="이미지·문구·색까지 모두 지우고 처음 상태로"><span class="bi">＋</span>새로 만들기</button></div></div>
+          <button class="btn small" id="newBtn" type="button" title="이미지·문구·색까지 모두 지우고 처음 상태로"><span class="bi">＋</span>새로 만들기</button></div></details>
+          <button class="btn small" type="button" id="keysBtn" title="단축키 보기 (?)"><span class="bi">⌨</span>단축키</button></div></div>
         <div class="tg tg-save" role="group" aria-label="저장·내보내기"><span class="tg-cap">저장 · 내보내기</span><div class="tg-row">
-          <button class="btn small" id="figmaBtn" type="button" title="레이어가 나뉜 SVG로 내보내기"><span class="bi">◈</span>피그마로</button>
-          <button class="btn small" id="saveJpg" type="button"><span class="bi">⤓</span>JPG 저장</button>
+          <details class="tmenu right"><summary class="btn small" title="피그마 · JPG로 내보내기">다른 형식 ▾</summary><div class="tmenu-list">
+          <button class="btn small" id="figmaBtn" type="button" title="레이어가 나뉜 SVG로 내보내기"><span class="bi">◈</span>피그마로 (SVG)</button>
+          <button class="btn small" id="saveJpg" type="button"><span class="bi">⤓</span>JPG 저장</button></div></details>
           <button class="btn small primary" id="savePng" type="button"><span class="bi">⤓</span>PNG 저장</button></div></div>
       </div>
     </div>
     <div class="stagebar" style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 8px">
-      <span>드래그: 이동 · 모서리 ■: 크기 · 위 ○: 회전 · 방향키: 1px (Shift 10px) · Delete: 숨기기 · Ctrl+휠: 확대/축소</span>
+      <span>드래그: 이동 · 모서리 ■: 크기 · 위 ○: 회전 · <button type="button" class="linkbtn" id="keysBtn2">⌨ 단축키 보기 <kbd>?</kbd></button></span>
       <span class="zoomctl" title="작업 화면 확대/축소 (저장되는 이미지는 그대로)"><button type="button" id="zOut" aria-label="축소">−</button><select id="zSel" aria-label="확대/축소"><option value="fit">화면 맞춤</option><option value="0.25">25%</option><option value="0.33">33%</option><option value="0.5">50%</option><option value="0.67">67%</option><option value="0.75">75%</option><option value="1">100%</option><option value="1.25">125%</option><option value="1.5">150%</option><option value="2">200%</option><option value="3">300%</option></select><button type="button" id="zIn" aria-label="확대">+</button></span>
     </div>
     <div class="stagewrap" id="stageWrap"><canvas id="bgGhost" aria-hidden="true"></canvas><div id="panBadge" hidden style="position:absolute;top:8px;left:50%;transform:translateX(-50%);z-index:2;background:var(--accent);color:var(--accent-fg);border-radius:99px;padding:5px 12px;font-size:12px;font-weight:700;box-shadow:0 4px 12px rgba(0,0,0,.15);display:flex;gap:8px;align-items:center">✥ 배경 위치 맞추는 중 — 캔버스를 끌어 옮기세요 <button type="button" id="panDone" style="all:unset;cursor:pointer;background:rgba(255,255,255,.25);border-radius:99px;padding:2px 9px">끝내기</button></div><canvas id="stage" width="1080" height="1080" tabindex="0" aria-label="배너 미리보기 캔버스"></canvas></div>
@@ -3090,7 +3111,7 @@ function renderInspector(){
     h+=`<div class="field"><label for="p-text">문구</label><textarea id="p-text" rows="2">${esc(S.texts[k])}</textarea></div>
       <div class="field"><span class="lbl">글꼴</span><div id="p-font"></div></div>`;
     const fw=FONTS.find(f=>f.v===el.font)?.w||[400];
-    if(fw.length>1) h+=`<div class="field"><span class="lbl">굵기</span><div class="seg" id="p-weight">${fw.map(w=>`<button type="button" data-v="${w}" aria-pressed="${w===el.weight}">${{400:'보통',500:'중간',700:'굵게',800:'더굵게',900:'블랙'}[w]}</button>`).join('')}</div></div>`;
+    if(fw.length>1) h+=`<div class="field"><span class="lbl">굵기</span><div class="seg" id="p-weight">${fw.map(w=>`<button type="button" data-v="${w}" aria-pressed="${w===el.weight}">${{100:'아주 얇게',200:'더 얇게',300:'얇게',400:'보통',500:'중간',600:'약간 굵게',700:'굵게',800:'더굵게',900:'블랙'}[w]||w}</button>`).join('')}</div></div>`;
   }
   if([...TEXT_KEYS].filter(x=>!['cards','days','badge'].includes(x)).includes(k) && el.style!=='digits'){
     const sps=el.spans||[];
@@ -4772,7 +4793,11 @@ liveInit();
   const key=sec=>{ const h=sec.querySelector(':scope>h2'); return h?(h.childNodes[0]&&h.childNodes[0].textContent||h.textContent).replace(/\s+/g,' ').trim().slice(0,20):''; };
   document.querySelectorAll('aside.panel:not(.insp)>.sec').forEach(sec=>{ const k=key(sec); if(!k) return; sec.classList.toggle('fold',!st[k]);
     const h=sec.querySelector(':scope>h2'); h.setAttribute('role','button'); h.setAttribute('tabindex','0'); h.setAttribute('aria-expanded',String(!!st[k]));
-    const tog=open=>{ sec.classList.toggle('fold',!open); h.setAttribute('aria-expanded',String(open)); st[k]=open; try{ localStorage.setItem('bs-fold',JSON.stringify(st)); }catch(e){} };
+    const tog=open=>{ sec.classList.toggle('fold',!open); h.setAttribute('aria-expanded',String(open)); st[k]=open;
+      // 아코디언: 하나를 펼치면 나머지는 접어요 (지금 하는 단계만 보이게)
+      if(open) document.querySelectorAll('aside.panel:not(.insp)>.sec').forEach(o=>{ if(o!==sec&&o._close) o._close(); });
+      try{ localStorage.setItem('bs-fold',JSON.stringify(st)); }catch(e){} };
+    sec._close=()=>{ if(!sec.classList.contains('fold')){ sec.classList.add('fold'); h.setAttribute('aria-expanded','false'); st[k]=false; } };
     h.addEventListener('click',e=>{ if(e.target.closest('button,input,select,label,a')){ if(sec.classList.contains('fold')) tog(true); return; } tog(sec.classList.contains('fold')); });
     h.addEventListener('keydown',e=>{ if((e.key==='Enter'||e.key===' ')&&e.target===h){ e.preventDefault(); tog(sec.classList.contains('fold')); } });
     sec._open=()=>{ if(sec.classList.contains('fold')) tog(true); };
@@ -4787,6 +4812,39 @@ document.addEventListener('keydown',e=>{ if(!(e.metaKey||e.ctrlKey)) return; con
   if(['INPUT','TEXTAREA','SELECT'].includes(tag)) return;
   if(k==='z'&&!e.shiftKey){ e.preventDefault(); undo(); } else if((k==='z'&&e.shiftKey)||k==='y'){ e.preventDefault(); redo(); } });
 setTimeout(()=>{ histBase=null; histCommit(); },2500);
+/* 위쪽 메뉴: 항목을 누르거나 바깥을 누르면 닫혀요 */
+document.querySelectorAll('.tmenu').forEach(d=>d.addEventListener('click',e=>{ if(e.target.closest('.tmenu-list .btn')) d.open=false; }));
+document.addEventListener('pointerdown',e=>{ document.querySelectorAll('.tmenu[open]').forEach(d=>{ if(!d.contains(e.target)) d.open=false; }); });
+document.querySelectorAll('.tmenu>summary').forEach(sm=>sm.addEventListener('click',()=>{ document.querySelectorAll('.tmenu[open]').forEach(d=>{ if(d!==sm.parentElement) d.open=false; }); }));
+document.querySelectorAll('[data-proxy]').forEach(b=>b.onclick=()=>{ const t=$(b.dataset.proxy); if(t) t.click(); });
+/* 단축키 (피그마와 비슷하게) */
+function showKeys(){ const isMac=/Mac|iPhone|iPad/.test(navigator.platform||''), C=isMac?'⌘':'Ctrl';
+  const K=(k)=>k.split('+').map(x=>`<kbd>${x}</kbd>`).join('+');
+  openModal(`<h3 style="margin:0 0 4px">⌨ 단축키</h3><dl class="keys">
+    <h4>선택한 요소</h4>
+    <dt>${K('←')} ${K('→')} ${K('↑')} ${K('↓')}</dt><dd>1px 이동 · <kbd>Shift</kbd> 같이 누르면 10px</dd>
+    <dt>${K(C+'+D')}</dt><dd>복제 (도형 · 오브제)</dd>
+    <dt>${K('Delete')}</dt><dd>숨기기 · 지우기</dd>
+    <dt>${K('Esc')}</dt><dd>선택 풀기</dd>
+    <dt>캔버스 드래그</dt><dd>빈 곳을 끌면 여러 개 선택</dd>
+    <h4>작업</h4>
+    <dt>${K(C+'+Z')}</dt><dd>되돌리기</dd>
+    <dt>${K(C+'+Shift+Z')}</dt><dd>다시 실행</dd>
+    <dt>${K(C+'+S')}</dt><dd>지금 상태 저장 (작업함 자동 저장도 계속 돼요)</dd>
+    <dt>${K(C+'+Shift+E')}</dt><dd>PNG로 내보내기</dd>
+    <h4>화면</h4>
+    <dt><kbd>${C}</kbd>+<kbd>+</kbd> / <kbd>${C}</kbd>+<kbd>-</kbd></dt><dd>확대 / 축소 (${C}+휠도 돼요)</dd>
+    <dt>${K(C+'+0')}</dt><dd>화면에 맞추기</dd>
+    <dt>${K('?')}</dt><dd>이 단축키 표 열기</dd>
+  </dl><div class="row" style="justify-content:flex-end;margin-top:12px"><button type="button" class="btn small primary" data-close>닫기</button></div>`);
+  const m=document.querySelector('.modal [data-close]'); if(m) m.onclick=()=>closeModal(); }
+$('keysBtn').onclick=showKeys; $('keysBtn2').onclick=showKeys;
+document.addEventListener('keydown',e=>{ const tag=document.activeElement?.tagName; if(['INPUT','TEXTAREA','SELECT'].includes(tag)||document.activeElement?.isContentEditable) return;
+  if(e.key==='?'&&!e.ctrlKey&&!e.metaKey){ e.preventDefault(); showKeys(); return; }
+  if(!(e.metaKey||e.ctrlKey)) return; const k=e.key.toLowerCase();
+  if(k==='d'&&!e.shiftKey){ e.preventDefault(); const b=$('p-dup'); if(b) b.click(); else toast('복제할 도형이나 오브제를 먼저 선택해 주세요'); }
+  else if(k==='s'&&!e.shiftKey){ e.preventDefault(); save(); toast('저장했어요'); }
+  else if(k==='e'&&e.shiftKey){ e.preventDefault(); $('savePng').click(); } });
 })();
 </script>
 </body></html>
