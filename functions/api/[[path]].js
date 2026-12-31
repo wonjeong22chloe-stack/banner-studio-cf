@@ -511,7 +511,8 @@ async function share(req, env, token, sub, waitUntil) {
       const [a, z] = cmtRange(sm.pid);
       const { results } = await db.prepare("SELECT id, meta FROM items WHERE ns='pcm' AND id>? AND id<? ORDER BY t ASC LIMIT 500").bind(a, z).all();
       const cm = results.map((r) => parse(r.meta)).filter((c) => c.ext || c.toClient).map((c) => ({ by: c.by, text: c.text, time: c.time, ext: !!c.ext }));
-      return json({ ok: true, now, stage, waiting, adding: stage === "client_revise" || stage === "final_revise", exp: sm.exp,
+      const people = optList(((await metaOf(db, "opt", "plan")) || {}).clients, []).slice(0, 20);
+      return json({ ok: true, now, stage, waiting, people, adding: stage === "client_revise" || stage === "final_revise", exp: sm.exp,
         versions: vs.map((x) => ({ v: x.v, at: x.at, snap: x.snap, stage: x.stage, fields: x.fields })),
         history: extHist.map((h) => ({ status: STAGE(h.status), by: h.by, time: h.time, note: h.note, pins: h.pins || [], snap: h.snap || "", ext: !!h.ext })),
         comments: cm });
@@ -560,12 +561,13 @@ const optList = (a, d) => { const out = []; (Array.isArray(a) ? a : d).forEach((
 async function options(req, env, role) {
   const db = env.DB, now = Date.now();
   const cur = (await metaOf(db, "opt", "plan")) || {};
-  const val = { brands: optList(cur.brands, OPT_DEFAULT.brands), channels: optList(cur.channels, OPT_DEFAULT.channels), media: optList(cur.media, OPT_DEFAULT.media) };
+  // clients: 광고주 담당자 이름 (공개 저장소에 이름이 남지 않게 코드가 아니라 DB에만 저장해요)
+  const val = { brands: optList(cur.brands, OPT_DEFAULT.brands), channels: optList(cur.channels, OPT_DEFAULT.channels), media: optList(cur.media, OPT_DEFAULT.media), clients: optList(cur.clients, []).slice(0, 20) };
   if (req.method === "GET") return json({ ok: true, ...val });
   if (req.method !== "PUT" || role !== "map") return json({ code: "forbidden" }, 403);
   const t = await req.text(); if (t.length > 16 * 1024) return json({ code: "too_large" }, 413);
   let b; try { b = JSON.parse(t) || {}; } catch { return json({ code: "bad_request" }, 400); }
-  const next = { brands: optList(b.brands, val.brands), channels: optList(b.channels, val.channels), media: optList(b.media, val.media) };
+  const next = { brands: optList(b.brands, val.brands), channels: optList(b.channels, val.channels), media: optList(b.media, val.media), clients: optList(b.clients, val.clients).slice(0, 20) };
   if (!next.brands.length || !next.channels.length || !next.media.length) return json({ code: "bad_request" }, 400);
   await put(db, "opt", "plan", now, { ...next, updated: now });
   return json({ ok: true, ...next });

@@ -103,7 +103,7 @@ input:focus,textarea:focus{outline:2px solid #FDA4AF;border-color:#FB7185}
       <aside style="display:flex;flex-direction:column;gap:14px">
         <section class="card" id="decide">
           <h2 id="decTitle">검토 의견</h2>
-          <label class="f">성함 (회사·부서)<input type="text" id="name" maxlength="30" placeholder="예: 김네오 (네오팜 마케팅)" autocomplete="name"></label>
+          <label class="f"><span id="nameLbl">담당자</span><select id="nameSel" aria-label="담당자 선택" hidden></select><input type="text" id="name" maxlength="30" placeholder="성함 (회사·부서)" autocomplete="name"></label>
           <div class="acts" id="acts">
             <button class="btn ok" type="button" id="approve">✓ 컨펌합니다</button>
             <button class="btn warn" type="button" id="revise">수정 요청하기</button>
@@ -142,6 +142,17 @@ const token = (new URLSearchParams(location.search).get('t') || '').toLowerCase(
 const api = (p = '', opt = {}) => fetch('/api/share/' + token + p, { cache: 'no-store', ...opt, headers: { 'content-type': 'application/json' } });
 let D = null, cur = null, pinMode = false, pins = [];
 try { $('name').value = localStorage.getItem('bs-share-name') || ''; } catch (e) {}
+// 담당자 목록이 있으면 고르기만 하면 돼요 (목록에 없으면 '직접 입력')
+function drawPeople(list) {
+  const sel = $('nameSel'), inp = $('name');
+  if (!list || !list.length) { sel.hidden = true; inp.hidden = false; $('nameLbl').textContent = '성함 (회사·부서)'; return; }
+  if (sel.dataset.k === list.join('|')) return; sel.dataset.k = list.join('|');
+  const saved = inp.value.trim();
+  sel.innerHTML = '<option value="">담당자를 골라주세요</option>' + list.map((n) => `<option value="${esc(n)}">${esc(n)}</option>`).join('') + '<option value="__other">다른 분 (직접 입력)</option>';
+  sel.value = list.includes(saved) ? saved : (saved ? '__other' : '');
+  sel.hidden = false; inp.hidden = sel.value !== '__other'; $('nameLbl').textContent = '담당자';
+}
+$('nameSel').addEventListener('change', () => { const v = $('nameSel').value; if (v === '__other') { $('name').value = ''; $('name').hidden = false; $('name').focus(); } else { $('name').value = v; $('name').hidden = true; try { localStorage.setItem('bs-share-name', v); } catch (e) {} } });
 $('name').addEventListener('change', () => { try { localStorage.setItem('bs-share-name', $('name').value.trim()); } catch (e) {} });
 
 async function load() {
@@ -149,7 +160,7 @@ async function load() {
   let r; try { r = await api(); } catch (e) { return fail('연결이 불안정해요. 잠시 뒤 새로고침해 주세요.'); }
   if (r.status === 410) return fail('공유 기간이 끝난 링크예요. 담당자에게 새 링크를 요청해 주세요.');
   if (!r.ok) return fail('찾을 수 없는 링크예요. 공유가 중지되었거나 주소가 바뀌었을 수 있어요.');
-  D = await r.json(); draw();
+  D = await r.json(); drawPeople(D.people); draw();
 }
 // 브랜드검색 구성 (메인이미지 + 썸네일 3개)
 const BSX = { pc: { main: [472, 472], th: [232, 152], mw: 180 }, mo: { main: [208, 208], th: [240, 240], mw: 120 } };
@@ -211,7 +222,7 @@ function drawHist() {
 }
 function drawCms() { $('cms').innerHTML = D.comments.length ? D.comments.map((c) => `<div class="cm"><b>${esc(c.by)}</b> <span>${when(c.time)}</span><div>${esc(c.text)}</div></div>`).join('') : ''; }
 $('vsel').onchange = () => { cur = D.versions.find((v) => v.v === +$('vsel').value); setPin(false); draw(); };
-function needName() { const v = $('name').value.trim(); if (!v) { $('name').focus(); toast('성함을 먼저 적어주세요'); return ''; } try { localStorage.setItem('bs-share-name', v); } catch (e) {} return v; }
+function needName() { const v = $('name').value.trim(); if (!v) { (!$('nameSel').hidden && $('nameSel').value !== '__other' ? $('nameSel') : $('name')).focus(); toast(!$('nameSel').hidden && $('nameSel').value !== '__other' ? '담당자를 먼저 골라주세요' : '성함을 먼저 적어주세요'); return ''; } try { localStorage.setItem('bs-share-name', v); } catch (e) {} return v; }
 function setPin(on) { pinMode = on; if (!on) pins = []; $('stage').classList.toggle('pinning', on); $('revBox').hidden = !on; $('acts').hidden = on; drawList(); drawPins(); }
 function drawList() { $('pinList').innerHTML = pins.map((p, i) => `<li><b>${i + 1}</b><input type="text" maxlength="300" data-pi="${i}" value="${esc(p.t)}" placeholder="${i + 1}번 위치 수정 내용"><button type="button" data-pd="${i}" aria-label="빼기">×</button></li>`).join(''); }
 $('pinList').addEventListener('input', (e) => { const i = e.target.dataset.pi; if (i != null) pins[+i].t = e.target.value; });

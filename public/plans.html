@@ -934,8 +934,8 @@ function showMsg() {
 
 
 /* ---------- 소재명: 년도월_브랜드_채널_프로모션명_매체 ---------- */
-let OPTS = { brands: ['아토팜', '더마비', '리얼베리어', '제로이드'], channels: ['자사몰', '무신사', '11번가', '스마트스토어', '카카오', '브랜드검색', '올리브영', '쿠팡'], media: ['메타', 'GFA', '비즈보드'] };
-async function loadOpts() { try { const j = await fetch('/api/options', { cache: 'no-store' }).then((r) => r.json()); if (j && j.ok) OPTS = { brands: j.brands, channels: j.channels, media: j.media }; } catch (e) {} }
+let OPTS = { brands: ['아토팜', '더마비', '리얼베리어', '제로이드'], channels: ['자사몰', '무신사', '11번가', '스마트스토어', '카카오', '브랜드검색', '올리브영', '쿠팡'], media: ['메타', 'GFA', '비즈보드'], clients: [] };
+async function loadOpts() { try { const j = await fetch('/api/options', { cache: 'no-store' }).then((r) => r.json()); if (j && j.ok) OPTS = { brands: j.brands, channels: j.channels, media: j.media, clients: j.clients || [] }; } catch (e) {} }
 function ymList() { const d = new Date(), out = []; for (let k = 6; k >= -12; k--) { const x = new Date(d.getFullYear(), d.getMonth() + k, 1); out.push(String(x.getFullYear()).slice(2) + String(x.getMonth() + 1).padStart(2, '0')); } return out; }
 const ymNow = () => { const d = new Date(); return String(d.getFullYear()).slice(2) + String(d.getMonth() + 1).padStart(2, '0'); };
 function parseName(t) {
@@ -961,7 +961,7 @@ function drawNameBar() {
   const f = cur.fields, n = (f.ym || f.promo) ? { ym: f.ym, brand: f.brand, ch: f.ch, promo: f.promo, media: f.media } : (parseName(f.title || cur.item.title) || {});
   nameSuffix = (parseName(f.title || '') || {}).suffix || '';
   const F = nameFields('nb', n);
-  $('nameBar').innerHTML = `<b>소재명</b>${F.ym}<span class="sep">_</span>${F.brand}<span class="sep">_</span>${F.ch}<span class="sep">_</span>${F.promo}<span class="sep">_</span>${F.media}${ROLE === 'map' ? '<button class="btn" type="button" id="optMgr" title="브랜드·채널·매체 목록에 새 항목을 추가해요">⚙ 목록 관리</button>' : ''}`;
+  $('nameBar').innerHTML = `<b>소재명</b>${F.ym}<span class="sep">_</span>${F.brand}<span class="sep">_</span>${F.ch}<span class="sep">_</span>${F.promo}<span class="sep">_</span>${F.media}${ROLE === 'map' ? '<button class="btn" type="button" id="optMgr" title="브랜드·채널·매체·광고주 담당자 목록을 관리해요">⚙ 목록 관리</button>' : ''}`;
   if (ROLE_RO()) $('nameBar').querySelectorAll('select,input').forEach((el) => { el.disabled = true; });
 }
 function nameBarBusy() { return $('nameBar').contains(document.activeElement); }
@@ -981,19 +981,19 @@ $('dTitle').addEventListener('input', () => { const n = parseName($('dTitle').va
 // 목록 관리 (MAP팀): 브랜드 · 채널 · 매체
 $('nameBar').addEventListener('click', (e) => { if (e.target.closest('#optMgr')) openOptMgr(); });
 function openOptMgr() {
-  const work = JSON.parse(JSON.stringify(OPTS)), NAMES = { media: '매체', channels: '채널', brands: '브랜드' };
-  const m = modal(`<h2>⚙ 소재명 목록 관리</h2><p class="hint" style="margin:0">새 매체·채널·브랜드를 추가하면 팀 전체 드롭다운에 바로 보여요. 이미 만든 기획안의 소재명은 바뀌지 않아요.</p><div id="optBody"></div>
+  const work = JSON.parse(JSON.stringify(OPTS)), NAMES = { media: '매체', channels: '채널', brands: '브랜드', clients: '광고주 담당자' }; work.clients = work.clients || [];
+  const m = modal(`<h2>⚙ 목록 관리</h2><p class="hint" style="margin:0">새 매체·채널·브랜드를 추가하면 팀 전체 드롭다운에 바로 보여요. 이미 만든 기획안의 소재명은 바뀌지 않아요. <b>광고주 담당자</b>는 광고주 공유 화면에서 이름을 고르는 목록이에요(예: 홍길동(이커머스팀)).</p><div id="optBody"></div>
     <div class="row"><button class="btn" type="button" data-close>취소</button><button class="btn primary" type="button" id="optSave">저장</button></div>`);
   const draw = () => { m.querySelector('#optBody').innerHTML = Object.keys(NAMES).map((k) => `<div><b style="font-size:13px">${NAMES[k]}</b><div class="optl">${work[k].map((x, i) => `<span>${esc(x)}<button type="button" data-k="${k}" data-i="${i}" aria-label="${esc(x)} 빼기">×</button></span>`).join('')}</div>
-    <div class="optadd"><input type="text" maxlength="20" data-add="${k}" placeholder="새 ${NAMES[k]} 이름"><button class="btn small" type="button" data-addb="${k}">추가</button></div></div>`).join('<hr style="border:0;border-top:1px solid var(--line);margin:10px 0">'); };
+    <div class="optadd"><input type="text" maxlength="20" data-add="${k}" placeholder="${k === 'clients' ? '예: 홍길동(이커머스팀)' : '새 ' + NAMES[k] + ' 이름'}"><button class="btn small" type="button" data-addb="${k}">추가</button></div></div>`).join('<hr style="border:0;border-top:1px solid var(--line);margin:10px 0">'); };
   draw();
-  m.addEventListener('click', (e) => { const x = e.target.closest('[data-k]'); if (x) { const k = x.dataset.k; if (work[k].length <= 1) { toast('하나 이상은 남겨야 해요'); return; } work[k].splice(+x.dataset.i, 1); draw(); return; }
+  m.addEventListener('click', (e) => { const x = e.target.closest('[data-k]'); if (x) { const k = x.dataset.k; if (k !== 'clients' && work[k].length <= 1) { toast('하나 이상은 남겨야 해요'); return; } work[k].splice(+x.dataset.i, 1); draw(); return; }
     const a = e.target.closest('[data-addb]'); if (a) addOpt(a.dataset.addb); });
   m.addEventListener('keydown', (e) => { const i = e.target.closest('[data-add]'); if (i && e.key === 'Enter') { e.preventDefault(); addOpt(i.dataset.add); } });
   function addOpt(k) { const inp = m.querySelector(`[data-add="${k}"]`), v = inp.value.replace(/_/g, ' ').trim(); if (!v) return; if (work[k].includes(v)) { toast('이미 있어요'); return; } work[k].push(v); draw(); m.querySelector(`[data-add="${k}"]`).focus(); }
   m.querySelector('#optSave').onclick = async () => {
     try { const r = await fetch('/api/options', { method: 'PUT', headers: { 'content-type': 'application/json' }, body: JSON.stringify(work) }); const j = await r.json(); if (!r.ok) throw 0;
-      OPTS = { brands: j.brands, channels: j.channels, media: j.media }; closeModal(); if (cur) drawNameBar(); toast('목록을 저장했어요'); }
+      OPTS = { brands: j.brands, channels: j.channels, media: j.media, clients: j.clients || [] }; closeModal(); if (cur) drawNameBar(); toast('목록을 저장했어요'); }
     catch (e) { toast('저장하지 못했어요'); } };
 }
 
