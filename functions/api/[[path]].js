@@ -23,6 +23,8 @@
 //               POST /api/plans/:id/status {status,by,note} · POST /api/plans/:id/comments {by,text} 또는 {resolve,done}
 //               POST /api/plans/:id/share {action: publish|revoke, renew, days} 광고주 공유 링크 · 공유본(버전) 발행
 //   광고주 공유 (로그인 없이) ─ GET /api/share/:token · GET /api/share/:token/img?h= · POST /api/share/:token/feedback · POST /api/share/:token/comment
+//   GET|PUT /api/options 소재명 드롭다운 목록 (브랜드 · 채널 · 매체 — 추가·삭제는 MAP팀만)
+//   GET /api/me 지금 로그인한 소속(map·design·client) · GET /api/client/plans 네오팜에게 공유된 기획안 목록
 //   GET    /api/meta/data · POST /api/meta/refresh · GET /api/meta/img/:adId   Meta 성과 (아래 meta() 참고)
 
 const KEEP_DAYS = 30;
@@ -370,7 +372,7 @@ async function meta(req, env, id, sub) {
 // 상태: 작성중 → 광고주 기획 확인(수정 요청) → 디자인 제작 → 소재 완성(피그마 링크) → 광고주 최종 확인(수정 요청) → 종료
 // (review·revise·approved 는 예전 이름이라 그대로 받아요)
 const PLAN_STATUS = ["draft", "client", "client_revise", "design", "design_done", "final", "final_revise", "done", "review", "revise", "approved"];
-const PLAN_TEXT = { title: 60, brand: 20, channel: 30, period: 40, size: 80, direction: 3000, sources: 3000, tdTitle: 64, tdBody: 3000, memo: 1000, source: 200, figma: 500 };
+const PLAN_TEXT = { title: 60, brand: 20, channel: 30, period: 40, size: 80, direction: 3000, sources: 3000, tdTitle: 64, tdBody: 3000, memo: 1000, source: 200, figma: 500, ym: 4, ch: 30, promo: 60, media: 30 };
 const MAX_PLAN_IMG = 900 * 1024;
 function jpegOk(d, max) { const b = jpegBytes(d); return b && b.length > 3 && b.length <= max && b[0] === 0xff && b[1] === 0xd8 && b[2] === 0xff ? b : null; }
 function planFields(b) {
@@ -534,12 +536,45 @@ async function share(req, env, token, sub, waitUntil) {
   }
 }
 
-async function plans(req, env, id, sub, password, waitUntil) {
+/* ---------- 소재명 드롭다운 목록 (년도월_브랜드_채널_프로모션명_매체) ---------- */
+const OPT_DEFAULT = { brands: ["아토팜", "더마비", "리얼베리어", "제로이드"], channels: ["자사몰", "무신사", "11번가", "스마트스토어", "카카오", "브랜드검색", "올리브영", "쿠팡"], media: ["메타", "GFA", "비즈보드"] };
+const optList = (a, d) => { const out = []; (Array.isArray(a) ? a : d).forEach((x) => { const v = String(x || "").replace(/[_\n\r\t]/g, " ").trim().slice(0, 20); if (v && !out.includes(v)) out.push(v); }); return out.slice(0, 60); };
+async function options(req, env, role) {
+  const db = env.DB, now = Date.now();
+  const cur = (await metaOf(db, "opt", "plan")) || {};
+  const val = { brands: optList(cur.brands, OPT_DEFAULT.brands), channels: optList(cur.channels, OPT_DEFAULT.channels), media: optList(cur.media, OPT_DEFAULT.media) };
+  if (req.method === "GET") return json({ ok: true, ...val });
+  if (req.method !== "PUT" || role !== "map") return json({ code: "forbidden" }, 403);
+  const t = await req.text(); if (t.length > 16 * 1024) return json({ code: "too_large" }, 413);
+  let b; try { b = JSON.parse(t) || {}; } catch { return json({ code: "bad_request" }, 400); }
+  const next = { brands: optList(b.brands, val.brands), channels: optList(b.channels, val.channels), media: optList(b.media, val.media) };
+  if (!next.brands.length || !next.channels.length || !next.media.length) return json({ code: "bad_request" }, 400);
+  await put(db, "opt", "plan", now, { ...next, updated: now });
+  return json({ ok: true, ...next });
+}
+
+// 네오팜 화면: 공유 중인 기획안만 (토큰·최신 공유본 이미지) 보여줘요
+async function clientPlans(req, env) {
+  const db = env.DB, url = new URL(req.url), now = Date.now();
+  const { results } = await db.prepare("SELECT id, meta, body FROM items WHERE ns='plan' AND json_extract(meta,'$.shared')=1 ORDER BY t DESC LIMIT 300").all();
+  const items = [];
+  for (const r of results) {
+    const meta = parse(r.meta), body = parse(r.body), sh = body.share, vs = body.versions || [], last = vs[vs.length - 1];
+    if (!shareActive(sh) || !last) continue;
+    const stage = STAGE(meta.status);
+    items.push({ title: last.fields.title || meta.title, brand: last.fields.brand || "", channel: last.fields.channel || "", period: last.fields.period || "",
+      stage, waiting: stage === "client" || stage === "final", v: last.v, at: last.at, snap: last.snap, url: `${url.origin}/share.html?t=${sh.token}`, token: sh.token, updated: meta.statusAt || meta.updated || 0 });
+  }
+  return json({ ok: true, now, items });
+}
+
+async function plans(req, env, id, sub, password, waitUntil, role) {
   const db = env.DB, url = new URL(req.url), now = Date.now();
   const readJson = async (max) => { const t = await req.text(); if (t.length > max) throw { status: 413 }; try { return JSON.parse(t) || {}; } catch { throw { status: 400 }; } };
   try {
     if (!id) {
       if (req.method === "GET") return json({ ok: true, items: await listMeta(db, "plan") });
+      if (role !== "map") return json({ code: "forbidden" }, 403);
       if (req.method !== "POST") return json({ code: "bad_request" }, 400);
       const b = await readJson(64 * 1024), pid = "p-" + newId(), by = clip(b.by, 30);
       let fields = planFields(b), banner = null, thumb = null;
@@ -564,6 +599,16 @@ async function plans(req, env, id, sub, password, waitUntil) {
     if (!row) return json({ code: "not_found" }, 404);
     const meta = parse(row.meta), body = parse(row.body);
     body.fields = body.fields || {}; body.history = body.history || [];
+    // 디자인팀: 피그마 소재 링크 등록·댓글·'소재 완성' 단계만 바꿀 수 있어요 (미들웨어에서 한 번, 여기서 칸별로 한 번 더 확인)
+    if (role === "design" && req.method !== "GET") {
+      const okDesign = (req.method === "POST" && sub === "comments") || (req.method === "PATCH" && !sub) || (req.method === "POST" && sub === "status");
+      if (!okDesign) return json({ code: "forbidden" }, 403);
+      if (req.method === "PATCH" || sub === "status") {
+        const peek = await req.clone().json().catch(() => ({}));
+        if (req.method === "PATCH" && Object.keys((peek && peek.fields) || {}).some((k) => k !== "figma")) return json({ code: "forbidden" }, 403);
+        if (sub === "status" && (peek.status !== "design_done" || !["design", "final_revise"].includes(STAGE(meta.status)))) return json({ code: "forbidden" }, 403);
+      }
+    }
 
     if (req.method === "GET" && !sub) {
       const [a, z] = cmtRange(id);
@@ -686,8 +731,10 @@ async function plans(req, env, id, sub, password, waitUntil) {
   }
 }
 
-export async function onRequest({ request, env, params, waitUntil }) {
+export async function onRequest({ request, env, params, waitUntil, data }) {
+  const role = (data && data.role) || "map";
   const [area0, id0, sub0] = (params.path || []).map((s) => decodeURIComponent(s));
+  if (area0 === "meta" && role !== "map") return json({ code: "forbidden" }, 403);
   if (area0 === "meta") {
     try { return await meta(request, env, id0, sub0); }
     catch (e) { return json({ code: "meta_error", message: String(e && e.message || e) }, 502); }
@@ -697,12 +744,18 @@ export async function onRequest({ request, env, params, waitUntil }) {
   const [area, id, sub] = (params.path || []).map((s) => decodeURIComponent(s));
   const password = env.TEAM_PASSWORD || "";
   try {
+    if (area === "me") return json({ ok: true, role, label: { map: "MAP팀", design: "디자인팀", client: "네오팜" }[role] });
+    if (area === "client" && id === "plans" && request.method === "GET") return await clientPlans(request, env);
+    if (area === "share") return await share(request, env, id, sub, waitUntil);
+    if (area === "options" && role !== "client") return await options(request, env, role);
+    if (role !== "map" && area !== "plans" && area !== "limg" && !(area === "library" && request.method === "GET")) return json({ code: "forbidden" }, 403);
+    if (role === "client") return json({ code: "forbidden" }, 403);
+    if (role !== "map" && (area === "limg" || area === "library") && request.method !== "GET") return json({ code: "forbidden" }, 403);
     if (area === "library") return await library(request, env, id, password);
     if (area === "fonts") return await fonts(request, env, id, password);
     if (area === "works") return await works(request, env, id, password);
     if (area === "live") return await live(request, env, id, sub, password);
-    if (area === "plans") return await plans(request, env, id, sub, password, waitUntil);
-    if (area === "share") return await share(request, env, id, sub, waitUntil);
+    if (area === "plans") return await plans(request, env, id, sub, password, waitUntil, role);
     if (area === "wimg" || area === "limg") {
       if (request.method === "GET") return okHash(id) ? await file(env, "img/" + id) : json({ code: "bad_request" }, 400);
       if (request.method === "PUT") {

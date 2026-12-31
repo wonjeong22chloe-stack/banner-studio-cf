@@ -9,9 +9,10 @@
 - `public/plans.html` — 기획안 보드 (기획안 작성 · 디자인팀 컨펌 · 댓글, 편집기 시안 자동 동기화)
 - `public/guide.html` — 가이드 (사용법 · 키워드로 찾는 자주 묻는 질문)
 - `public/share.html` — 광고주 공유 화면 (전용 링크로만 열림 · 로그인 없이 기획안 한 건 확인 · 컨펌/위치 찍어 수정 요청)
+- `public/client.html` — 네오팜(광고주) 로그인 첫 화면 (공유받은 기획안·소재 목록)
 - `public/dashboard.html` — 성과 대시보드 (Meta 소재별 성과, 스튜디오 소재와 연결)
 - `functions/api/[[path]].js` — 팀 서버 (라이브러리 · 팀 작업함 · 팀 현황 · 갤러리)
-- `functions/_middleware.js` — 사이트 비밀번호 (모든 페이지·API 앞에서 로그인 확인, `/logout` 로그아웃)
+- `functions/_middleware.js` — 로그인과 권한 (MAP팀·디자인팀·네오팜 소속별 비밀번호, 소속별로 열 수 있는 메뉴·API를 서버에서 확인, `/logout` 로그아웃)
 
 ## Cloudflare에서 연결할 것
 
@@ -21,6 +22,8 @@
 | KV 네임스페이스 | `FILES` | 이미지 파일 |
 | 환경 변수(Secret) | `SITE_PASSWORD` | 사이트 접속 비밀번호 (**필수** · 없으면 사이트가 열리지 않아요) |
 | 환경 변수(Secret) | `DOORAY_HOOK_URL` | 기획안 진행 단계가 바뀔 때 두레이 메신저로 알림 (선택 · 두레이 수신 웹훅 주소) |
+| 환경 변수(Secret) | `DESIGN_PASSWORD` | 디자인팀 로그인 비밀번호 (선택 · 기획안 보드 보기·댓글·피그마 링크 등록만) |
+| 환경 변수(Secret) | `CLIENT_PASSWORD` | 네오팜(광고주) 로그인 비밀번호 (선택 · 공유받은 기획안 목록·컨펌만) |
 | 환경 변수(Secret) | `TEAM_PASSWORD` | 라이브러리·팀 작업함 비밀번호 (선택) |
 | 서비스 바인딩(Service binding) | `META` → `meta-creative-dashboard` | 성과 대시보드 데이터 (선택 · 없으면 성과만 안 보여요) |
 | 환경 변수(Secret) | `META_KEY` | 성과 대시보드 연결 키 (meta-dashboard 폴더의 `5_스튜디오 연결하기`로 만들어요) |

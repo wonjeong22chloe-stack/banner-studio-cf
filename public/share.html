@@ -73,7 +73,7 @@ input:focus,textarea:focus{outline:2px solid #FDA4AF;border-color:#FB7185}
 </head>
 <body>
 <div class="wrap">
-  <header class="top"><span class="lg">B</span><h1 id="ttl">기획안 확인</h1><small id="meta"></small></header>
+  <header class="top"><span class="lg">B</span><h1 id="ttl">기획안 확인</h1><small id="meta"></small><a id="backList" href="/client.html" hidden style="color:#fff;border:1px solid rgba(255,255,255,.3);border-radius:8px;padding:4px 10px;text-decoration:none;font-size:12.5px">← 목록</a></header>
   <div id="err" class="err" hidden></div>
   <main id="main" hidden>
     <div class="notice" id="notice"></div>
@@ -209,6 +209,7 @@ $('okSend').onclick = () => send('approve');
 $('cmSend').onclick = async () => { const name = needName(); if (!name) return; const text = $('cmText').value.trim(); if (!text) return;
   $('cmSend').disabled = true; try { const r = await api('/comment', { method: 'POST', body: JSON.stringify({ name, text }) }); if (!r.ok) throw 0; $('cmText').value = ''; toast('남겼어요. 담당자가 확인할게요'); await load(); } catch (e) { toast('남기지 못했어요'); } finally { $('cmSend').disabled = false; } };
 load();
+fetch('/api/me', { cache: 'no-store' }).then((r) => r.ok ? r.json() : null).then((j) => { if (j && j.role === 'client') $('backList').hidden = false; }).catch(() => {});
 setInterval(() => { if (document.visibilityState === 'visible' && !pinMode && $('okBox').hidden) load(); }, 60000);
 })();
 </script>

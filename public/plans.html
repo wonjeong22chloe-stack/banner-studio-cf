@@ -109,6 +109,9 @@ input:focus,textarea:focus,select:focus{outline:2px solid #FDA4AF;outline-offset
 .hist li.client,.hist li.final{border-color:var(--st-review)}.hist li.client_revise,.hist li.final_revise{border-color:var(--st-revise)}.hist li.design,.hist li.design_done{border-color:#7C3AED}.hist li.done{border-color:var(--st-approved)}
 .hist q a{color:#2563EB}
 .flow span.warn{background:#B45309;color:#fff}
+.namebar{display:flex;gap:6px;align-items:center;flex-wrap:wrap;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin:0 0 10px}.namebar b{font-size:12.5px;white-space:nowrap;margin-right:2px}.namebar select,.namebar input{width:auto;padding:5px 7px;font-size:12.5px}.namebar input{flex:1;min-width:160px}.namebar .sep{color:var(--muted)}.namebar .btn{padding:4px 9px;font-size:12px}
+.nb-grid{display:grid;grid-template-columns:90px 1fr 1fr;gap:6px}.nb-grid label{font-size:12px}.nb-promo{display:grid;grid-template-columns:1fr 130px;gap:6px}
+.optl{display:flex;flex-wrap:wrap;gap:5px;margin:4px 0 8px}.optl span{display:inline-flex;gap:4px;align-items:center;background:#F1F5F9;border:1px solid var(--line);border-radius:999px;padding:2px 4px 2px 10px;font-size:12.5px}.optl button{border:0;background:none;cursor:pointer;color:var(--muted);font-size:14px;padding:0 4px}.optadd{display:flex;gap:6px}
 .figbar{display:flex;gap:8px;align-items:center;background:#F5F3FF;border:1px solid #DDD6FE;border-radius:10px;padding:8px 10px;margin:0 0 12px}.figbar b{white-space:nowrap;color:#5B21B6}.figbar input{flex:1}
 .ref.auto{outline:2px solid #FDA4AF}.ref .badge{position:absolute;top:4px;left:4px;background:#E11D48;color:#fff;font-size:10.5px;font-weight:700;border-radius:4px;padding:1px 6px}
 .edcopy{margin-top:10px;border:1px solid #E5E7EB;border-radius:6px;background:#FAFAFB}.edcopy .eh{display:flex;gap:6px;align-items:center;padding:6px 8px;border-bottom:1px solid #EEE}.edcopy .eh b{font-size:12.5px}.edcopy .eh .hint{flex:1;font-size:11px}.edcopy pre{margin:0;padding:8px;white-space:pre-wrap;font:12px/1.55 var(--ui);max-height:220px;overflow:auto;color:#222}
@@ -207,6 +210,7 @@ input:focus,textarea:focus,select:focus{outline:2px solid #FDA4AF;outline-offset
     </div>
   </div>
 
+  <div class="namebar" id="nameBar"></div>
   <div class="flow" id="flow"></div>
   <div class="figbar" id="figmaBar" hidden><b>🎨 디자인 소재 (피그마)</b><input type="text" id="figmaIn" maxlength="500" placeholder="디자인팀이 공유한 피그마 소재 링크를 붙여넣어 주세요"><a class="btn small" id="figmaOpen" target="_blank" rel="noopener noreferrer" hidden>피그마에서 열기 ↗</a><button class="btn small" type="button" id="mailCopy" hidden title="광고주에게 보낼 메일 문구를 복사해요 (링크 포함)">📧 메일 문구 복사</button></div>
 
@@ -290,7 +294,7 @@ input:focus,textarea:focus,select:focus{outline:2px solid #FDA4AF;outline-offset
 <div class="modal" id="modal" hidden></div>
 
 <script>
-(() => {
+(async () => {
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const ST = { draft: '작성중', client: '광고주 기획 확인 중', client_revise: '광고주 수정 요청', design: '디자인 제작 중', design_done: '소재 완성', final: '광고주 최종 확인 중', final_revise: '광고주 소재 수정 요청', done: '종료' };
@@ -352,22 +356,34 @@ document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !$('moda
 $('newBtn').onclick = () => {
   if (!needName()) return;
   const recent = items.slice().sort((a, b) => (b.updated || 0) - (a.updated || 0)).slice(0, 60);
+  const F = nameFields('nn', { ym: ymNow() });
   const m = modal(`<h2>새 기획안</h2>
-    <label>시작 방법<select id="nFrom"><option value="">빈 기획안</option>${recent.map((i) => `<option value="${esc(i.id)}">복제: ${esc(i.title)}${i.brand ? ' · ' + esc(i.brand) : ''}</option>`).join('')}</select></label>
-    <label>기획안 제목<input type="text" id="nTitle" maxlength="60" placeholder="예: 2701 아토팜 무신사 뷰티위크 메타"></label>
-    <div style="display:flex;gap:8px"><label style="flex:1">브랜드<input type="text" id="nBrand" maxlength="20" list="brands"></label><label style="flex:1">채널·매체<input type="text" id="nChannel" maxlength="30"></label></div>
+    <label>시작 방법<select id="nFrom"><option value="">빈 기획안</option>${recent.map((i) => `<option value="${esc(i.id)}">복제: ${esc(i.title)}</option>`).join('')}</select></label>
+    <div><b style="font-size:13px">소재명</b> <span class="hint">년도월_브랜드_채널_프로모션명_매체 순서로 자동으로 만들어져요</span></div>
+    <div class="nb-grid"><label>년도월${F.ym}</label><label>브랜드${F.brand}</label><label>채널${F.ch}</label></div>
+    <div class="nb-promo"><label>프로모션명${F.promo}</label><label>매체${F.media}</label></div>
+    <label>소재명 (직접 고치면 위 칸이 거꾸로 채워져요)<input type="text" id="nTitle" maxlength="60" placeholder="예: 2701_아토팜_자사몰_스팟이벤트_메타"></label>
     <p class="hint" style="margin:0">복제하면 요청방향·사이즈·디자인소스·T&amp;D·레퍼런스·시안이 그대로 복사돼요. 기간·혜택만 고치면 돼요.</p>
     <div class="row"><button class="btn" type="button" data-close>취소</button><button class="btn primary" type="button" id="nGo">만들기</button></div>`);
-  const from = m.querySelector('#nFrom');
-  from.onchange = () => { const s = items.find((i) => i.id === from.value); if (s) { m.querySelector('#nTitle').value = s.title + ' 복사'; m.querySelector('#nBrand').value = s.brand || ''; m.querySelector('#nChannel').value = s.channel || ''; } };
-  m.querySelector('#nTitle').focus();
+  const from = m.querySelector('#nFrom'), tIn = m.querySelector('#nTitle');
+  let suffix = '';
+  const fromBuilder = () => { tIn.value = buildName({ ...readName(m, 'nn'), suffix }).slice(0, 60); };
+  const toBuilder = (t) => { const n = parseName(t); if (!n) return; suffix = n.suffix; const G = nameFields('nn', n);
+    ['Ym', 'Brand', 'Ch', 'Media'].forEach((k, i) => { m.querySelector('#nn' + k).outerHTML = [G.ym, G.brand, G.ch, G.media][i]; }); m.querySelector('#nnPromo').value = n.promo; };
+  m.addEventListener('change', (e) => { if (e.target.matches('select[id^="nn"]')) fromBuilder(); });
+  m.addEventListener('input', (e) => { if (e.target.id === 'nnPromo') fromBuilder(); if (e.target === tIn) toBuilder(tIn.value); });
+  from.onchange = () => { const src = items.find((i) => i.id === from.value); if (src) { tIn.value = src.title; toBuilder(src.title); } };
+  m.querySelector('#nnPromo').focus();
   m.querySelector('#nGo').onclick = async () => {
-    const title = m.querySelector('#nTitle').value.trim(); if (!title) { m.querySelector('#nTitle').focus(); toast('기획안 제목을 적어주세요'); return; }
-    const body = { title, brand: m.querySelector('#nBrand').value.trim(), channel: m.querySelector('#nChannel').value.trim(), by: me() };
+    const title = tIn.value.trim(); if (!title) { m.querySelector('#nnPromo').focus(); toast('소재명 칸을 채워주세요'); return; }
+    const n = parseName(title) || readName(m, 'nn');
+    if (!parseName(title) && !confirmLoose()) return;
+    const body = { title, ...nameToFields(n), by: me() };
     if (from.value) body.from = from.value;
     try { const j = await api('', { method: 'POST', body: JSON.stringify(body) }); closeModal(); toast(from.value ? '기획안을 복제했어요' : '기획안을 만들었어요'); openPlan(j.item.id); }
     catch (e) { toast('기획안을 만들지 못했어요. 잠시 뒤 다시 해주세요'); }
   };
+  let loose = 0; function confirmLoose() { if (loose) return true; loose = 1; toast('소재명 형식(년도월_브랜드_채널_프로모션명_매체)과 달라요 · 그래도 만들려면 한 번 더 누르세요'); return false; }
 };
 
 /* ---------- 상세 ---------- */
@@ -392,9 +408,11 @@ async function refresh(first) {
   if (first) $('saveSt').textContent = j.item.editedBy ? `${j.item.editedBy} · ${ago(j.item.updated)} 수정` : '';
   if (dirty.refs !== undefined) cur.fields.refs = dirty.refs;
   if (!$('refs').contains(document.activeElement)) drawRefs();
+  if (!nameBarBusy() && !['title', 'ym', 'brand', 'ch', 'promo', 'media'].some((k) => dirty[k] !== undefined) && document.activeElement !== $('dTitle')) drawNameBar();
   drawLinks(); tdCount(); drawBanner(); drawStatus(); drawComments(); drawEditor(); if (!revokeArm) drawShare();
   $('tdGen').hidden = !(cur.editor && cur.editor.copy);
-  if (cur.editor && cur.editor.copy && !cur.fields.tdTitle && !cur.fields.tdBody && dirty.tdTitle === undefined && dirty.tdBody === undefined
+  roleLock();
+  if (!ROLE_RO() && cur.editor && cur.editor.copy && !cur.fields.tdTitle && !cur.fields.tdBody && dirty.tdTitle === undefined && dirty.tdBody === undefined
       && !String(document.querySelector('[data-f="tdTitle"]').value).trim() && !String(document.querySelector('[data-f="tdBody"]').value).trim()) fillTd(true);
   $('editBtn').href = '/?plan=' + encodeURIComponent(id);
   document.title = (cur.fields.title || '기획안') + ' · 기획안 보드';
@@ -452,7 +470,9 @@ function drawStatus() {
     final_revise: A('디자인팀에 수정 요청', 'primary', 'design') + A('🔗 수정본 광고주에게 다시 공유', '', '#share:final'),
     done: A('다시 열기 (광고주 최종 확인으로)', '', 'final'),
   };
-  $('actions').innerHTML = `<p class="hint" style="margin:0 0 2px">지금 단계: <b>${ST[s]}</b></p>` + acts[s];
+  $('actions').innerHTML = `<p class="hint" style="margin:0 0 2px">지금 단계: <b>${ST[s]}</b></p>` + (ROLE_RO()
+    ? (s === 'design' || s === 'final_revise' ? A('🎨 소재 완성 · 피그마 링크 등록', 'primary', '#figma') : `<p class="hint" style="margin:0">${s === 'design_done' || s === 'final' ? '등록한 피그마 링크로 MAP팀이 광고주에게 공유해요.' : '디자인 제작 요청이 오면 여기에서 소재 완성을 알릴 수 있어요.'}</p>`)
+    : acts[s]);
   $('hist').innerHTML = cur.history.slice().reverse().map((h) => `<li class="${norm(h.status)}"><b>${ST[norm(h.status)]}</b> · ${esc(h.by || '이름 없음')} · ${when(h.time)}${h.pins && h.pins.length ? ` · 📍${h.pins.length}곳` : ''}${h.note ? `<q>${linkify(h.note)}</q>` : ''}</li>`).join('');
   $('stSel').value = s;
   drawFigma(); drawRevisions();
@@ -764,7 +784,92 @@ function showMsg() {
   m.querySelector('#msgCopy').onclick = async () => { try { await navigator.clipboard.writeText(m.querySelector('#msgTa').value); toast('메시지를 복사했어요 · 네이트온에 붙여넣으세요'); closeModal(); } catch (e) { m.querySelector('#msgTa').select(); toast('Ctrl+C로 복사해 주세요'); } };
 }
 
+
+/* ---------- 소재명: 년도월_브랜드_채널_프로모션명_매체 ---------- */
+let OPTS = { brands: ['아토팜', '더마비', '리얼베리어', '제로이드'], channels: ['자사몰', '무신사', '11번가', '스마트스토어', '카카오', '브랜드검색', '올리브영', '쿠팡'], media: ['메타', 'GFA', '비즈보드'] };
+async function loadOpts() { try { const j = await fetch('/api/options', { cache: 'no-store' }).then((r) => r.json()); if (j && j.ok) OPTS = { brands: j.brands, channels: j.channels, media: j.media }; } catch (e) {} }
+function ymList() { const d = new Date(), out = []; for (let k = 6; k >= -12; k--) { const x = new Date(d.getFullYear(), d.getMonth() + k, 1); out.push(String(x.getFullYear()).slice(2) + String(x.getMonth() + 1).padStart(2, '0')); } return out; }
+const ymNow = () => { const d = new Date(); return String(d.getFullYear()).slice(2) + String(d.getMonth() + 1).padStart(2, '0'); };
+function parseName(t) {
+  t = String(t || '').trim(); const m = t.match(/\s*·\s*시안\s*\d+\s*$/); const suffix = m ? m[0] : ''; const base = m ? t.slice(0, m.index) : t;
+  const p = base.split('_').map((x) => x.trim());
+  if (p.length >= 4 && /^\d{4}$/.test(p[0])) { const hasMedia = p.length >= 5; return { ym: p[0], brand: p[1], ch: p[2], promo: (hasMedia ? p.slice(3, -1) : p.slice(3)).join('_'), media: hasMedia ? p[p.length - 1] : '', suffix }; }
+  return null;
+}
+const buildName = (n) => [n.ym, n.brand, n.ch, n.promo, n.media].map((x) => String(x || '').replace(/_/g, ' ').trim()).filter(Boolean).join('_') + (n.suffix || '');
+const optHtml = (list, v, ph) => `<option value="">${ph}</option>` + [...new Set([...(v && !list.includes(v) ? [v] : []), ...list])].map((x) => `<option ${x === v ? 'selected' : ''}>${esc(x)}</option>`).join('');
+// 소재명 칸 묶음 (id 앞글자 pf 로 새 기획안 창·상세 화면에서 같이 써요)
+function nameFields(pf, n) { n = n || {};
+  return { ym: `<select id="${pf}Ym" aria-label="년도월">${optHtml(ymList(), n.ym || '', '년도월')}</select>`,
+    brand: `<select id="${pf}Brand" aria-label="브랜드">${optHtml(OPTS.brands, n.brand || '', '브랜드')}</select>`,
+    ch: `<select id="${pf}Ch" aria-label="채널">${optHtml(OPTS.channels, n.ch || '', '채널')}</select>`,
+    promo: `<input type="text" id="${pf}Promo" maxlength="40" placeholder="프로모션명 (직접 입력)" value="${esc(n.promo || '')}" aria-label="프로모션명">`,
+    media: `<select id="${pf}Media" aria-label="매체">${optHtml(OPTS.media, n.media || '', '매체')}</select>` }; }
+const readName = (root, pf) => ({ ym: root.querySelector('#' + pf + 'Ym').value, brand: root.querySelector('#' + pf + 'Brand').value, ch: root.querySelector('#' + pf + 'Ch').value, promo: root.querySelector('#' + pf + 'Promo').value.trim(), media: root.querySelector('#' + pf + 'Media').value });
+function nameToFields(n) { return { ym: n.ym || '', brand: n.brand || '', ch: n.ch || '', promo: n.promo || '', media: n.media || '', channel: [n.ch, n.media].filter(Boolean).join(' · ') }; }
+// 상세 화면 소재명 줄
+let nameSuffix = '';
+function drawNameBar() {
+  const f = cur.fields, n = (f.ym || f.promo) ? { ym: f.ym, brand: f.brand, ch: f.ch, promo: f.promo, media: f.media } : (parseName(f.title || cur.item.title) || {});
+  nameSuffix = (parseName(f.title || '') || {}).suffix || '';
+  const F = nameFields('nb', n);
+  $('nameBar').innerHTML = `<b>소재명</b>${F.ym}<span class="sep">_</span>${F.brand}<span class="sep">_</span>${F.ch}<span class="sep">_</span>${F.promo}<span class="sep">_</span>${F.media}${ROLE === 'map' ? '<button class="btn" type="button" id="optMgr" title="브랜드·채널·매체 목록에 새 항목을 추가해요">⚙ 목록 관리</button>' : ''}`;
+  if (ROLE_RO()) $('nameBar').querySelectorAll('select,input').forEach((el) => { el.disabled = true; });
+}
+function nameBarBusy() { return $('nameBar').contains(document.activeElement); }
+$('nameBar').addEventListener('change', (e) => { if (e.target.matches('select')) nameBarChanged(); });
+$('nameBar').addEventListener('input', (e) => { if (e.target.matches('input')) nameBarChanged(); });
+function nameBarChanged() {
+  const n = readName($('nameBar'), 'nb'), t = buildName({ ...n, suffix: nameSuffix }).slice(0, 60);
+  $('dTitle').value = t; onField('title', t);
+  const nf = nameToFields(n); Object.entries(nf).forEach(([k, v]) => { if ((cur.fields[k] || '') !== v || dirty[k] !== undefined) onField(k, v); });
+  const be = document.querySelector('[data-f="brand"]'), ce = document.querySelector('[data-f="channel"]'); if (be) be.value = nf.brand; if (ce) ce.value = nf.channel;
+}
+// 제목을 직접 고치면 거꾸로 칸들을 채워요
+$('dTitle').addEventListener('input', () => { const n = parseName($('dTitle').value); if (!n) return; nameSuffix = n.suffix;
+  const F = nameFields('nb', n); ['Ym', 'Brand', 'Ch', 'Media'].forEach((k, i) => { $('nb' + k).outerHTML = [F.ym, F.brand, F.ch, F.media][i]; }); $('nbPromo').value = n.promo;
+  const nf = nameToFields(n); Object.entries(nf).forEach(([k, v]) => onField(k, v));
+  const be = document.querySelector('[data-f="brand"]'), ce = document.querySelector('[data-f="channel"]'); if (be) be.value = nf.brand; if (ce) ce.value = nf.channel; });
+// 목록 관리 (MAP팀): 브랜드 · 채널 · 매체
+$('nameBar').addEventListener('click', (e) => { if (e.target.closest('#optMgr')) openOptMgr(); });
+function openOptMgr() {
+  const work = JSON.parse(JSON.stringify(OPTS)), NAMES = { media: '매체', channels: '채널', brands: '브랜드' };
+  const m = modal(`<h2>⚙ 소재명 목록 관리</h2><p class="hint" style="margin:0">새 매체·채널·브랜드를 추가하면 팀 전체 드롭다운에 바로 보여요. 이미 만든 기획안의 소재명은 바뀌지 않아요.</p><div id="optBody"></div>
+    <div class="row"><button class="btn" type="button" data-close>취소</button><button class="btn primary" type="button" id="optSave">저장</button></div>`);
+  const draw = () => { m.querySelector('#optBody').innerHTML = Object.keys(NAMES).map((k) => `<div><b style="font-size:13px">${NAMES[k]}</b><div class="optl">${work[k].map((x, i) => `<span>${esc(x)}<button type="button" data-k="${k}" data-i="${i}" aria-label="${esc(x)} 빼기">×</button></span>`).join('')}</div>
+    <div class="optadd"><input type="text" maxlength="20" data-add="${k}" placeholder="새 ${NAMES[k]} 이름"><button class="btn small" type="button" data-addb="${k}">추가</button></div></div>`).join('<hr style="border:0;border-top:1px solid var(--line);margin:10px 0">'); };
+  draw();
+  m.addEventListener('click', (e) => { const x = e.target.closest('[data-k]'); if (x) { const k = x.dataset.k; if (work[k].length <= 1) { toast('하나 이상은 남겨야 해요'); return; } work[k].splice(+x.dataset.i, 1); draw(); return; }
+    const a = e.target.closest('[data-addb]'); if (a) addOpt(a.dataset.addb); });
+  m.addEventListener('keydown', (e) => { const i = e.target.closest('[data-add]'); if (i && e.key === 'Enter') { e.preventDefault(); addOpt(i.dataset.add); } });
+  function addOpt(k) { const inp = m.querySelector(`[data-add="${k}"]`), v = inp.value.replace(/_/g, ' ').trim(); if (!v) return; if (work[k].includes(v)) { toast('이미 있어요'); return; } work[k].push(v); draw(); m.querySelector(`[data-add="${k}"]`).focus(); }
+  m.querySelector('#optSave').onclick = async () => {
+    try { const r = await fetch('/api/options', { method: 'PUT', headers: { 'content-type': 'application/json' }, body: JSON.stringify(work) }); const j = await r.json(); if (!r.ok) throw 0;
+      OPTS = { brands: j.brands, channels: j.channels, media: j.media }; closeModal(); if (cur) drawNameBar(); toast('목록을 저장했어요'); }
+    catch (e) { toast('저장하지 못했어요'); } };
+}
+
+/* ---------- 소속별 화면 (디자인팀은 보기 · 댓글 · 피그마 소재 링크 등록만) ---------- */
+let ROLE = 'map';
+function applyRole() {
+  document.body.dataset.role = ROLE;
+  if (ROLE !== 'design') return;
+  document.querySelectorAll('.sn-tab').forEach((a) => { if (!/plans\.html|guide\.html/.test(a.getAttribute('href') || '')) a.remove(); });
+  const br = document.querySelector('.sn-brand'); if (br) br.href = '/plans.html';
+  const right = document.querySelector('.sn-right'); if (right && !document.getElementById('roleChip')) right.insertAdjacentHTML('afterbegin', '<span id="roleChip" class="sn-meta" style="background:rgba(255,255,255,.15);border-radius:6px;padding:3px 8px">🎨 디자인팀으로 보는 중</span>');
+  document.querySelector('.pagehead p').textContent = '디자인 제작을 요청받은 기획안을 확인하고, 소재가 완성되면 피그마 링크를 등록해 주세요.';
+}
+const ROLE_RO = () => ROLE === 'design';
+function roleLock() { if (!ROLE_RO()) return;
+  document.querySelectorAll('#detailView [data-f], #dTitle').forEach((el) => { el.readOnly = true; });
+  ['editBtn', 'copyBtn', 'delBtn', 'tdGen', 'edSrcFill', 'shareBox'].forEach((id) => { const el = $(id); if (el) el.hidden = true; });
+  const sb = $('stSel'); if (sb) sb.closest('label').hidden = true;
+  const ra = $('refAdd'); if (ra) ra.remove(); document.querySelectorAll('#refs .x').forEach((x) => x.remove()); document.querySelectorAll('#refs [data-note]').forEach((x) => { x.readOnly = true; });
+}
 /* 시작 */
+await fetch('/api/me', { cache: 'no-store' }).then((r) => r.json()).then((j) => { ROLE = j.role || 'map'; }).catch(() => {});
+await loadOpts();
+applyRole(); if (ROLE_RO()) { $('newBtn').hidden = true; $('impBtn').hidden = true; }
 const qid = new URLSearchParams(location.search).get('id');
 if (qid && /^[a-z0-9-]{6,64}$/i.test(qid)) { loadList(); openPlan(qid); } else loadList();
 })();
